@@ -1,0 +1,360 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 80vh;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: var(--gb-stroke) solid #f6f6f6;
+  flex: none;
+}
+
+.headerTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.closeBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+/* Comments/Likes switch — only rendered when the modal was opened with a
+   productType (see ProjectCommentsModal.tsx's own doc comment). Same
+   pill-tab design already established for this exact "Comments/Likes"
+   switch elsewhere in the app — PrintCommentsView.module.css/
+   BookCommentsView.module.css's own identical threadTabs/threadTab/
+   threadTab_active (the print/book editor's own Comments & Likes panels):
+   individually gapped rounded pills, not an edge-to-edge bordered strip. */
+.threadTabs {
+  display: flex;
+  gap: 6px;
+  margin: 12px 18px 0;
+  flex: none;
+}
+
+.threadTab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.threadTab:hover {
+  background: var(--gb-green-300);
+  color: var(--gb-white);
+}
+
+.threadTab_active {
+  background: var(--gb-green-500);
+  border-color: var(--gb-ink-900);
+  border-width: 2px;
+  color: var(--gb-white);
+  box-shadow: none;
+}
+
+/* Small pop feedback on the tab's own icon when it becomes the active tab —
+   same pop shape as the app's other heart-fill "liked" feedback (see
+   PrintCommentsView/BookCommentsView's own likeToggleBtn/likeIconPop). Each
+   icon also picks up its own accent color instead of staying plain white,
+   same red the app already uses for a "liked" heart elsewhere. */
+.threadTab_active svg {
+  animation: threadTabIconPop 380ms ease;
+}
+
+.threadTab_active .commentIcon {
+  color: var(--gb-white);
+}
+
+.threadTab_active .heartIcon {
+  color: var(--gb-pastel-coral-ink);
+}
+
+@keyframes threadTabIconPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.3);
+  }
+  65% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* currentColor, not a fixed dark-on-light pair — this badge shows inside
+   both the active pill (white text on green) and the inactive one (dark
+   ink-400 on white), so it takes on whichever of those it's actually
+   sitting in instead of being tuned for just one. */
+.threadTabBadge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--gb-radius-pill);
+  background: rgba(0, 0, 0, 0.15);
+  color: inherit;
+  font-size: 10.5px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.heartIcon,
+.commentIcon {
+  transition: color 150ms ease;
+}
+
+.thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.emptyHint {
+  font-size: 13.5px;
+  color: var(--gb-ink-400);
+  text-align: center;
+  padding: 20px 0;
+}
+
+.comment {
+  display: flex;
+  gap: 10px;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--gb-ink-900);
+}
+
+.avatar_pro {
+  background: var(--gb-pastel-mint);
+}
+
+.avatar_client {
+  background: var(--gb-pastel-pink);
+}
+
+.commentBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.commentMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.commentName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+}
+
+.commentDate {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gb-ink-400);
+}
+
+.commentText {
+  margin: 2px 0 0;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 13.5px;
+  color: var(--gb-ink-700);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: var(--gb-stroke) solid #F5F5F5;
+  flex: none;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  padding: 10px 16px;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 13.5px;
+  color: var(--gb-ink-900);
+  background: var(--gb-cream);
+}
+
+.input:focus {
+  outline: none;
+  background: var(--gb-white);
+  box-shadow: 0 0 0 3px var(--gb-pastel-yellow);
+}
+
+.sendBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.sendBtn:hover:not(:disabled) {
+  background: var(--gb-green-400);
+}
+
+.sendBtn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.sendBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Mobile bottom sheet (below 1024px) ────────────────────────────────
+   Same overlay/sheet/handle recipe as ShareBookModal.module.css's own
+   mobileSheetOverlay/mobileSheet/mobileSheetHandle — .header/.thread/
+   .inputRow above are reused as-is inside it (this sheet is just a
+   different outer shell around that same content), rather than a second,
+   forked copy of them. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* flex column + overflow:hidden, not .modal's own "whole card scrolls" —
+   .thread already handles its own internal scroll (flex:1, overflow-y:
+   auto), which a sheet that also needs its .header and .inputRow to stay
+   pinned in place (not scroll away with a long thread, or slide under the
+   keyboard) needs kept that way rather than collapsed into one scrolling
+   region. */
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow: hidden;
+  /* framer-motion's `drag="y"` prop sets an inline touch-action on this
+     element restricting the vertical axis to JS (for the drag gesture) —
+     that applies regardless of dragListener={false}, so it still blocks
+     native vertical touch handling for everything inside (.thread's own
+     scroll, and the input's browser-driven scroll-into-view once
+     focused). `!important` because framer-motion sets its version as an
+     inline style. */
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+  flex: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}

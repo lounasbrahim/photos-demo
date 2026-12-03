@@ -1,0 +1,662 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold, 2.5px) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-lg, 6px 6px 0 #1C1C1C);
+  display: flex;
+  flex-direction: column;
+  animation: modalEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalEnter {
+  from { transform: scale(0.9) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.modalHeader {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modalHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.shareIcon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--gb-pastel-pink);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+.revokedIcon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--gb-green-50);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-green-600);
+}
+
+.closeBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.body {
+  padding: 8px 24px 15px;
+}
+
+.modalTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--gb-ink-900);
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modalSub {
+  font-family: var(--gb-font-body);
+  font-size: 15px;
+  color: var(--gb-ink-500);
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.primaryBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #1C1C1C;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+  margin-top: 15px;
+}
+
+:global([data-theme="dark"])  .primaryBtn {
+  color: #262b3b;
+}
+
+.primaryBtn:hover {
+  background: var(--gb-green-600);
+}
+
+.primaryBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.linkSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.linkActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Matches ShareAlbumModal's own .linkBox exactly (design/Design System/app/
+   web/pro2.css's .p2-link) — a pill-shaped, green-tinted box with the URL as
+   its own "chip" text and a dark pill "Copy" button inside it, instead of
+   this modal's own older plain bordered rectangle + icon-only square button. */
+.linkBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  padding: 6px 6px 6px 16px;
+  background: var(--gb-green-50);
+}
+
+.linkInput {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-green-700);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copyBtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  background: #141414;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-xl, var(--gb-radius-pill));
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.copyBtn:hover {
+  background: #313131;
+}
+
+.copyBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.renewBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  background: none;
+  border: none;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.renewBtn:hover {
+  color: var(--gb-ink-900);
+}
+
+.revokeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  background: none;
+  border: none;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: #c0392b;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.revokeBtn:hover {
+  color: #922b21;
+}
+
+/* Independent of any permission tier — same toggleRow/toggleLabel/wtoggle
+   recipe as ShareBookModal.module.css's own copy (a copy here rather than a
+   cross-import, since CSS Modules scope per file). */
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 4px;
+}
+
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+}
+
+/* Password protect's own label carries a hint line underneath (same
+   title+small recipe as ShareAlbumModal's own .optionText, unlike
+   commentToggle's plain single-line .toggleLabel above) — top-aligns the
+   icon against the now two-line text block instead of center. */
+.toggleLabel_password {
+  align-items: flex-start;
+}
+
+.toggleIcon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.toggleText {
+  display: flex;
+  flex-direction: column;
+}
+
+.toggleText small {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--gb-ink-400);
+  margin-top: 2px;
+}
+
+.wtoggle {
+  flex: none;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wtoggle[data-checked="false"] {
+  background: var(--gb-line);
+}
+
+/* Only the password toggle's own row — not .toggleRow's other user
+   (commentToggle), which stays at its own default spacing. */
+.toggleRow_password {
+  margin-bottom: 6px;
+}
+
+/* Revealed under the "Password protect" toggle — same floating-label field
+   as the login form (HomePage.module.css's own .field/.fieldLabel/
+   .fieldIcon/.input/.passwordToggle), copied here rather than shared since
+   CSS Modules scope per file. The label's cutout background matches
+   .modal's own background (var(--gb-white)) so it visually notches through
+   the field's top border onto the modal surface behind it. */
+.passwordFieldGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -2px 0 15px;
+}
+
+.passwordField {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 13px 14px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.passwordFieldLabel {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  background: var(--gb-white);
+  padding: 0 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+.passwordFieldIcon {
+  color: var(--gb-ink-400);
+  flex: none;
+}
+
+.passwordFieldInput {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-700);
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+}
+
+.passwordFieldInput::placeholder {
+  color: var(--gb-ink-300);
+}
+
+.passwordFieldInput:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.passwordFieldToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+}
+
+/* Explicit submit for the password field above — replaces the earlier
+   auto-save-on-blur behavior, which read as silent/unclear about whether
+   anything had actually been saved. */
+.passwordApplyBtn {
+  flex: none;
+  align-self: center;
+  padding: 12px 18px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.passwordApplyBtn:hover:not(:disabled) {
+  background: var(--gb-green-600);
+}
+
+.passwordApplyBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Collapsed state once a password is actually set on the link — a small
+   confirmation chip instead of leaving the plain input sitting there with
+   no feedback that it already did its job. */
+.passwordSetRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -8px 0 15px;
+}
+
+.passwordSetTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-50);
+  /* Black outline, not a colored one — same neobrutalist chip recipe as
+     .statusBadge/.shareBadge (ProProjectsPage.module.css) and this same
+     file's own .linkBox: a tint background carries the color, the border
+     stays the standard --gb-outline black across every pill in the app. */
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-green-700);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.passwordChangeBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--gb-ink-400);
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.passwordChangeBtn:hover {
+  color: var(--gb-ink-700);
+}
+
+.wtoggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wtoggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--gb-green-200);
+}
+
+.wtoggleKnob {
+  position: absolute;
+  top: 2px;
+  left: 24px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  transition: left 0.15s;
+}
+
+.wtoggle[data-checked="false"] .wtoggleKnob {
+  left: 2px;
+}
+
+/* Permission choices sit directly on the sheet/body as plain bordered rows
+   — copied from ShareBookModal.module.css's own identical set (CSS Modules
+   scope per file, same reasoning as toggleRow/wtoggle above). */
+.permissionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.permissionMenuItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: none;
+  border-radius: var(--gb-radius-sm, 8px);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.permissionMenuItem_bordered {
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm, 3px 3px 0 #1C1C1C);
+}
+
+.permissionMenuItem_bordered:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.permissionMenuItem_active {
+  background: var(--gb-green-50);
+}
+
+.permissionMenuItem_bordered.permissionMenuItem_active {
+  background: var(--gb-green-100);
+  box-shadow: none;
+}
+
+.permissionMenuItemIcon {
+  display: flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--gb-ink-700);
+}
+
+.permissionMenuItemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.permissionMenuItemLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+}
+
+.permissionMenuItemHint {
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  color: var(--gb-ink-500);
+  line-height: 1.4;
+}
+
+.permissionMenuItemCheck {
+  flex-shrink: 0;
+  margin-top: 2px;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-white);
+  color: var(--gb-white);
+}
+
+.permissionMenuItemCheck_on {
+  background: var(--gb-green-500);
+  border-color: var(--gb-ink-900);
+}
+
+/* Mobile bottom sheet — same recipe as ShareBookModal.module.css's own
+   (drag handle/header/divider), needed now that the permission picker makes
+   this modal notably taller than its previous two-row desktop-only form. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  max-height: 85vh;
+  overflow-y: auto;
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobileSheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+}
+
+.mobileSheetDivider {
+  height: 1px;
+  margin: 14px 0 16px;
+  background: var(--gb-line-strong);
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

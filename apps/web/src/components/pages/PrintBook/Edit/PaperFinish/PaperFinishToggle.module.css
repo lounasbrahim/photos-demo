@@ -1,0 +1,37 @@
+.toggle {
+  display: flex;
+  width: 100%;
+  max-width: 260px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  overflow: hidden;
+  background: var(--gb-cream);
+}
+
+.toggleBtn {
+  flex: 1;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-600);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.toggleBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.toggleBtn_active {
+  background: var(--gb-green-500);
+  color: #fff;
+}
+/* --gb-green-500 is a vivid neon green in dark mode — literal white text
+   loses all contrast against it there. */
+:global([data-theme="dark"]) .toggleBtn_active {
+  color: #262b3b;
+}

@@ -1,0 +1,498 @@
+.page {
+  height: 100%;
+}
+
+.content {
+  padding: 0 22px 32px;
+  height: 100%;
+}
+
+/* Clears the fixed mobile bottom nav (MainLayout's .bottomNavContainer) so
+   it doesn't sit on top of the last activity row — same 120px reserved
+   elsewhere in the app for exactly this (see ProProjectsPage.module.css's
+   own identical .content rule, AlbumPage.module.css's .grid,
+   MainLayout.module.css's .mobilePage). `height: auto` (not 100%) is what
+   actually makes the padding create real scroll room instead of being
+   eaten by the border-box height pin — see ProProjectsPage's own doc
+   comment for the full explanation. */
+@media (max-width: 1023px) {
+  .content {
+    height: auto;
+    padding-bottom: 120px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .content {
+    padding: 20px 32px 40px;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Clears all three filters at once (Type/Client/Project) — shown only
+   once at least one is actually active, right under the filter row on
+   both desktop and mobile. Plain text button, not a bordered chip like
+   the filters themselves — this is a secondary "undo everything" action,
+   not another filter choice. */
+.resetFiltersBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 2px 0;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.resetFiltersBtn:hover {
+  color: var(--gb-ink-900);
+}
+
+/* Mobile-only (isMobile in the .tsx, <1024px) — replaces the .selectFilters
+   row below, which used to stack all three controls inline and ate most
+   of the viewport there before any activity ever showed. A "Filter"
+   trigger (Type + Project, the two "pick one" filters, opens
+   .mobileSheet below) sits beside the actual Client search input
+   (clientSearchControl), shown directly since it's already its own
+   self-contained search box. */
+.mobileFilterRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mobileFilterRow .clientFilter {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+
+.mobileSearchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  justify-content: center;
+  padding: 10px 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-cream);
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  white-space: nowrap;
+}
+
+.mobileSearchBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mobileFiltersBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid var(--gb-ink-900);
+}
+
+/* Same overlay/sheet/handle/header recipe as ProProjectsPage's own
+   ProjectActionsMenu sheet variant — .mobileSheetBody stacks
+   filterSheetControls (Type/Project) full width instead of side by side;
+   Client never goes in this sheet, it's shown directly via
+   .mobileFilterRow's own clientSearchControl above. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  max-height: 85vh;
+  overflow-y: visible;
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mobileSheetHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Same "plain underlined text, not a bordered chip" treatment as
+   .resetFiltersBtn's own desktop/mobile-row instance — this is the
+   in-sheet copy of the same action. */
+.mobileSheetReset {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.mobileSheetReset:hover {
+  color: var(--gb-ink-900);
+}
+
+.mobileSheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+}
+
+.mobileSheetClose {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.mobileSheetClose:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mobileSheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.selectFilters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .selectFilters {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.clientFilter {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .clientFilter {
+    width: 260px;
+    /* Rightmost on desktop (order:3, after Type's 1 and Project's 2),
+       flush against the row's own right edge (margin-left:auto eats
+       whatever space Type+Project don't fill) — DOM order stays Type/
+       Client/Project so mobile's own stacked order (unaffected by
+       `order`/this margin, which only apply once .selectFilters switches
+       to flex-direction:row) is untouched. */
+    order: 3;
+    margin-left: auto;
+  }
+}
+
+/* Plain native <select> — a full searchable combobox like
+   ClientSearchSelect would be overkill for a filter that only ever has
+   one project selected against, and the browser's own type-to-jump
+   behavior already covers "search a project by name" well enough here. */
+.projectFilter {
+  position: relative;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .projectFilter {
+    width: 260px;
+    order: 2;
+  }
+}
+
+.projectFilterLabel {
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  padding: 0 5px;
+  background: var(--gb-cream);
+  font-family: var(--gb-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Shared by the project <select> and TypeFilterDropdown's own trigger
+   <button> — same box, same look, so the whole filter row reads as one
+   consistent set of dropdowns rather than mismatched controls. */
+.projectSelect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-cream);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+}
+
+.projectSelect:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ─── Type filter dropdown ───────────────────────────────────────────── */
+
+.typeFilter {
+  position: relative;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .typeFilter {
+    width: 260px;
+    order: 1;
+  }
+}
+
+.typeSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.typeDropdownList {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  box-shadow: var(--gb-shadow-lg);
+}
+
+/* TypeFilterDropdown's own openUpward — the mobile filter sheet is short
+   and pinned to the bottom of the screen, so opening this panel downward
+   from Type (the sheet's first control) needed more room below than the
+   viewport actually had left, rendering it off-screen. Opens above the
+   trigger instead there. */
+.typeDropdownList_up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.typeDropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: var(--gb-radius-sm);
+  background: none;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--gb-ink-900);
+  text-align: left;
+  cursor: pointer;
+}
+
+.typeDropdownItem:hover {
+  background: var(--gb-cream);
+}
+
+/* Same recipe as the design system's own Form Controls checkbox (design/
+   Design System/preview/comp-forms.html's own .chk: 2px solid outline
+   border, green-500 fill + white check glyph once checked, border color
+   itself doesn't change on check) — just scaled down from its 28x28/8px-
+   radius spec to fit this compact dropdown list. */
+.typeCheckbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 6px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: #fff;
+}
+
+.typeCheckbox[data-checked="true"] {
+  background: var(--gb-green-500);
+}
+
+/* Same colored-circle icon badge as the activity list's own .rowIcon
+   (and ProDashboardHome's own feed), just smaller — lets the dropdown
+   trigger/list use the exact same icon+color per type as the rows below
+   it, instead of plain text. */
+.typeIconSm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  color: var(--gb-ink-900);
+  border: 1px solid var(--gb-ink-900)
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.rowIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  color: var(--gb-ink-900);
+  border: 2px solid var(--gb-ink-900)
+}
+
+.rowBody {
+  min-width: 0;
+  flex: 1;
+  padding-top: 2px;
+}
+
+.rowText {
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  line-height: 1.45;
+}
+
+.rowText b {
+  font-weight: 800;
+}
+
+.rowDate {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gb-ink-400);
+}
+
+.emptyHint {
+  font-size: 14px;
+  color: var(--gb-ink-400);
+  max-width: 360px;
+  margin-top: 4px;
+}

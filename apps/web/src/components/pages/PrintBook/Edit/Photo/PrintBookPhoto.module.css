@@ -1,0 +1,165 @@
+.photo {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  overflow: hidden;
+}
+
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gb-green-500);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.dragOver::after { opacity: 0.5; }
+
+/* Selected-slot border (PrintBookPhoto.tsx's own selectedSlot,
+   BookEditorUIContext) — its delete button lives in EditorPageLayout.tsx
+   instead (rendered once at that outer .layout level, so it can straddle
+   the slot's corner without being clipped by .slot's own overflow:hidden,
+   which this element sits inside).
+   An explicit last-child overlay, not outline/border/box-shadow directly
+   on .photo — box-shadow paints as part of .photo's own background layer,
+   *behind* its children, so a filled slot's photo (CroppedPhotoInBook)
+   covered it completely; outline should paint above content in principle
+   but wasn't reliably showing here either. Being the actual last DOM child
+   (plus an explicit z-index, belt and suspenders) guarantees it paints over
+   everything else in .photo regardless of any of that — the same technique
+   already proven to work for the delete button in EditorPageLayout.tsx. */
+.slotSelectedBorder {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border: 3px solid var(--gb-green-500);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.message {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border: 1.5px dashed var(--gb-outline);
+  box-sizing: border-box;
+  border-radius: 2px;
+  color: var(--gb-ink-700);
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.message_withGap { top: 10%; right: 10%; bottom: 10%; left: 10%; }
+
+.icon {
+  font-size: 25px;
+  color: #7eb596;
+  stroke-width: 1.75;
+}
+
+.mask_circle { border-radius: 50%; overflow: hidden; }
+.mask_circle .message { border-radius: 50%; }
+
+.mask_rounded { border-radius: 8%; overflow: hidden; }
+.mask_rounded .message { border-radius: 8%; }
+
+.mask_heart {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20fill='white'%20d='M50%2030%20C35%205%200%2015%200%2037.5%20C0%2060%2025%2080%2050%2095%20C75%2080%20100%2060%20100%2037.5%20C100%2015%2065%205%2050%2030%20Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20fill='white'%20d='M50%2030%20C35%205%200%2015%200%2037.5%20C0%2060%2025%2080%2050%2095%20C75%2080%20100%2060%20100%2037.5%20C100%2015%2065%205%2050%2030%20Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  overflow: hidden;
+}
+
+/* The rectangular dashed .message border only survives mask-clipping where
+   the heart's edge happens to cross the box's edge (a couple of spots near
+   the widest point) — unlike border-radius, a mask clips the border along
+   with everything else instead of reshaping it. Draw the dashed outline as
+   an actual heart-shaped stroke instead, so it isn't clipped away.
+   vector-effect="non-scaling-stroke" keeps the stroke a constant 1.5px
+   (matching the CSS `border: 1.5px dashed` used everywhere else) regardless
+   of how big the slot is — without it, the stroke scales with the box via
+   background-size: 100% 100% and looks too thin/thick at other sizes. */
+.mask_heart .message {
+  border: none;
+  border-radius: 0;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20fill='none'%20stroke='%231C1C1C'%20vector-effect='non-scaling-stroke'%20stroke-width='1.5'%20stroke-dasharray='3%202'%20d='M50%2030%20C35%205%200%2015%200%2037.5%20C0%2060%2025%2080%2050%2095%20C75%2080%20100%2060%20100%2037.5%20C100%2015%2065%205%2050%2030%20Z'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.resolutionBadge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 35px;
+  height: 35px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-yellow);
+  color: var(--gb-ink-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.resolutionBadge_critical {
+  background: var(--gb-pastel-coral);
+}
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — the badge's own
+   --gb-ink-700 icon color is light there too, so it needs a dark override
+   to stay visible. (.resolutionBadge_critical's own --gb-pastel-coral is a
+   separate, out-of-scope token for this pass — not touched here.) */
+:global([data-theme="dark"]) .resolutionBadge {
+  color: #262b3b;
+}
+
+/* Hidden by default — shown only on mobile via the media query below.
+   Mirrors v1's "on-mobile" global utility class. */
+.awaitPhotoButton {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .message { font-size: 14px; font-weight: 600; }
+  .dropDisabled { border: none; }
+
+  .awaitPhotoButton {
+    /* Full-overlay tap target on mobile */
+    display: block;
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    margin: 0; border: none; padding: 8px;
+    background: transparent;
+    font-size: inherit; font-family: inherit; font-weight: inherit; color: inherit;
+    cursor: pointer;
+  }
+
+  /* Hide the mobile tap button when inside a book-page element to prevent
+     accidental taps while the page itself is clickable — mirrors v1 */
+  :global(.book-page) .awaitPhotoButton {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .photo:is(:hover, :focus-within) .controls { opacity: 1; }
+  .photo:is(:hover, :focus-within) .controls button { pointer-events: all; }
+}

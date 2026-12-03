@@ -1,0 +1,287 @@
+/* ── Bottom pill nav (mobile) ──────────────────────────────── */
+
+.pill {
+  display: flex;
+  align-items: center;
+  /* Fixed to the regular nav-items' rendered height (measured: 76px) so
+     swapping to/from the uploading row — a single centered icon+text line,
+     naturally shorter than the icon-over-label nav items — never resizes
+     the pill. */
+  min-height: 76px;
+  gap: 4px;
+  width: 100%;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-xl);
+  padding: 9px 12px;
+  box-shadow: var(--gb-shadow);
+  transition: background 200ms ease;
+}
+
+.navItemsRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.navItem {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-400);
+  padding: 10px;
+  border-radius: var(--gb-radius-lg);
+  text-decoration: none;
+}
+
+.navItem_active {
+  color: #fff;
+}
+
+.navItemHighlight {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-green-500);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  z-index: 0;
+}
+
+.navIco {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:global([data-theme="dark"]) .navItem_active  .navIco {
+  color: #262b3b;
+}
+
+.navIcon {
+  position: relative;
+  z-index: 1;
+}
+
+.navLbl {
+  position: relative;
+  z-index: 1;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+:global([data-theme="dark"]) .navItem_active  .navLbl {
+  color: #262b3b;
+}
+
+
+/* Takes over the whole pill while an upload is in flight (see NavBar.tsx) —
+   same dark/green/coral states as the desktop top banner
+   (UploadProgressBanner), since both read the same UploadContext. */
+.pill_uploading {
+  background: #141414;
+  color: #fff;
+}
+
+/* isUploading (NavBar.tsx) stays true once the upload is done — until total
+   resets to 0 — so .pill_uploading (above) and .pill_success/.pill_error
+   are applied to the pill at the same time, not swapped one for the other.
+   .pill_uploading's own color:#fff otherwise silently carries over onto
+   these too (it doesn't declare a color of its own to override it), making
+   the icon/text unreadable against a lighter background like this green. */
+.pill_success {
+  background: var(--gb-green-500);
+  color: #262b3b;
+}
+
+.pill_error {
+  background: var(--gb-error, #c0392b);
+  color: #fff;
+}
+
+.uploadRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.uploadIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.uploadSpinner {
+  animation: nav-upload-spin 1s linear infinite;
+}
+
+@keyframes nav-upload-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.uploadText {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ── Sidebar nav (desktop) ─────────────────────────────────── */
+
+.sideNav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sideItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid transparent;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-500);
+  text-decoration: none;
+  transition: background 150ms, color 150ms, gap 150ms ease, padding 150ms ease;
+  cursor: pointer;
+}
+
+/* Icon-only rail — the label itself fades/shrinks away instead of
+   unmounting (see .sideItemLabel below), so this just centers the icon
+   once it's the only thing left with any real width. justify-content
+   itself can't transition (there's no animatable in-between for "start" vs
+   "center"), so this one property does still snap the instant collapsed
+   toggles rather than ease with everything else — but with gap/padding
+   above and the label's own width easing to 0 in step with it, the icon's
+   actual position barely has anywhere left to jump *to* by the time this
+   applies, which is what keeps it from reading as one on its own. */
+.sideNav_collapsed .sideItem {
+  justify-content: center;
+  gap: 0;
+  padding: 13px 0;
+}
+
+:global([data-theme="dark"]) .sideItem {
+  color: #c2c3c7;
+}
+
+.sideItem:hover {
+  background: var(--gb-green-50);
+  color: var(--gb-ink-900);
+}
+
+.sideItem_active {
+  color: var(--gb-ink-900);
+}
+
+:global([data-theme="dark"]) .sideItemHighlight{
+  background: #1b1f2c;
+}
+
+/* Slides between nav items (shared framer-motion layoutId, see NavBar.tsx)
+   instead of the active state snapping in per-item. */
+.sideItemHighlight {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-pastel-mint);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-sm);
+  z-index: 0;
+}
+
+.sideItemContent {
+  position: relative;
+  z-index: 1;
+}
+
+/* Always mounted now (see NavBar.tsx), collapsing via opacity+max-width
+   instead of a hard conditional unmount — same fade/shrink recipe as
+   MainLayout's own sidebar labels (.sideLogoName etc.), and the same
+   reasoning: removing this instantly, before .sidebar's own width had
+   finished easing, is what read as the label getting "squashed" rather
+   than smoothly tucking away. Delayed on the way back to expanded so the
+   row has room again before text reappears at full size; collapsing has no
+   delay, text should get out of the way first. */
+.sideItemLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  max-width: 160px;
+  transition: opacity 150ms ease 90ms, max-width 150ms ease 90ms;
+}
+
+.sideNav_collapsed .sideItemLabel {
+  opacity: 0;
+  max-width: 0;
+  transition: opacity 100ms ease, max-width 100ms ease;
+}
+
+/* Small dark label bubble on hover/focus — same recipe as the sidebar's own
+   collapse button (MainLayout.module.css' .tooltipTrigger), just opening to
+   the *right* here instead of up/down: these items stack vertically in a
+   narrow rail with neighbors directly above/below, so there's no clearance
+   either of those directions, but plenty to the right into the main
+   content area. .sideItem already has position:relative (needed for
+   .sideItemHighlight above), so no conflict to worry about there. */
+.tooltipTrigger::after,
+.tooltipTrigger::before {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 60ms ease, transform 60ms ease;
+  z-index: 20;
+}
+
+.tooltipTrigger::after {
+  content: attr(data-tooltip);
+  transform: translate(2px, -50%);
+  margin-left: 8px;
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+:global([data-theme="dark"]) .tooltipTrigger::after {
+  background:  #141414;
+  color: #fff;
+}
+
+.tooltipTrigger::before {
+  content: "";
+  transform: translate(2px, -50%);
+  margin-left: 3px;
+  border: 5px solid transparent;
+  border-right-color: var(--gb-ink-900, #141414);
+}
+
+.tooltipTrigger:hover::after,
+.tooltipTrigger:hover::before,
+.tooltipTrigger:focus-visible::after,
+.tooltipTrigger:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}

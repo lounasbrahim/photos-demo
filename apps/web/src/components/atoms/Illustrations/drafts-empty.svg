@@ -1,0 +1,36 @@
+<svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Shadow -->
+  <rect x="28" y="34" width="164" height="110" rx="8" fill="var(--gb-outline, #1A1A1A)" opacity="0.12"/>
+
+  <!-- Book cover -->
+  <rect x="24" y="28" width="164" height="110" rx="8" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+
+  <!-- Spine -->
+  <rect x="98" y="28" width="16" height="110" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+
+  <!-- Left page: photo placeholder -->
+  <rect x="34" y="40" width="56" height="50" rx="4" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M38 82 L50 64 L60 74 L70 60 L86 78 L86 82 Z" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <circle cx="78" cy="50" r="6" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+
+  <!-- Right page: draft text lines -->
+  <rect x="122" y="42" width="56" height="6" rx="3" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1"/>
+  <rect x="122" y="56" width="56" height="6" rx="3" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1"/>
+  <rect x="122" y="70" width="38" height="6" rx="3" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1"/>
+
+  <!-- Pencil, crossing the book to signal "draft in progress" -->
+  <g transform="rotate(-32, 150, 110)">
+    <rect x="130" y="102" width="70" height="16" rx="4" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+    <rect x="130" y="102" width="14" height="16" fill="var(--gb-pastel-pink, #F7C9D2)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+    <path d="M200 102 L214 110 L200 118 Z" fill="var(--gb-ink-900, #1A1A1A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- "+" badge — new creation -->
+  <circle cx="176" cy="150" r="20" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+  <path d="M176 141 L176 159 M167 150 L185 150" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Scattered stars/sparkles, same accents as the other empty-state illustrations -->
+  <path d="M28 162 L30 156 L32 162 L38 164 L32 166 L30 172 L28 166 L22 164 Z" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <circle cx="20" cy="60" r="4" fill="var(--gb-pastel-blue, #A8D4F0)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <path d="M198 46 L199.5 42 L201 46 L205 47.5 L201 49 L199.5 53 L198 49 L194 47.5 Z" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+</svg>

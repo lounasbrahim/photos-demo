@@ -1,0 +1,28 @@
+<svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="client-card-clip">
+      <rect x="42" y="28" width="118" height="140" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <!-- Shadow -->
+  <rect x="46" y="34" width="118" height="140" rx="10" fill="var(--gb-outline, #1A1A1A)" opacity="0.12"/>
+
+  <!-- Card body -->
+  <rect x="42" y="28" width="118" height="140" rx="10" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+
+  <!-- Avatar placeholder (head + shoulders), clipped to the card -->
+  <g clip-path="url(#client-card-clip)">
+    <circle cx="101" cy="78" r="26" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+    <path d="M52 172 C52 132 73 116 101 116 C129 116 150 132 150 172 Z" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+  </g>
+
+  <!-- "+" badge — add a client -->
+  <circle cx="148" cy="146" r="19" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+  <path d="M148 138 L148 154 M140 146 L156 146" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Scattered stars/sparkles, same accents as the other empty-state illustrations -->
+  <path d="M30 46 L32 40 L34 46 L40 48 L34 50 L32 56 L30 50 L24 48 Z" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <path d="M190 74 L191.5 70 L193 74 L197 75.5 L193 77 L191.5 81 L190 77 L186 75.5 Z" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <circle cx="24" cy="132" r="4" fill="var(--gb-pastel-blue, #A8D4F0)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+</svg>

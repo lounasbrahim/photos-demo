@@ -1,0 +1,150 @@
+{
+  "nav": {
+    "label": "Navigation",
+    "home": "Home",
+    "shop": "Shop",
+    "albums": "Albums",
+    "my_albums": "xAlbums",
+    "drafts": "Drafts",
+    "orders": "Orders",
+    "account": "Account",
+    "my_account": "My Account",
+    "pro_projects": "Projects",
+    "pro_clients": "Clients",
+    "logout": "Logout",
+    "uploading": "{{count}} photo{{suffix}} uploading…",
+    "upload_failed": "{{count}} of {{total}} failed",
+    "upload_done": "Photos added"
+  },
+  "not_found": "Page not found",
+  "go_home": "Go to Albums",
+  "loading": "Loading...",
+  "error": "An error occurred",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "confirm": "Confirm",
+  "back": "Back",
+  "continue": "Continue",
+  "selected": "selected",
+  "select_all": "Select all",
+  "deselect_all": "Deselect all",
+  "form": {
+    "field_required": "Required"
+  },
+  "upload_banner": {
+    "uploading": "{{count}} photo{{suffix}} uploading…",
+    "success": "Your photos have been added.",
+    "some_failed": "{{count}} of {{total}} photos failed to upload.",
+    "close_aria": "Close"
+  },
+  "confirm_delete_modal": {
+    "close_aria": "Close",
+    "deleting": "Deleting..."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "mark_all_read": "Mark all as read",
+    "view_all": "View all notifications"
+  },
+  "dashboard": {
+    "greeting": {
+      "title": "Hello, {{name}} 👋",
+      "subtitle": "Ready to create a new memory?",
+      "fallback_name": "there"
+    },
+    "promo": {
+      "title": "-20% on your first photo book",
+      "subtitle": "Code HIKAYA20 · cash on delivery"
+    },
+    "hero": {
+      "title": "Create a photo book",
+      "subtitle": "Import your photos, choose a format, and our editor handles the layout.",
+      "cta": "Start a book"
+    },
+    "section": {
+      "create_today": "What do you want to create today?",
+      "see_all": "See all",
+      "your_creations": "Your creations",
+      "scroll_left": "Scroll left",
+      "scroll_right": "Scroll right",
+      "from_price": "from",
+      "popular": "Popular"
+    },
+    "resume": {
+      "title": "Resume “{{title}}”",
+      "fallback_title": "your draft",
+      "pages_progress": "{{count}}/{{max}} pages",
+      "in_progress": "In progress",
+      "continue": "Continue editing"
+    },
+    "status": {
+      "creating": "Draft",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "submitted": "Submitted",
+      "printing": "Printing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "onboarding": {
+    "skip": "Passer",
+    "login": "Connexion",
+    "create_account": "Créer un compte",
+    "slide1": {
+      "title": "Vos souvenirs, enfin imprimés",
+      "text": "Transformez votre pellicule en livres photo que vous tiendrez vraiment entre les mains."
+    },
+    "slide2": {
+      "title": "Créez en quelques minutes",
+      "text": "Choisissez un format, ajoutez vos photos, et notre éditeur fait la mise en page pour vous."
+    },
+    "slide3": {
+      "title": "Livré chez vous, partout en Algérie",
+      "text": "Imprimé localement. Paiement à la livraison, livraison dans les 58 wilayas."
+    }
+  },
+  "checkout": {
+    "field_required": "Requis",
+    "generic_error": "Une erreur est survenue. Veuillez réessayer.",
+    "decrease_quantity_aria": "Diminuer la quantité",
+    "increase_quantity_aria": "Augmenter la quantité",
+    "back_aria": "Retour",
+    "title": "Commande",
+    "quantity": "Quantité",
+    "section_delivery": "Livraison",
+    "section_delivery_mode": "Mode de livraison",
+    "section_payment": "Paiement",
+    "recap_title": "Récapitulatif",
+    "delivery_address_title": "Adresse de livraison",
+    "confirm_order": "Confirmer la commande",
+    "confirm": "Confirmer",
+    "secure_note": "Secure and encrypted",
+    "delivery_home": "À domicile",
+    "delivery_home_sub": "3 à 6 jours · 58 wilayas",
+    "delivery_pickup": "Point de retrait (Stop Desk)",
+    "delivery_pickup_sub": "Agence de livraison · moins cher",
+    "payment_credits": "Payer avec mes crédits",
+    "payment_credits_insufficient": "Solde insuffisant",
+    "payment_credits_sub": "Utiliser vos crédits HikayaBook",
+    "payment_cod": "Paiement à la livraison",
+    "payment_cod_sub": "Payez en espèces à réception",
+    "payment_card": "Carte CIB / Edahabia",
+    "payment_card_sub": "Paiement en ligne sécurisé",
+    "field": {
+      "fullname": "Nom complet",
+      "fullname_placeholder": "Prénom Nom",
+      "phone": "Téléphone",
+      "phone_placeholder": "0661 23 45 67",
+      "wilaya": "Wilaya",
+      "wilaya_placeholder": "Sélectionner…",
+      "commune": "Commune",
+      "commune_placeholder": "Jijel Centre",
+      "address": "Adresse",
+      "address_placeholder": "Rue, bâtiment, cité…"
+    }
+  }
+}

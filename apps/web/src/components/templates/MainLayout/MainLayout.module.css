@@ -1,0 +1,634 @@
+/* ── Shell wrapper ─────────────────────────────────────────── */
+
+.shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  --sidebar-width: 248px;
+}
+
+/* ── Sidebar (desktop) ─────────────────────────────────────── */
+
+/* No overflow-y:auto here (deliberately — this used to scroll, see git
+   history) — its content is a short, fixed set of items that comfortably
+   fits any real viewport, and overflow-y:auto alone forces overflow-x to
+   auto too per spec: "auto" still clips anything that visually extends
+   past the box, same as "hidden" does, regardless of z-index. That was
+   silently cutting off the collapse button's edge and would do the same to
+   every nav item's hover tooltip (NavBar.module.css), since both need to
+   render past this box's own right edge. Trading the (unused in practice)
+   scroll safety net for those actually working was the right side of that
+   trade. */
+.sidebar {
+  width: var(--sidebar-width);
+  flex: none;
+  background: var(--gb-white);
+  border-right: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 18px;
+  transition: width 200ms ease, padding 200ms ease;
+}
+
+/* Redefined on .shell (via .shell_collapsed below), not .sidebar itself —
+   .sideCollapseBtn reads this same variable and is now a *sibling* of
+   .sidebar, not a descendant of it (see .sideCollapseBtn's own comment), so
+   a redefinition scoped to .sidebar alone would never reach it: custom
+   properties only cascade down the DOM tree, not sideways to siblings.
+   .shell is the nearest ancestor both actually share. */
+.shell_collapsed {
+  --sidebar-width: 96px;
+}
+
+/* Icon-only rail — narrow enough that the logo wordmark, nav labels,
+   promo block, and account name/email all get dropped (see MainLayout.tsx
+   and NavBar.tsx's own collapsed handling); a smaller side padding keeps
+   those icons from crowding this width's edges. */
+.sidebar_collapsed {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+/* A sibling of .sidebar now, positioned off .shell (position:relative
+   above) instead of .sidebar itself — .sidebar used to have overflow-y:auto
+   for scrolling (see its own comment for why that's gone now), which forced
+   overflow-x to auto too and was silently clipping this button's half that
+   stuck out past the sidebar's own right edge. Reading --sidebar-width
+   directly is what keeps it sitting exactly on the border through the
+   collapse/expand transition. z-index sits above .main's own content (a
+   page header/toolbar in there can reach --photo-z-index-header itself) so
+   nothing scrolling underneath ever covers it either. */
+.sideCollapseBtn {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--sidebar-width) - 13px);
+  transform: translateY(-50%);
+  z-index: calc(var(--photo-z-index-header, 100) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease, transform 100ms ease, left 200ms ease;
+}
+
+.sideCollapseBtn:hover {
+  background: var(--gb-cream);
+}
+
+.sideCollapseBtn:active {
+  /* Combines with, not replaces, the base rule's translateY(-50%) centering
+     — a bare scale(0.9) here would otherwise also snap it back to
+     untranslated (0) and visibly jump for the duration of the press. */
+  transform: translateY(-50%) scale(0.9);
+  box-shadow: none;
+}
+
+/* The icon itself (not the button) rotates 180° on toggle (one ChevronsLeft,
+   not a swap between two different icons — see MainLayout.tsx's own
+   comment on why: a component swap can't transition smoothly). */
+.sideCollapseBtnIcon {
+  display: flex;
+  transition: transform 200ms ease;
+}
+
+/* .shell_collapsed, not .sidebar_collapsed — same sibling-not-descendant
+   reason as the --sidebar-width redefinition above; .shell is what actually
+   contains both the button and the sidebar. */
+.shell_collapsed .sideCollapseBtnIcon {
+  transform: rotate(180deg);
+}
+
+/* Small dark label bubble on hover/focus — same recipe as
+   PhotoFeedbackBadges' own .tooltipTrigger. Opens *downward* here (unlike
+   that one's default upward) — this button sits only ~26px from the very
+   top of the page, and an upward bubble would render above the viewport
+   edge and never actually be seen (same bug already fixed once on the
+   photo viewer's topBar).
+   No `position: relative` here, unlike that one — .sideCollapseBtn (the
+   only element .tooltipTrigger is combined with in this file) already
+   declares `position: absolute` of its own for the sidebar-edge placement
+   above; redeclaring position here, later in this same file, would win the
+   cascade on equal specificity and silently break that positioning. */
+
+.tooltipTrigger::after,
+.tooltipTrigger::before {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 60ms ease, transform 60ms ease;
+  z-index: 20;
+}
+
+.tooltipTrigger::after {
+  content: attr(data-tooltip);
+  transform: translate(-50%, -2px);
+  margin-top: 8px;
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+:global([data-theme="dark"]) .tooltipTrigger::after {
+  background:  #141414;
+  color: #fff;
+}
+
+.tooltipTrigger::before {
+  content: "";
+  transform: translate(-50%, -2px);
+  margin-top: 3px;
+  border: 5px solid transparent;
+  border-bottom-color: var(--gb-ink-900, #141414);
+}
+
+.tooltipTrigger:hover::after,
+.tooltipTrigger:hover::before,
+.tooltipTrigger:focus-visible::after,
+.tooltipTrigger:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* Same bubble, opening to the *right* instead — for .sideCta once
+   collapsed: it sits between the logo above and the nav items below with
+   no vertical room either direction, but the nav items right underneath
+   already open this way too (NavBar.module.css), so it reads as one
+   consistent direction for every collapsed-rail tooltip. .sideCta already
+   declares its own `position: relative`, so unlike .tooltipTrigger above
+   this doesn't need to (and, same reasoning as that one, deliberately
+   doesn't redeclare it here to avoid refighting that same cascade order
+   trap on whatever element uses this next). */
+.tooltipTriggerRight::after,
+.tooltipTriggerRight::before {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 60ms ease, transform 60ms ease;
+  z-index: 20;
+}
+
+.tooltipTriggerRight::after {
+  content: attr(data-tooltip);
+  transform: translate(2px, -50%);
+  margin-left: 8px;
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.tooltipTriggerRight::before {
+  content: "";
+  transform: translate(2px, -50%);
+  margin-left: 3px;
+  border: 5px solid transparent;
+  border-right-color: var(--gb-ink-900, #141414);
+}
+
+.tooltipTriggerRight:hover::after,
+.tooltipTriggerRight:hover::before,
+.tooltipTriggerRight:focus-visible::after,
+.tooltipTriggerRight:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+
+.sideLogoText {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 10px 45px;
+  /* Delayed on the way *back* to expanded — gives .sidebar's own width a
+     head start growing before the gap (and .sideLogoName's fade-in below)
+     reopens, instead of the label immediately having room to breathe in a
+     box that's still visibly narrow. Collapsing has no delay (see the
+     override below): text should get out of the way first, not linger. */
+  transition: gap 150ms ease 90ms, padding-bottom 200ms ease;
+  /* Now a <Link> (clickable → home/pro projects) — reset anchor defaults
+     so it stays visually identical to the plain div it used to be. */
+  text-decoration: none;
+  color: inherit;
+}
+
+.sidebar_collapsed .sideLogoText {
+  gap: 0;
+  padding-bottom: 20px;
+  transition: gap 100ms ease, padding-bottom 200ms ease;
+}
+
+.sideLogoImg {
+  width: 54px;
+  height: 47px;
+  object-fit: contain;
+  flex: none;
+  mix-blend-mode: multiply;
+  transition: width 200ms ease, height 200ms ease;
+}
+
+.sidebar_collapsed .sideLogoImg {
+  width: 36px;
+  height: 31px;
+}
+
+:global([data-theme="dark"]) .sideLogoImg {
+  mix-blend-mode: normal;
+}
+
+/* Always mounted now (see MainLayout.tsx) — collapses via opacity+max-width
+   instead of a hard unmount, so it shrinks/fades in step with .sidebar's
+   own width transition rather than vanishing (or popping back to full
+   size) the instant the state flips, well before the box has actually
+   finished resizing around it. max-width is a generous upper bound (the
+   text itself is short and fixed, "Hikaya") — animating to/from an
+   intrinsic width isn't possible directly, a bounded max-width standing in
+   for it is the standard trick. Same delayed-on-expand timing as
+   .sideLogoText's own gap, for the same reason. */
+.sideLogoName {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin-top: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  max-width: 140px;
+  transition: opacity 150ms ease 90ms, max-width 150ms ease 90ms;
+}
+
+.sidebar_collapsed .sideLogoName {
+  opacity: 0;
+  max-width: 0;
+  transition: opacity 100ms ease, max-width 100ms ease;
+}
+
+.sideCta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 50px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-xl);
+  padding: 14px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow);
+  margin-bottom: 22px;
+  text-decoration: none;
+  transition: width 200ms ease, height 200ms ease, padding 200ms ease, gap 200ms ease,
+    transform 0.1s, box-shadow 0.1s;
+}
+
+/* Icon-only rail — was still full-width with the same generous padding as
+   the labeled button, just minus the label, which read as an oversized
+   button for a single 18px icon. A small fixed square instead, centered in
+   the (now narrower) column since it no longer stretches to fill it.
+   align-self can't itself transition (stretch/center isn't an animatable
+   value), so this one property does still snap rather than ease — the
+   width/height/padding/gap around it interpolating smoothly is what keeps
+   that from reading as a hard jump. */
+.sidebar_collapsed .sideCta {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  gap: 0;
+  align-self: center;
+}
+
+/* Always mounted (see MainLayout.tsx) — same fade/shrink-to-nothing
+   treatment as .sideLogoName above, same reasoning (a hard unmount here
+   left the button's own width/padding easing around already-vanished, or
+   already-full-size, text). */
+.sideCtaLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  max-width: 160px;
+  transition: opacity 150ms ease 90ms, max-width 150ms ease 90ms;
+}
+
+.sidebar_collapsed .sideCtaLabel {
+  opacity: 0;
+  max-width: 0;
+  transition: opacity 100ms ease, max-width 100ms ease;
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white text
+   above loses all contrast against it there. */
+:global([data-theme="dark"]) .sideCta {
+  color: #262b3b;
+}
+
+.sideCta:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.sideSpacer {
+  flex: 1;
+}
+
+.sidePromo {
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 14px;
+  box-shadow: var(--gb-shadow-sm);
+  margin-bottom: 16px;
+}
+
+.sidePromoTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  display: block;
+}
+
+.sidePromoText {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gb-ink-700);
+  margin-top: 4px;
+}
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — .sidePromo's own
+   ink-900/ink-700 text (near-white in dark mode) loses all contrast against
+   it there. */
+:global([data-theme="dark"]) .sidePromoTitle,
+:global([data-theme="dark"]) .sidePromoText {
+  color: #262b3b;
+}
+
+/* One class for both states now (border/background/shadow/padding/gap all
+   transition below) instead of swapping to a wholly separate
+   .sideUserCollapsed class — a hard class swap changes every one of those
+   properties in the same instant, which read as a pop with no relation to
+   .sidebar's own easing width. position:relative is this element's own
+   (not .tooltipTriggerRight's — see that class's comment for why it
+   deliberately doesn't declare position itself). */
+.sideUser {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  padding: 7px 8px;
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  text-decoration: none;
+  transition: gap 150ms ease, padding 150ms ease, border-color 150ms ease,
+    background 150ms ease, box-shadow 150ms ease;
+}
+
+/* Collapsed: the pill chrome fades away (border/background/shadow to
+   nothing) rather than being swapped for a different class outright —
+   bare icon once settled, matching how every other collapsed row (nav
+   items, the CTA) is just its icon with no extra wrapper decoration, but
+   arriving there smoothly instead of an instant pop. */
+.sidebar_collapsed .sideUser {
+  gap: 0;
+  padding: 4px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Only collapsed gets a hover tint — the expanded pill already reads as
+   its own distinct, permanently-visible chip and never had one. */
+.sidebar_collapsed .sideUser:hover {
+  background: var(--gb-green-50);
+}
+
+/* Always mounted (see MainLayout.tsx) — same fade/shrink-to-nothing
+   treatment as .sideLogoName/.sideCtaLabel above. flex transitioning
+   alongside opacity/max-width is what lets the avatar smoothly reclaim the
+   space this used to occupy instead of snapping over the instant this
+   collapses to zero width. */
+.sideUserInfo {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  opacity: 1;
+  max-width: 200px;
+  transition: opacity 150ms ease 90ms, max-width 150ms ease 90ms, flex 150ms ease 90ms;
+}
+
+.sidebar_collapsed .sideUserInfo {
+  opacity: 0;
+  max-width: 0;
+  flex: 0;
+  transition: opacity 100ms ease, max-width 100ms ease, flex 100ms ease;
+}
+
+.sideUserName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sideUserEmail {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gb-ink-400);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+  transition: box-shadow 150ms ease;
+}
+
+/* .sideUser (collapsed) drops the wrapping pill's own box-shadow along with
+   its border/background — this puts a shadow back directly on the avatar
+   itself so it doesn't end up floating flat once settled. */
+.sidebar_collapsed .sideUser .avatar {
+  box-shadow: var(--gb-shadow-sm);
+}
+
+/* ── Main content column ──────────────────────────────────── */
+
+/* position+z-index here contains every descendant's own stacking inside
+   this one context — without it, a page rendered inside (its own header,
+   a sticky toolbar, ...) can end up with a higher effective z-index than
+   .sideCollapseBtn and paint over the sidebar's edge, since .main itself
+   was position:static and never actually competing in the same stacking
+   comparison. This value only has to clear .sideCta/.sidePromo/etc — the
+   sidebar itself has no z-index of its own, so anything positioned there
+   with z-index:auto still stacks after it in DOM order; .sideCollapseBtn's
+   own z-index (see .module.css above) is what has to, and does, clear
+   this one. */
+.main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.suspendedBanner {
+  flex: none;
+  background: #fef3c7;
+  color: #92400e;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Mobile nav-section slide (see MainLayout.tsx) — the exiting and entering
+   pages need to sit stacked on top of each other so they can cross-slide
+   at the same time instead of one fully leaving before the other mounts
+   (that sequential order is what left a visible empty gap in between).
+   `.main` itself stops scrolling here; `.mobilePage` (the actual
+   AnimatePresence child) takes over scrolling instead. */
+.main_mobileSlide {
+  position: relative;
+  overflow: hidden;
+}
+
+.mobilePage {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  /* Framer Motion animates this element's transform on every nav-section
+     switch (see MainLayout.tsx's pageSlideVariants) — without this hint the
+     browser only promotes it to its own compositor layer once the
+     animation starts, and that promotion cost lands on the transition's
+     first frame(s). Android's system WebView is markedly less forgiving of
+     that than desktop/mobile Chrome (weaker/differently-tuned compositor),
+     which is why this reads smooth in a phone browser but stutters at the
+     start in the native app. */
+  will-change: transform;
+}
+
+/* ── Bottom nav container (mobile only) ─────────────────── */
+
+.bottomNavContainer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--photo-z-index-toolbar);
+  display: flex;
+  justify-content: center;
+  padding: 10px 16px 14px;
+  pointer-events: none;
+}
+
+.bottomNavContainer > * {
+  pointer-events: auto;
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+
+@media (min-width: 1024px) {
+  .bottomNavContainer {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sidebar {
+    display: none;
+  }
+
+  /* .sideCollapseBtn is a *sibling* of .sidebar now (moved out to fix a
+     clipping bug — see its own comment), not a descendant, so it stopped
+     being covered by .sidebar's display:none above and was left visibly
+     floating on its own with nothing left to collapse. */
+  .sideCollapseBtn {
+    display: none;
+  }
+
+  .main {
+    padding-bottom: 90px;
+  }
+
+  .main_print {
+    padding-bottom: 20px;
+  }
+
+  /* .main itself no longer scrolls once .main_mobileSlide applies (see
+     above) so its own padding-bottom is moot — .mobilePage needs it
+     instead to keep content clear of the bottom nav. */
+  .main_mobileSlide {
+    padding-bottom: 0;
+  }
+
+  .mobilePage {
+    padding-bottom: 90px;
+  }
+
+  /* AlbumPage's own isAlbumDetail — hides the bottom nav (see MainLayout.tsx)
+     but still uses the slide transition (unlike isPrintFlow, which skips it
+     via useMobileSlide), so .mobilePage's own 90px reservation above would
+     otherwise leave a dead gap under content with no nav left to clear. */
+  .mobilePage_noNav {
+    padding-bottom: 0;
+  }
+}

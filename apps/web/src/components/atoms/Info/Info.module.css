@@ -1,0 +1,10 @@
+.info {
+  padding: 14px 16px;
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gb-ink-700);
+  background: var(--gb-cream);
+  border: var(--gb-stroke) solid var(--gb-cream-border);
+  border-radius: var(--gb-radius-sm);
+}

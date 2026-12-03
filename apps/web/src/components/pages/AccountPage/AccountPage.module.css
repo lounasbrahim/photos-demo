@@ -1,0 +1,707 @@
+/* ── Page header ──────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px 18px;
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  .header {
+    padding: 22px 32px;
+    border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  }
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--gb-ink-900);
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: 28px;
+  }
+}
+
+.sub {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-400);
+  margin-top: 1px;
+}
+
+/* ── Content area ─────────────────────────────────────────── */
+
+.content {
+  flex: 1;
+  padding: 4px 22px 24px;
+}
+
+@media (min-width: 768px) {
+  .content {
+    padding: 0px 32px 40px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 26px;
+    align-items: start;
+  }
+
+  .leftColumn {
+    margin-top: 45px;
+  }
+}
+
+/* ── Profile card ─────────────────────────────────────────── */
+
+.profileCard {
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  padding: 24px;
+  box-shadow: var(--gb-shadow);
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+@media (min-width: 768px) {
+  .profileCard {
+    margin-bottom: 0;
+  }
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-mint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--gb-ink-900);
+  margin: 0 auto 14px;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+:global([data-theme="dark"]) .avatar {
+  background: #36ffa5; 
+  color: #262b3b;
+}
+
+@media (min-width: 768px) {
+  .avatar {
+    width: 84px;
+    height: 84px;
+    font-size: 30px;
+  }
+}
+
+.profileName {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--gb-ink-900);
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .profileName {
+    font-size: 22px;
+  }
+}
+
+.profileEmail {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-400);
+  margin: 4px 0 0;
+}
+
+.proLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--gb-pastel-mint);
+  color: var(--gb-green-800);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+:global([data-theme="dark"]) .proLabel {
+  background: #36ffa5; color:#262b3b;
+}
+
+.upgradeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 18px;
+  margin-bottom: 22px;
+  margin-top: 22px;
+  border-radius: var(--gb-radius-lg);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-blue);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.upgradeCardTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.upgradeIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  flex: none;
+  box-shadow: var(--gb-shadow-sm);
+  transform: 0.1s, box-shadow 0.1s;
+  border: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.upgradeTitle {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.upgradeText {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  line-height: 1.4;
+}
+
+/* --gb-pastel-blue is a vivid neon blue in dark mode — .upgradeCard's own
+   ink-900/ink-700 text (near-white in dark mode) loses all contrast against
+   it there. */
+:global([data-theme="dark"]) .upgradeTitle,
+:global([data-theme="dark"]) .upgradeText {
+  color: #262b3b;
+}
+
+.upgradeBtn {
+  align-self: flex-start;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--gb-shadow-sm);
+  transform: 0.1s, box-shadow 0.1s;
+  border: var(--gb-stroke) solid var(--gb-outline);
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white text
+   above loses all contrast against it there. */
+:global([data-theme="dark"]) .upgradeBtn {
+  color: #262b3b;
+}
+
+.upgradeBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Design system's floating-label field (web-flow.css .wf-field), same port
+   already used by AddClientModal/NewAlbumModal: label notched into the
+   border instead of sitting above the box. The label's cutout matches
+   .upgradeCard's pastel-blue background (it sits on the card, not on the
+   field's own white surface). */
+.wfField {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 17px 16px;
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.wfField:focus-within {
+  box-shadow: 0 0 0 4px var(--gb-pastel-yellow), var(--gb-shadow-hard-sm);
+  transform: translate(-1px, -1px);
+}
+
+.wfFieldLbl {
+  position: absolute;
+  top: -9px;
+  left: 13px;
+  background: var(--gb-pastel-blue);
+  padding: 0 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+/* --gb-pastel-blue is a vivid neon blue in dark mode — ink-500 (near-white
+   in dark mode) loses all contrast against it there. */
+:global([data-theme="dark"]) .wfFieldLbl {
+  color: #262b3b;
+}
+
+.wfField svg {
+  color: var(--gb-ink-400);
+  flex: none;
+}
+
+.wfField input {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+  width: 100%;
+  background: transparent;
+}
+
+.wfField input::placeholder {
+  color: var(--gb-ink-300);
+}
+
+.studioBlock {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gb-line);
+  text-align: left;
+}
+
+.studioLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-500);
+}
+
+.studioName {
+  margin: 6px 0 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.studioEditBtn {
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gb-green-700);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.studioEditForm {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gb-line);
+  text-align: left;
+}
+
+.studioEditLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-700);
+}
+
+.studioInput {
+  width: 100%;
+  padding: 12px 14px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-white);
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+}
+
+:global([data-theme="dark"]) .studioInput {
+  color: #fff;
+}
+
+.studioEditActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.studioCancelBtn,
+.studioSaveBtn {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 999px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.studioCancelBtn {
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+}
+
+:global([data-theme="dark"]) .studioCancelBtn {
+  color: #fff;
+}
+
+.studioSaveBtn {
+  border: none;
+  background: var(--gb-green-700);
+  color: #fff;
+}
+
+:global([data-theme="dark"])  .studioSaveBtn{
+  background: #36ffa5;
+
+}
+
+/* --gb-green-700 is a light pastel green in dark mode — the literal white
+   text above loses all contrast against it there. */
+:global([data-theme="dark"]) .studioSaveBtn {
+  color: #262b3b;
+}
+
+.studioSaveBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Memory box banner ────────────────────────────────────── */
+
+.memoryBox {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--gb-pastel-blue);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  padding: 16px;
+  box-shadow: var(--gb-shadow);
+  margin-top: 18px;
+}
+
+.memoryBoxTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.memoryBoxText {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-700);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* --gb-pastel-blue is a vivid neon blue in dark mode — .memoryBox's own
+   ink-900/ink-700 text (near-white in dark mode) loses all contrast against
+   it there. */
+:global([data-theme="dark"]) .memoryBoxTitle,
+:global([data-theme="dark"]) .memoryBoxText {
+  color: #262b3b;
+}
+
+.memoryBoxIcon {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: 12px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-sm);
+  color: var(--gb-ink-900);
+}
+
+/* ── Settings sections ────────────────────────────────────── */
+
+.sectionLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 20px 0 10px;
+}
+
+.list {
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  overflow: hidden;
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow);
+  margin-bottom: 20px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1.5px solid var(--gb-line);
+  cursor: pointer;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rowIcon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 11px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+:global([data-theme="dark"]) .rowIcon {
+  color: #262b3b;
+}
+
+/* "Account" section rows only — same mint as before in light mode, vivid
+   neon green (matching the other dark-mode accents) in dark mode. */
+.rowIcon_account {
+  background: var(--gb-pastel-mint);
+}
+
+:global([data-theme="dark"]) .rowIcon_account {
+  background: #36ff64;
+}
+
+.rowText {
+  flex: 1;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.rowChevron {
+  color: var(--gb-ink-400);
+}
+
+/* ── Sources list ─────────────────────────────────────────── */
+
+.empty {
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  color: var(--gb-ink-400);
+  padding: 12px 0;
+}
+
+.sourcesList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sourceItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1.5px solid var(--gb-line);
+}
+
+.sourceItem:last-child {
+  border-bottom: none;
+}
+
+.sourceName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  margin: 0 0 2px;
+  flex: 1;
+}
+
+.sourceProvider {
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin: 0;
+}
+
+.deleteBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  color: var(--gb-error);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 150ms ease;
+}
+
+.deleteBtn:hover {
+  background: var(--gb-error-bg);
+}
+
+.deleteBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Sign out button ──────────────────────────────────────── */
+
+.signOutBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  background: var(--gb-white);
+  color: var(--gb-pastel-coral-ink);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow);
+  transition: transform 0.1s, box-shadow 0.1s;
+  margin-top: 4px;
+}
+
+.signOutBtn:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+/* ── Theme Toggle (Custom Switch) ─────────────────────────── */
+
+.themeToggle {
+  width: 58px;
+  height: 30px;
+  border-radius: 999px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  position: relative;
+  flex: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.themeToggleLight {
+  background: var(--gb-line);
+}
+
+.themeToggleIcons {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+  pointer-events: none;
+}
+
+.iconSun {
+  color: #fff; /* White sun on green background */
+}
+
+.themeToggleLight .iconSun {
+  color: var(--gb-ink-700);
+}
+
+.iconMoon {
+  color: #fff;
+}
+
+.themeToggleLight .iconMoon {
+  color: var(--gb-ink-700);
+}
+
+/* --gb-green-500 (the track's own bg, non-.themeToggleLight state) is a
+   vivid neon green in dark mode — the literal white icons above lose all
+   contrast against it there. */
+:global([data-theme="dark"]) .iconSun,
+:global([data-theme="dark"]) .iconMoon {
+  color: #262b3b;
+}
+
+:global([data-theme="dark"]) .themeToggleLight .iconSun,
+:global([data-theme="dark"]) .themeToggleLight .iconMoon {
+  color: var(--gb-ink-700);
+}
+
+.themeKnob {
+  position: absolute;
+  top: 2px;
+  left: 30px; /* 58 - 22 (knob) - 2 (offset) - 4 (borders) = 30 */
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  transition: left 0.15s;
+}
+
+.themeToggleLight .themeKnob {
+  left: 2px;
+}

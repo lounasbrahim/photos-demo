@@ -1,0 +1,293 @@
+/* ─── Desktop centered modal ─────────────────────────────────────────────── */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold, 2.5px) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-lg, 6px 6px 0 #1C1C1C);
+  display: flex;
+  flex-direction: column;
+  animation: modalEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalEnter {
+  from { transform: scale(0.9) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.modalHeader {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modalHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.addIcon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--gb-pastel-mint);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+.closeBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms;
+}
+
+.closeBtn:hover:not(:disabled) {
+  background: var(--gb-line);
+}
+
+.closeBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.body {
+  padding: 5px 24px 28px;
+}
+
+.modalTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--gb-ink-900);
+  margin: 0;
+  min-width: 0;
+}
+
+.modalSub {
+  font-family: var(--gb-font-body);
+  font-size: 15px;
+  color: var(--gb-ink-500);
+  line-height: 1.5;
+  margin: 0 0 15px;
+}
+
+/* ─── Page-count stepper ─────────────────────────────────────────────────
+   Same pill-shaped stepper as /shop/photo-books' ProductDetailPage (its
+   own .stepper/.stepperBtn/.stepperValue) — same control, same product
+   family, so a pro who's seen one recognizes the other instantly. */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: 999px;
+  padding: 12px;
+  background: var(--gb-white);
+  margin: 0 auto 24px;
+  justify-content: space-between;
+}
+
+.stepBtn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 999px;
+  border: 2px solid var(--gb-outline);
+  background: var(--gb-pastel-mint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+}
+
+.stepBtn:disabled {
+  background: var(--gb-disabled-bg);
+  color: var(--gb-disabled-fg);
+  cursor: not-allowed;
+}
+
+/* Wraps the editable count input + its static "pages" suffix — the input
+   alone sizes to its own digits, this row is what keeps the pair centred
+   at the stepper's own min-width. */
+.stepValueRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  min-width: 70px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+}
+
+/* Borderless input (not a plain span) — lets a large page count be typed
+   directly instead of only reachable one `step` at a time. */
+.stepValue {
+  border: none;
+  outline: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--gb-ink-900);
+  width: 3ch;
+  text-align: center;
+}
+
+.stepValue:disabled {
+  color: var(--gb-disabled-fg);
+}
+
+.stepValue::-webkit-outer-spin-button,
+.stepValue::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.primaryBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #1C1C1C;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s, opacity 0.2s;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background: var(--gb-green-600);
+}
+
+.primaryBtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* Priced at the actual commit point rather than live next to the stepper —
+   a running total beside every +/- tap reads as friction/hesitation at the
+   exact moment of the decision; here it's just confirming what's about to
+   happen. */
+.primaryBtnPrice {
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.primaryBtnPrice::before {
+  content: "· ";
+}
+
+/* --gb-green-500/600 are vivid neon greens in dark mode — literal white
+   text loses all contrast against them there. */
+:global([data-theme="dark"]) .primaryBtn {
+  color: #262b3b;
+}
+
+/* ─── Mobile bottom sheet ─────────────────────────────────────────────────
+   Same recipe as ShareBookModal's mobile sheet (handle/header/divider) so
+   every "modal-on-desktop, sheet-on-mobile" surface in the editor reads as
+   one consistent family. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobileSheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+}
+
+.mobileSheetDivider {
+  height: 1px;
+  margin: 14px 0 16px;
+  background: var(--gb-line-strong);
+}

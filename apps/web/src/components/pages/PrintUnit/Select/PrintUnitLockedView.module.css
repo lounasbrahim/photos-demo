@@ -1,0 +1,53 @@
+/* Same visual language as the book editor's locked banner
+   (PrintBook.module.css's .lockedBanner) — kept as a local copy since this
+   page doesn't share that CSS module. */
+.lockedBanner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  background: var(--gb-pastel-blue);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.lockedBannerIcon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.lockedBannerTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  line-height: 1.3;
+}
+
+.lockedBannerSub {
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gb-ink-700);
+  margin-top: 1px;
+}
+
+/* PrintFrameVisual's own root fills width:100%/height:100% of whatever
+   already-sized box it's given (see its own doc comment — every other call
+   site hands it an explicit pixel box via a ResizeObserver or fitFrame);
+   this is that box for the read-only grid: aspect-ratio (set inline,
+   per-card cardRatio) gives it a real height to fill, position:relative
+   gives PrintFrameVisual's own absolutely-positioned children something to
+   resolve against. */
+.lockedFrameSizer {
+  position: relative;
+  width: 100%;
+}

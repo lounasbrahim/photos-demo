@@ -1,0 +1,209 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold, 2.5px) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-lg, 6px 6px 0 #1c1c1c);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Mobile bottom sheet ───────────────────────────────────────────────────
+   Same recipe as PrintUnitProductEditDialog/ShareBookModal's own mobile
+   sheets (blurred overlay, spring-driven, drag-to-dismiss handle) — this
+   confirmation gets the same treatment as every other panel on mobile
+   instead of staying a centered desktop-style card there. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 14px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.mobileSheet .header {
+  padding: 0 0 4px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.warningIcon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+:global([data-theme="dark"]) .warningIcon {
+  color: #262b3b;
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--gb-ink-900);
+  margin: 0;
+  min-width: 0;
+}
+
+.closeBtn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.body {
+  padding: 5px 20px 24px;
+}
+
+.mobileSheet .body {
+  padding: 0;
+}
+
+.description {
+  font-family: var(--gb-font-body);
+  font-size: 15px;
+  color: var(--gb-ink-500);
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.cancelBtn {
+  flex: 1;
+  padding: 14px;
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.cancelBtn:hover {
+  background: var(--gb-cream);
+}
+
+.confirmBtn {
+  flex: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.confirmBtn:hover:not(:disabled) {
+  background: var(--gb-green-600);
+}
+
+.confirmBtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.confirmBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+:global([data-theme="dark"]) .confirmBtn {
+  color: #262b3b;
+}

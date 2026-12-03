@@ -1,0 +1,1097 @@
+/* ─── Desktop panel — same width/border spirit as BookSidebar's own
+   .sidebar (docks left there too, border-right to match), and now the same
+   *positioning* strategy too: position:absolute against
+   PrintUnitEditorPage's .body (position:relative, sits below the header)
+   rather than position:fixed against the viewport. A position:fixed
+   descendant's containing block silently becomes the nearest transformed
+   ancestor instead of the viewport — and MainLayout's motion.div (see
+   MainLayout.tsx) always has one — so this panel was drifting away from
+   the true viewport as soon as .main scrolled. .body already starts below
+   the header (it's a sibling in flow), so top:0 here needs no header-height
+   offset the way the old fixed version did. */
+
+.desktopPanel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 340px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  border-right: 2px solid black;
+  overflow-y: auto;
+  transition: width 200ms ease, transform 250ms ease;
+}
+
+/* Icon-only rail — collapsed by default (see PrintUnitEditorPage's own
+   isSidebarCollapsed), same width/collapse idea as MainLayout's own nav
+   sidebar. overflow:visible (not hidden) here specifically — same trade
+   MainLayout's own .sidebar makes (see its own comment): this rail's
+   content is a short, fixed set of icons that never needs its own scroll,
+   and "hidden" (like "auto") clips anything rendered past this box's own
+   right edge — including .collapsedIconBtn's own .tooltipTrigger bubbles
+   below, which need to. */
+.desktopPanel_collapsed {
+  width: 96px;
+  overflow: visible;
+}
+
+/* ─── Collapsed rail content — only the size label, a format-edit icon,
+   and the add-photos button, per the request (everything else needs the
+   panel expanded to reach). ─────────────────────────────────────────── */
+
+.collapsedRail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 0;
+  /* Stretches to .desktopPanel's own full height so .collapsedIconGroup's
+     margin-top:auto below has real free space to push into — a flex
+     column's lone child otherwise just sizes to its own content, not the
+     parent's height. */
+  flex: 1;
+}
+
+/* Pinned to the rail's own bottom (margin-top:auto) — see the .tsx's own
+   comment on why .collapsedMeta stays at the top instead. */
+.collapsedIconGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+}
+
+/* Plain, borderless block — no card/chip framing, no divider — just two
+   lines of text at different weights doing the grouping instead. Quieter
+   and more compact than the old bordered chip, which read as heavy for
+   secondary info sitting at the very top of a 96px rail. */
+.collapsedMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 10px 6px;
+  border-radius: var(--gb-radius-sm);
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.collapsedMeta:hover {
+  background: var(--gb-cream);
+}
+
+.collapsedSize {
+  font-family: var(--gb-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--gb-ink-900);
+  text-align: center;
+}
+
+/* Own centred row below the size (see the .tsx's own comment on why it's
+   not inline beside it) — same green text-link + pencil recipe as
+   .productEditBtn/.editBtn elsewhere, not a bare icon: a labelled "Modifier"
+   reads clearly as editable and is far more legible than an icon alone. */
+.collapsedMetaEditBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gb-green-700);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.collapsedMetaEditBtn:hover {
+  color: var(--gb-green-600);
+}
+
+.collapsedMetaPrice {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--gb-ink-900);
+  text-align: center;
+}
+
+.collapsedMetaFinish {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--gb-ink-500);
+  text-align: center;
+}
+
+.collapsedIconBtn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.collapsedIconBtn:hover {
+  background: var(--gb-green-50);
+  color: var(--gb-green-700);
+}
+
+.collapsedIconBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+}
+
+/* Add photos stands out from the rest of the rail (edit format / crop /
+   filter / layout, all neutral cream) as the one entry point that brings
+   new content in rather than editing what's already there. */
+.collapsedIconBtn_addPhoto {
+  background: var(--gb-green-500);
+  border-color: var(--gb-outline);
+  color: #fff;
+}
+
+.collapsedIconBtn_addPhoto:hover {
+  background: var(--gb-green-600);
+  color: #fff;
+}
+
+/* Small hairline between the rail's own groups (format edit / Layout-
+   Filter-Crop / add photos) — a plain 1px rule rather than a gap alone,
+   so the three related photo-editing actions read as one cluster instead
+   of a single undifferentiated column of buttons. */
+.collapsedRailSeparator {
+  width: 24px;
+  height: var(--gb-stroke);
+  background: var(--gb-line);
+}
+
+/* ─── Product bar — same shape as the book editor's own ProductSummaryBar:
+   product/price on one line, format + an Edit link on the next. ────────── */
+
+.productBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--gb-white);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  flex-shrink: 0;
+}
+
+/* Same quick-access icons as .collapsedRail, just laid out horizontally
+   (row instead of column) since the expanded panel is wide rather than
+   tall — reuses .collapsedIconBtn as-is, it doesn't care which axis it
+   sits on. Pinned to the bottom of the panel: margin-top:auto pushes it
+   down when the tab content above is short (same trick
+   .collapsedIconGroup already uses in the collapsed rail), and
+   position:sticky (relative to .desktopPanel, the actual scrolling
+   ancestor — see its own overflow-y:auto) keeps it visible at the bottom
+   of the viewport once that content grows past one screen, instead of
+   scrolling out of view below it. */
+.expandedIconRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  margin-top: auto;
+  background: var(--gb-white);
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+  position: sticky;
+  bottom: 0;
+  /* Without an explicit z-index, this sticky row's own stacking level is
+     "auto" — position:sticky still makes it a stacking context, but at
+     that same auto level a plain positive z-index elsewhere in
+     tabPanelBody above it (e.g. .selectedMark/.colorSwatch's own
+     z-index:3/6) paints in a later phase than z-index:auto content and
+     wins regardless of DOM order, covering this row's tooltip. An
+     explicit z-index here puts it in that same "positive" competition
+     instead, above any of tabPanelBody's own low single-digit values. */
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+/* Labelled, unlike the plain icon .collapsedIconBtn_addPhoto uses in the
+   collapsed rail — this row has room for text, so "Add photos" (the one
+   entry point that brings new content in, same green as its collapsed
+   counterpart) reads as a real call to action instead of a bare icon. */
+.expandedAddPhotoBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.expandedAddPhotoBtn:hover {
+  background: var(--gb-green-600);
+}
+
+/* Reorder / quantity-for-all — secondary, icon-only actions, kept apart
+   from Add photos on the row's right edge instead of a single evenly
+   gapped line. */
+.expandedIconRowRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.expandedRailSeparator {
+  width: var(--gb-stroke);
+  height: 24px;
+  background: var(--gb-line);
+}
+
+.productBarText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.productLine1 {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.productLine2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12.5px;
+  color: var(--gb-ink-500);
+}
+
+/* Same uppercase treatment as the collapsed rail's own .collapsedMetaFinish
+   for this same Recto-Verso/Glossy/Matte text, kept consistent between
+   the two panel states instead of only the collapsed one being capitalised. */
+.productLine2Finish {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.productEditBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gb-green-700);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.productEditBtn:hover {
+  color: var(--gb-green-600);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 16px 8px;
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Keeps the close button pinned right even without a title next to it
+     (the idle Photos state has none — see PrintUnitSidebar.tsx) —
+     redundant with .header's own justify-content:space-between whenever
+     the title *is* there, but that alone does nothing with headerActions
+     as the sole flex child. */
+  margin-left: auto;
+}
+
+.applyAllBtn {
+  padding: 6px 12px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-800);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.applyAllBtn:hover {
+  background: var(--gb-green-100);
+}
+
+/* Top-right of the Layout tab's own content, above the grid — the mobile
+   top row has no title row of its own any more (replaced by the
+   designCarouselRow), so this is now that tab's own header row instead of
+   trailing the grid below it (see PrintUnitSidebar.tsx's mobile branch). */
+.applyAllRow_mobile {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+/* Mobile's own copy — smaller and link-styled so it reads as a secondary
+   action, not a header-level control. */
+.applyAllBtn_mobile {
+  display: inline-block;
+  font-size: 10.5px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gb-green-600);
+}
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  flex-shrink: 0;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.closeBtn:hover {
+  background: var(--gb-cream);
+}
+
+.panelBody {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* ─── Layout options grid — 2 columns, matching the reference "Mises en
+   page" screen (4 cards: photo / bordure blanche / bordure couleur /
+   texte). ────────────────────────────────────────────────────────────── */
+
+.layoutGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* Horizontal carousel — toggled by PrintUnitSidebar's own useCarousel
+   (isMobile && the panelWrap sheet is collapsed), same recipe as the book
+   editor's own mobile layout carousel (BookSidebar.tsx's .layoutCarousel/
+   .layoutCarouselCell in Panels.module.css): a plain flex row, small side
+   padding rather than a full-bleed edge-to-edge one (that treatment is
+   reserved for an actual swipe-to-browse carousel like
+   PrintUnitProductEditDialog's own .optionsScrollArea — this is a short,
+   fixed 4/5-item list, not something you'd flick through many of), hidden
+   scrollbar, no scroll-snap (short enough to not need settling). A JS
+   class toggle rather than a bare `@media` override — unlike a plain
+   responsive layout, this has to flip back to the grid on the *same*
+   viewport once the sheet expands, which a media query alone can't do. */
+/* Negative side margins break this out of .panelBody's own 16px padding
+   (same trick as .textStyleTabs above) — a horizontal carousel reads as
+   "stop, no more items" the moment its own edge stops flush with the
+   screen's, so it has to scroll genuinely edge-to-edge rather than being
+   inset by the panel's padding on top of its own. Side padding here
+   (matching that same 16px) keeps the first/last card's own resting
+   position lined up with the rest of the panel's content, not glued to
+   the true edge only once scrolled there. */
+.layoutGrid_carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 0 16px 6px;
+  scrollbar-width: none;
+}
+.layoutGrid_carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.layoutOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--gb-radius-md);
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Fixed card width instead of the 2-column grid share above. */
+.layoutOption_carousel {
+  flex: 0 0 118px;
+}
+
+
+/* No padding here — each preview manages its own: .previewPhoto fills the
+   frame edge to edge (0 padding), the bordered variants carry their own
+   border/padding to draw their margin, and .previewText sits at a fixed
+   70% width regardless. A frame-level padding used to add on top of all
+   of those, over-padding every option that already had its own. */
+.layoutOptionPreviewFrame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+.selectedMark {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(107, 163, 131, 0.45);
+}
+
+.selectedMark svg {
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  box-sizing: border-box;
+}
+
+:global([data-theme="dark"]) .selectedMark svg {
+  color: #262b3b;
+}
+
+.previewPhoto {
+  width: 100%;
+  height: 100%;
+  background: var(--gb-ink-300);
+  border-radius: 2px;
+}
+
+.previewBordered {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 1px var(--gb-outline);
+  box-sizing: border-box;
+}
+
+.previewColorBorder {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border: 4px solid #e879a0;
+  box-sizing: border-box;
+}
+
+/* Half white / half colour border — a gradient background (set inline,
+   since the colour is dynamic) behind a padded inner photo, rather than a
+   solid border colour: the top edge of the padding ring reads white, the
+   bottom edge reads the chosen colour, same "two-tone print mat" look a
+   real bordered print like this has. */
+.previewHalfBorder {
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.previewPhotoInner {
+  width: 100%;
+  height: 100%;
+  background: var(--gb-ink-300);
+}
+
+/* No card/box around the text preview on purpose — just the bars
+   themselves, floating directly on the option's own cream frame. Same
+   two-bar (full + short) wireframe convention as the book editor's own
+   empty-text-slot preview (ThumbnailPageLayout.module.css's
+   .textBars/.textBar/.textBar_full/.textBar_short). */
+.previewText {
+  width: 70%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.previewTextBar {
+  height: 3px;
+  border-radius: 8px;
+  background: #c4c4c4;
+}
+
+.previewTextBar_full { width: 100%; }
+.previewTextBar_short { width: 80%; }
+
+/* Classic instant-photo mat — thin on 3 sides, thick at the bottom
+   (PrintUnitEditorPage's own POLAROID_PAD_SIDE/POLAROID_PAD_BOTTOM use the
+   same 3-sides-thin/bottom-thick proportions on the real card). The
+   caption bar sits centred in that bottom margin (both "polaroid_border"
+   and plain "polaroid" always carry one — see .previewPolaroidBorderless
+   below for the mat-less variant), same thin-gray-bar convention as
+   .previewTextBar above. */
+.previewPolaroid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  box-sizing: border-box;
+  padding: 8% 8% 20%;
+}
+
+.previewPolaroidWindow {
+  width: 100%;
+  height: 100%;
+  background: var(--gb-ink-300);
+}
+
+.previewPolaroidCaptionBar {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 11%;
+  height: 3px;
+  border-radius: 8px;
+  background: #c4c4c4;
+}
+
+/* Same idea as .previewPolaroid, minus the white mat on the top/sides —
+   the photo fills flush to those 3 edges instead, only the bottom
+   caption margin still reserved (padding-bottom alone, not all 4
+   sides). */
+.previewPolaroidBorderless {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  box-sizing: border-box;
+  padding: 0 0 20%;
+}
+
+/* ─── Sub-sections (border width, text variant) ──────────────────────── */
+
+.subSection {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: var(--gb-stroke) solid var(--gb-line);
+}
+
+.subLabel {
+  margin: 0 0 10px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-700);
+}
+
+/* Negative side margins pull this flush to .panelBody's own real edges
+   (its 16px padding, see .panelBody itself) — the reference (book editor's
+   own PanelText) shows this segmented strip edge-to-edge, with only the
+   actual content around it (textarea, font list, style/size, colour grid)
+   staying inset. Scoped to just this one element via negative margin
+   rather than stripping .panelBody's own padding, which every other tab
+   (Mises en page, Couleurs) still relies on unchanged. */
+.textStyleTabs {
+  margin: 4px -16px 14px;
+}
+
+/* ─── Texte tab — font/size/weight/style/colour together for a text-only
+   card, same idea as the book editor's own PanelText (font+colour+size in
+   one place), just flattened into a single scroll instead of its own
+   internal Font/Colour/Background tab strip. ────────────────────────────── */
+
+/* height:100% (not just auto) — harmless for the Police/Couleur sub-views
+   (their own content just renders top-down within it, scrolling via
+   .panelBody's own overflow-y:auto exactly as before if it runs long), but
+   what actually lets .textInput_fullBleed below stretch to fill it via its
+   own flex:1, once .panelBody itself has resolved a real height (expanded
+   — see its own inline height:100%/"auto" toggle). */
+.textStyleSection {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Copied directly from the book editor's own .textInput_fullBleed
+   (Panels.module.css, its combined mobile carousel's own "Texte" sub-tab)
+   — no border/box/label, just blends into the panel surface so the whole
+   tab's content area reads as the text field itself rather than a boxed
+   input sitting somewhere inside it. flex:1 (book editor's own version
+   stays a fixed 2 rows instead — its own title field is always short;
+   ours is a full caption, up to 300 characters, so it genuinely benefits
+   from actually filling whatever room .textStyleSection's own height:100%
+   above provides once the sheet is expanded, rather than staying pinned to
+   a small fixed box). */
+.textInput_fullBleed {
+  flex: 1;
+  width: 100%;
+  min-height: 90px;
+  box-sizing: border-box;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 20px 4px;
+  font-family: var(--gb-font-body);
+  font-size: 20px;
+  text-align: center;
+  color: var(--gb-ink-900);
+}
+
+.textSizeRow {
+  display: flex;
+  gap: 8px;
+}
+
+/* Bold/Italic's own 2-column full-width grid — same shape as the book
+   editor's own .styleToggleGrid, separate from .textSizeRow now (see the
+   .tsx's own comment on why they're split into their own "Style"/"Taille"
+   sections instead of one combined row). */
+.textStyleToggleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.textStyleToggleGrid .textSizeOption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Same pressable-chip recipe as the rest of the design system's own toggle
+   buttons (book editor's Panels.module.css .photoFilterBtn/
+   .addPhotosButton — a hard, offset shadow that flattens under press,
+   rather than a plain flat border with no depth) — border + hard shadow at
+   rest, presses in 1px on hover, and the selected/active state settles
+   fully pressed (no shadow, translated 2px), same three states
+   .photoFilterBtn itself uses for its own toggle group. */
+.textSizeOption {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-800);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s, color 0.15s;
+}
+
+.textSizeOption:hover {
+  transform: translate(1px, 1px);
+  background-color: var(--gb-green-500);
+  color: var(--gb-white)
+}
+
+.textSizeOption_active {
+  background: var(--gb-green-500);
+  border-color: var(--gb-green-700);
+  color: #fff;
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+/* ─── Colour tab — same 6-column CMYK-safe swatch grid as the book
+   editor's Background > Couleur panel (PRINT_SAFE_COLORS). ─────────────── */
+
+/* Same yellow-banner language as PrintUnitEditorPage's own
+   .ineligibleBanner (low-resolution warning) — plain muted text here used
+   to read as an inert caption rather than "this control is disabled and
+   here's why", easy to skim past entirely. */
+.colorHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-sm);
+  margin: 0;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.colorHintIcon {
+  flex-shrink: 0;
+  /* Nudges the icon up to the text's own cap-height instead of sitting at
+     its vertical centre against a two-line label — matches
+     .ineligibleBannerIcon's own single-line centering intent, just
+     adapted for text that can wrap. */
+  margin-top: 1px;
+  display: block;
+}
+
+.colorHintText {
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--gb-ink-900);
+  margin: 0;
+}
+
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+/* Horizontal carousel — copied directly from the book editor's own
+   .colorGrid_carousel/.colorGrid_carousel_2row (Panels.module.css, its own
+   Background > Couleur panel): a 2-row grid-auto-flow:column strip, not a
+   single flex row — twice as many swatches visible per screenful of
+   horizontal scroll. Negative side margins break this out of .panelBody's
+   own 16px padding (same trick as .layoutGrid_carousel above, and book
+   editor's own identical one there) — a horizontal carousel reads as "stop,
+   no more items" the moment its own edge stops flush with the screen's, so
+   it has to scroll genuinely edge-to-edge. Used for both Texte's own inline
+   colour sub-tab and the dedicated Couleurs tab alike now — every tab
+   shares the same collapsed/expanded useCarousel toggle (see
+   PrintUnitSidebar.tsx's own isCarouselTabActive). */
+.colorGrid_carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 1fr);
+  grid-auto-columns: minmax(40px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 2px 16px 6px;
+  scrollbar-width: none;
+}
+.colorGrid_carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.colorSwatch {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.colorSwatch_active {
+  outline: 2px solid var(--gb-green-500);
+  outline-offset: 2px;
+}
+
+.colorCheck {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+/* ─── Mobile — bottom sheet, matching the book editor's own panelWrap:
+   no dark backdrop (see PrintUnitSidebar.tsx's own mobile branch comment)
+   — dismissing goes through the top row's own close/back button, or
+   PrintPreviewOverlay's own X, instead of a tap-outside overlay. ───────── */
+
+/* Always position:absolute, always the full available height — exactly
+   the book editor's own panelWrap recipe (CoverEditorScreen.module.css):
+   `inset: 0` against PrintUnitEditorPage's own `.body` (the flex region
+   below the header/product bar, already `position:relative` — same
+   containing block .desktopPanel resolves against), not two different
+   CSS heights swapped per tab. Collapsed and expanded are both just a
+   `transform: translateY(...)` of this same box (see the .tsx's own
+   `animate={{y}}`) — an earlier version gave Layout/Couleurs their own
+   taller fixed height (a separate `.mobileSheet_drag` class, swapped in
+   via isCarouselTabActive) while Texte/Photos kept a shorter one, which
+   is exactly the discontinuous, unanimatable height-swap book editor's
+   own panelWrap comment describes moving away from — switching tabs
+   would visibly snap between two box sizes instead of translating
+   smoothly. `.body`'s own `overflow: hidden` (PrintUnitEditorPage.module.
+   css) is what actually clips the excess once translated down; no
+   max-height/height here does that job any more. No border-radius/
+   box-shadow either, just a border-top hairline — same flat look as
+   panelWrap itself. */
+.mobileSheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2001;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ─── panelWrap grab handle — same recipe as the book editor's own
+   .panelGrabHandle (CoverEditorScreen.module.css): a 28px-tall invisible
+   touch target (an earlier version used only the visible bar's own 5px
+   height as the hit target and it was too easy to miss) wrapping a
+   56×5px visible bar via ::before. ───────────────────────────────────── */
+
+.panelGrabHandle {
+  width: 100%;
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.panelGrabHandle::before {
+  content: "";
+  width: 56px;
+  height: 5px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  margin-top: 5px;
+}
+
+.panelGrabHandle:active {
+  cursor: grabbing;
+}
+
+/* Collapsed-only floating expand affordance — same idea as the book
+   editor's own PanelExpandToggle: position:absolute *inside* panelWrap
+   itself (not an external sibling) so it rides along with the sheet's own
+   animated translateY for free, instead of needing a second,
+   independently-computed offset to stay in sync with it. */
+/* Copied directly from the book editor's own .panelExpandToggleRow
+   (Panels.module.css) — zero-height, pinned to panelWrap's own top edge,
+   right-aligned (48px in, matching book editor exactly) rather than an
+   external sibling with its own independently-computed offset: it rides
+   along with the sheet's own animated translateY for free this way. */
+.panelExpandToggleRow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 48px;
+}
+
+/* Copied directly from the book editor's own .panelExpandToggle — plain
+   icon, no shadow, straddling panelExpandToggleRow's own top:0 line via
+   translateY(-50%) (half above/half below it) rather than sitting fully
+   inside it. */
+.panelExpandToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid black;
+  background: var(--gb-white);
+  border-radius: 100%;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.panelExpandToggle:active {
+  color: var(--gb-ink-900);
+}
+
+/* ─── Collapsed rail tooltips — small dark label bubble on hover/focus,
+   same recipe as NavBar's own .tooltipTrigger (collapsed main nav) and
+   MainLayout's .tooltipTriggerRight, duplicated here rather than shared
+   (no shared Tooltip component exists — every collapsed-rail consumer in
+   this codebase keeps its own copy). Opens to the right — these buttons
+   stack vertically with neighbours directly above/below, same as NavBar's
+   own collapsed items, and .desktopPanel_collapsed's own overflow:visible
+   (see its own comment) is what lets it render past this 96px rail's
+   right edge instead of getting clipped. .collapsedIconBtn itself
+   declares the position:relative this needs. ─────────────────────────── */
+
+.tooltipTrigger::after,
+.tooltipTrigger::before {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 60ms ease, transform 60ms ease;
+  z-index: 20;
+}
+
+.tooltipTrigger::after {
+  content: attr(data-tooltip);
+  transform: translate(2px, -50%);
+  margin-left: 8px;
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+:global([data-theme="dark"]) .tooltipTrigger::after {
+  background: #141414;
+  color: #fff;
+}
+
+.tooltipTrigger::before {
+  content: "";
+  transform: translate(2px, -50%);
+  margin-left: 3px;
+  border: 5px solid transparent;
+  border-right-color: var(--gb-ink-900, #141414);
+}
+
+.tooltipTrigger:hover::after,
+.tooltipTrigger:hover::before,
+.tooltipTrigger:focus-visible::after,
+.tooltipTrigger:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+
+/* ─── Tooltip opening upward instead of to the right — .expandedIconRow's
+   own Reorder/quantity-for-all buttons sit in a horizontal row at the
+   very bottom of the expanded panel, so a right-opening bubble (the
+   collapsed rail's own layout, where neighbours stack vertically) would
+   run into the next button instead of the panel's free space above.
+   Same hover/focus recipe as the base .tooltipTrigger, just flipped to
+   top:auto/bottom:100%/left:50% and a vertical slide-in transform. ────── */
+.tooltipTrigger_top::after,
+.tooltipTrigger_top::before {
+  top: auto;
+  left: 50%;
+  bottom: 100%;
+}
+
+.tooltipTrigger_top::after {
+  transform: translate(-50%, 2px);
+  margin-left: 0;
+  margin-bottom: 8px;
+}
+
+.tooltipTrigger_top::before {
+  transform: translate(-50%, 2px);
+  margin-left: 0;
+  margin-bottom: 3px;
+  border-right-color: transparent;
+  border-top-color: var(--gb-ink-900, #141414);
+}
+
+.tooltipTrigger_top:hover::after,
+.tooltipTrigger_top:hover::before,
+.tooltipTrigger_top:focus-visible::after,
+.tooltipTrigger_top:focus-visible::before {
+  transform: translate(-50%, 0);
+}
+
+/* Same as .tooltipTrigger_top, but right-anchored (right:0 on the button
+   itself, growing leftward) instead of centred — only "Set quantity for
+   all" needs this: it's the last button, right at .expandedIconRowRight's
+   own right edge, and its longer label got clipped by .desktopPanel's own
+   overflow-x:auto (forced auto by its overflow-y:auto) when centred.
+   Reorder's own shorter label fits fine centred (.tooltipTrigger_top
+   alone), so it's kept off this variant. */
+.tooltipTrigger_topRight::after,
+.tooltipTrigger_topRight::before {
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: 100%;
+}
+
+.tooltipTrigger_topRight::after {
+  transform: translate(0, 2px);
+  margin-left: 0;
+  margin-bottom: 8px;
+}
+
+.tooltipTrigger_topRight::before {
+  right: 14px;
+  transform: translate(0, 2px);
+  margin-left: 0;
+  margin-bottom: 3px;
+  border-right-color: transparent;
+  border-top-color: var(--gb-ink-900, #141414);
+}
+
+.tooltipTrigger_topRight:hover::after,
+.tooltipTrigger_topRight:hover::before,
+.tooltipTrigger_topRight:focus-visible::after,
+.tooltipTrigger_topRight:focus-visible::before {
+  transform: translate(0, 0);
+}

@@ -1,0 +1,316 @@
+/* Portaled straight into document.body (see the .tsx) as `position: fixed`
+   — fixed elements never inherit an ancestor's padding, so global.css's own
+   `body { padding-top: var(--safe-top) }` never reaches this.
+   The safe-top padding does NOT go here on desktop: this container's own
+   background is cream, but its first child there is the white countRow
+   header — padding here would just show cream through the status bar with
+   a white header starting right below it (a colour seam). Same fix/
+   reasoning as global.css's own .safe-top-padding utility: the padding
+   belongs on whichever element is actually the visual "roof" of the
+   screen, not this outer shell, so that element's own background is what
+   extends under the status bar — see `.overlay > .header` below (desktop,
+   which IS this shell's true first row there). Mobile's own roof is
+   PrintBookView's tab-bar header instead, entirely outside this component
+   now (see .overlay_mobile), so it isn't this file's concern any more. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-cream);
+}
+
+/* Mobile no longer carries its own copy of the tab-bar header (see the
+   .tsx) — PrintBookView's own stays mounted above this instead, so this
+   needs to start below it rather than covering it at inset:0 top. */
+.overlay_mobile {
+  top: calc(var(--safe-top) + var(--photo-top-bar-height, 64px));
+}
+
+/* Static (never fades) cream layer directly behind .overlay, same lifetime
+   as it (see DeletePagesOverlay.tsx's isRendered) — one z-index below, so
+   while .overlay's own opacity animates in/out, this is what shows through
+   it instead of the live book editor underneath. */
+.solidBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 349;
+  background: var(--gb-cream);
+}
+
+/* Same reasoning as .overlay_mobile above — otherwise this (opaque,
+   never-fading) layer would sit in front of PrintBookView's own header at
+   full height, permanently covering it the instant Delete opens. */
+.solidBackdrop_mobile {
+  top: calc(var(--safe-top) + var(--photo-top-bar-height, 64px));
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Mobile: sits below PrintBookView's own tab-bar header (outside this
+   component entirely, see .overlay_mobile's own doc) — this is just the
+   selection count + Delete action row underneath it. Desktop (no tab
+   bar): countRow is rendered as .overlay's own first child instead, so
+   the `.overlay > .header` rule below gives it the safe-area padding
+   directly (mobile's .header sits inside .content, one level deeper, so
+   that selector doesn't match it there — no double-padding). */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--gb-white);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  flex-shrink: 0;
+}
+
+.overlay > .header {
+  padding-top: calc(var(--safe-top) + 14px);
+}
+
+.closeBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+/* Shown instead of blocking the tab itself — the book is already at its
+   product's minimum page count, so nothing here is deletable (every cell
+   below also renders at reduced opacity, see .cell_unpickable). */
+.minPagesBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 14px 20px 0;
+  padding: 14px 16px;
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  color: var(--gb-ink-900);
+  flex-shrink: 0;
+}
+
+.minPagesBanner svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — the banner's own
+   --gb-ink-900 text/icon color is light there too, so it needs a dark
+   override to stay legible. */
+:global([data-theme="dark"]) .minPagesBanner {
+  color: #262b3b;
+}
+
+.minPagesBanner p {
+  margin: 0;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.deleteBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-error);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease, opacity 150ms ease;
+}
+
+.deleteBtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.deleteBtn:disabled {
+  background: var(--gb-disabled-bg);
+  color: var(--gb-disabled-fg);
+  border-color: var(--gb-line-strong);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.deleteBtn_warning {
+  background: var(--gb-warning);
+}
+
+.grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 40px 20px;
+  padding: 30px;
+}
+
+@media (min-width: 560px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 900px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 1280px) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.spreadWrapper {
+  display: flex;
+  width: 100%;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 50%; /* Half the spread */
+  text-align: center;
+  transition: opacity 150ms ease;
+}
+
+/* Max deletable already reached — this (unselected) page can't be added to
+   the selection. Dimmed rather than truly disabled so the click still
+   lands and can show the "max reached" toast. */
+.cell_unpickable {
+  opacity: 0.4;
+}
+
+.cell_empty {
+  cursor: default;
+}
+
+.pageLabel {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--gb-ink-500);
+}
+
+.thumbFrame {
+  position: relative;
+  width: 100%;
+  background: var(--gb-white);
+  overflow: hidden;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cell_left .thumbFrame {
+  border-right: none;
+  border-top-left-radius: 3px;
+  border-bottom-left-radius: 3px;
+  box-shadow: 0 2px 4px rgba(28, 28, 28, 0.12), 0 20px 40px -14px rgba(28, 28, 28, 0.35);
+}
+.cell_right .thumbFrame {
+  border-top-right-radius: 3px;
+  border-bottom-right-radius: 3px;
+  box-shadow: 0 2px 4px rgba(28, 28, 28, 0.12), 0 20px 40px -14px rgba(28, 28, 28, 0.35);
+}
+
+/* Spine line indicator (extra depth) */
+.cell_left .thumbFrame::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.05);
+  pointer-events: none;
+  z-index: 11;
+}
+.cell_right .thumbFrame::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.03);
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* Base inner shadow */
+.cell_left .thumbFrame::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  width: 24px;
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.04) 0%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+.thumbFrame_selected {
+  border-color: var(--gb-error) !important;
+  box-shadow: 0 0 0 3px var(--gb-error-bg);
+}
+
+/* Red tint layer over the thumbnail itself, on top of its real content,
+   so a page marked for deletion reads unambiguously even before checking
+   the badge — matches the destructive nature of the action (red, not the
+   app's usual green "selected" treatment). */
+.redLayer {
+  position: absolute;
+  inset: 0;
+  background: rgba(217, 83, 79, 0.35);
+  pointer-events: none;
+}
+
+.checkBadge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-error);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+}

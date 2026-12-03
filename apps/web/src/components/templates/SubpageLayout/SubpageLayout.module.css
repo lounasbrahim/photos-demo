@@ -1,0 +1,123 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: var(--body-margin-right, 0px);
+  z-index: var(--photo-z-index-header);
+  background: var(--gb-white);
+  border-bottom: var(--gb-stroke) solid var(--gb-line);
+  transition: border-color 250ms ease;
+}
+
+@media (min-width: 768px) {
+  .header {
+    left: 248px;
+  }
+}
+
+.headerContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--photo-top-bar-height);
+  padding: 0 16px;
+  margin: 0 auto;
+}
+
+.titleContainer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--gb-ink-700);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-family: var(--gb-font-body);
+  font-size: 13px;
+  color: var(--gb-ink-400);
+  margin-top: 2px;
+}
+
+.main {
+  position: relative;
+}
+
+.appearance-subpage .main {
+  margin: 0 auto;
+  width: 100%;
+  min-height: calc(100vh - var(--photo-app-bar-height));
+}
+
+.appearance-subpage.withTitle .main {
+  margin-top: var(--photo-app-bar-height);
+}
+
+.appearance-fullscreen .main {
+  width: 100%;
+  height: 100vh;
+}
+
+.appearance-fullscreen.withTitle .main {
+  margin-top: var(--photo-app-bar-height);
+  height: calc(100vh - var(--photo-app-bar-height));
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.transparentHeader .header {
+  background: transparent;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+.isNotTop:not(.transparentHeader) .header {
+  border-color: var(--gb-line-strong);
+}
+
+/* Back button */
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--gb-radius-pill);
+  color: var(--gb-ink-700);
+  text-decoration: none;
+  transition: background 150ms ease;
+  flex-shrink: 0;
+}
+
+.backBtn:hover {
+  background: var(--gb-green-50);
+  color: var(--gb-green-600);
+}
+
+.webviewHeaderShadow {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.isNotTop:not(.transparentHeader) .webviewHeaderShadow {
+  opacity: 1;
+}
+
+@media (max-width: 599px) {
+  .subtitle {
+    display: none;
+  }
+}

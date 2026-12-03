@@ -1,0 +1,195 @@
+.root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-cream);
+  --book-share-chrome-height: 88px;
+}
+
+.header {
+  padding: 20px 24px 12px;
+  text-align: center;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  overflow: hidden;
+  max-height: 160px;
+  opacity: 1;
+  transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.2s ease, border-color 0.3s ease;
+}
+
+.header_hidden {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  border-bottom-color: transparent;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--gb-ink-900);
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  color: var(--gb-ink-500);
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.root :global(.layout) {
+  flex: 1;
+  min-height: 0;
+}
+
+.errorRoot {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-cream);
+  padding: 24px;
+}
+
+/* Password gate — its own small card inside .errorRoot's centered
+   full-height wrapper, rather than EmptyPage's illustration/title recipe
+   (that one's for a dead-end state; this one is recoverable, so it needs
+   an actual form, not just a message). Same recipe as
+   SharedPrintPage.module.css's own copy. */
+.passwordGate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 32px 24px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg, var(--gb-radius-md));
+  box-shadow: var(--gb-shadow-sm);
+  text-align: center;
+}
+
+.passwordGateTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+  margin: 0;
+}
+
+.passwordGateHint {
+  color: var(--gb-ink-500);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+/* Same floating-label field as the login form (HomePage.module.css's own
+   .field/.fieldLabel/.fieldIcon/.input/.passwordToggle) — copied here
+   rather than shared since CSS Modules scope per file. The label's cutout
+   background matches .passwordGate's own background (var(--gb-white)) so
+   it visually notches through the field's top border onto the card
+   surface behind it. */
+.passwordField {
+  position: relative;
+  width: 100%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 13px 14px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.passwordFieldLabel {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  background: var(--gb-white);
+  padding: 0 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+.passwordFieldIcon {
+  color: var(--gb-ink-400);
+  flex: none;
+}
+
+.passwordFieldInput {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-700);
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.passwordFieldInput::placeholder {
+  color: var(--gb-ink-300);
+}
+
+.passwordFieldToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+}
+
+.passwordGateError {
+  color: #922b21;
+  font-size: 12.5px;
+  margin: 0;
+}
+
+.passwordGateSubmit {
+  width: 100%;
+  padding: 10px 20px;
+  margin-top: 4px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.passwordGateSubmit:hover {
+  background: var(--gb-green-600);
+}
+
+.errorMessage {
+  margin-top: -10px;
+  margin-bottom: 0;
+  color: var(--gb-ink-500);
+  max-width: 320px;
+  line-height: 1.5;
+  text-align: center;
+}

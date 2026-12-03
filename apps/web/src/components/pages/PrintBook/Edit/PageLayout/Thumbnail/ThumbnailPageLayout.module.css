@@ -1,0 +1,167 @@
+.layout {
+  container-type: inline-size;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  user-select: none;
+  background: #fff;
+  overflow: hidden;
+}
+
+.backgroundTexture {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Seam between a cover's photo and its caption/title band — mirrors
+   EditorPageLayout's .captionDivider. Percentage height (not cqh: this
+   container only sets container-type: inline-size, no query-height axis). */
+.captionDivider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.8%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.slot {
+  position: absolute;
+  overflow: hidden;
+}
+
+/* Polaroid-style solid-colour mat rendered behind a photo — mirrors
+   EditorPageLayout's .photoFrame. */
+.photoFrame {
+  position: absolute;
+}
+
+.placeholder {
+  background: var(--gb-green-50);
+}
+
+/* Interior page layouts (not covers): a plain dark tile instead of the
+   default-photo image — the layout picker grid reads as an abstract diagram
+   of the grid, not a preview filled with the same stock photo everywhere. */
+.placeholder_page {
+  background: #C4C4C4;
+}
+
+/* Shown in a photo slot until a real photo is picked for it — disappears
+   and is replaced by the actual photo as soon as one is set. */
+.defaultPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.mask_circle { border-radius: 50%; }
+
+.mask_rounded { border-radius: 8%; }
+
+.mask_heart {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20fill='white'%20d='M50%2030%20C35%205%200%2015%200%2037.5%20C0%2060%2025%2080%2050%2095%20C75%2080%20100%2060%20100%2037.5%20C100%2015%2065%205%2050%2030%20Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20fill='white'%20d='M50%2030%20C35%205%200%2015%200%2037.5%20C0%2060%2025%2080%2050%2095%20C75%2080%20100%2060%20100%2037.5%20C100%2015%2065%205%2050%2030%20Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.text {
+  position: absolute;
+  transform: translateY(-50%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+}
+
+/* Empty text slot in the thumbnail — no border here (unlike an empty photo
+   slot's .placeholder/.placeholder_page, or the real canvas's own
+   PrintBookText.module.css .placeholder): just the two bars below, standing
+   in for "Mon titre"/real text, same shape as PrintBookText's old
+   emptyBarsHtml (a full-width bar, then an 80%-width one under it) — this
+   thumbnail is a layout diagram, not an editable slot, so it gets no "tap
+   to fill" affordance of its own. */
+.textBars {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--thumb-font-size, 6cqw) * 0.68);
+}
+
+.textBar {
+  height: calc(var(--thumb-font-size, 6cqw) * 0.22);
+  min-height: 2px;
+  background: #c4c4c4;
+  border-radius: 8px;
+}
+
+.textBar_full { width: 100%; }
+.textBar_short { width: 80%; }
+
+.textPlaceholder {
+  width: 80%;
+  font-size: var(--thumb-font-size, 6cqw);
+  line-height: 1.25;
+  /* Hardcoded, not var(--gb-ink-700) — this thumbnail is a WYSIWYG preview
+     of a physical printed page (same reasoning as global.css's own
+     gb-force-light), so its text shouldn't turn near-white just because
+     --gb-ink-700 does under [data-theme="dark"]. Same value --gb-ink-700
+     itself resolves to in light mode, just pinned instead of inherited. */
+  color: #313131;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* "coverPhotoCenterText" — mirror the editor's full-width title overlay so
+   the layout-picker thumbnail reflects the chosen background/padding. */
+.text_centerOverlay {
+  justify-content: center;
+  padding: var(--overlay-padding, 1.8cqw) 0;
+  background: var(--overlay-bg, rgba(255, 255, 255, 0.8));
+}
+
+/* Text background box for non-overlay layouts — mirrors the editor's
+   transparent-by-default highlight box behind the text. */
+.text_overlay {
+  box-sizing: border-box;
+  padding: var(--overlay-padding, 0);
+  background: var(--overlay-bg, transparent);
+}
+
+/* Caps the actual text/bars at the layout's own natural text width
+   regardless of how wide the background box (this element itself) is
+   dragged — .text's own align-items:center (base rule above) already
+   centers whichever narrows out. `> *` rather than naming .textPlaceholder/
+   .textBars individually catches both — same recipe as EditorPageLayout's
+   own (mirrored) fix. */
+.text_centerOverlay > *,
+.text_overlay > * {
+  width: 100%;
+  max-width: var(--text-content-width, 80%);
+}
+
+/* Cover spine strip — front cover: left edge; back cover: right edge.
+   Gives the thumbnail a "real book cover" look instead of a flat rectangle.
+   The soft inset shadow on its fold edge reads as a crease/depth cue. */
+.spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+}

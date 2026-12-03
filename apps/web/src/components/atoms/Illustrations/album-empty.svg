@@ -1,0 +1,23 @@
+<svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="28" y="28" width="168" height="128" rx="8" fill="var(--gb-outline, #1A1A1A)" opacity="0.1"/>
+  <rect x="102" y="22" width="16" height="128" rx="4" fill="var(--gb-line-strong, #E8E0CC)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+  <rect x="22" y="22" width="88" height="128" rx="8" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+  <rect x="110" y="22" width="88" height="128" rx="8" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+  <rect x="32" y="34" width="34" height="38" rx="4" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M36 66 L44 54 L52 62 L60 56 L66 66 Z" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <rect x="72" y="34" width="30" height="38" rx="4" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M75 66 L81 56 L87 62 L93 66 Z" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <rect x="32" y="80" width="70" height="56" rx="4" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M36 130 L52 108 L64 120 L76 106 L94 126 L94 130 Z" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <circle cx="86" cy="92" r="8" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <rect x="118" y="34" width="70" height="56" rx="4" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M122 84 L136 62 L148 74 L162 60 L186 80 L186 84 Z" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <circle cx="178" cy="46" r="8" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <rect x="118" y="98" width="30" height="38" rx="4" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M121 130 L128 118 L135 126 L140 130 Z" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <rect x="154" y="98" width="34" height="38" rx="4" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M158 130 L165 118 L172 124 L180 116 L186 130 Z" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <circle cx="110" cy="50" r="4" fill="var(--gb-outline, #1A1A1A)" opacity="0.3"/>
+  <circle cx="110" cy="86" r="4" fill="var(--gb-outline, #1A1A1A)" opacity="0.3"/>
+  <circle cx="110" cy="122" r="4" fill="var(--gb-outline, #1A1A1A)" opacity="0.3"/>
+</svg>

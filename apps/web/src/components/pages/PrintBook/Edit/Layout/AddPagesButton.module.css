@@ -1,0 +1,62 @@
+.addPagesBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: -20px auto;
+  padding: 6px 14px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid transparent;
+  background: transparent;
+  color: var(--gb-green-700);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease, opacity 150ms ease;
+}
+
+
+.addPagesBtn:hover:not(:disabled) {
+  color: #41584b;
+}
+
+.addPagesBtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.addPagesBtn:disabled {
+  cursor: default;
+}
+
+.addPagesBtn_disabled {
+  opacity: 0.55;
+  color: var(--gb-ink-400);
+}
+
+/* Hidden while the side scrubber (BookScroller) is held — it sits right in
+   the flow between spreads, so scrubbing quickly through a long book would
+   otherwise flash it in and out constantly, and its normal click target is
+   meaningless mid-drag anyway. */
+:global(.is-scrubbing) .addPagesBtn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Applied directly (via classList) to the newly inserted spread's rendered
+   child to draw the eye to it right after "Add pages" is clicked. Peak glow
+   is sustained (not an instant spike) so it reads clearly, not as a flicker. */
+@keyframes pageAddedFlash {
+  0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); transform: scale(1); }
+  12% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0.5); transform: scale(1.025); }
+  55% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0.4); transform: scale(1.025); }
+  100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); transform: scale(1); }
+}
+
+.pageAddedFlash {
+  animation: pageAddedFlash 1.6s ease-out;
+  border-radius: var(--gb-radius-sm);
+  position: relative;
+  z-index: 1;
+}

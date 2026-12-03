@@ -1,0 +1,231 @@
+{
+  "field": {
+    "first_name": "First name",
+    "first_name_placeholder": "e.g. Amine",
+    "last_name": "Last name",
+    "last_name_placeholder": "e.g. Benali",
+    "phone": "Phone number",
+    "phone_placeholder": "e.g. 0550 12 34 56",
+    "email": "Email address",
+    "email_placeholder": "e.g. amine.b@example.com",
+    "address_line_1": "Address line 1",
+    "address_line_1_placeholder": "e.g. 15 Rue Didouche Mourad",
+    "address_line_2": "Address line 2 (optional)",
+    "address_line_2_placeholder": "Appartement, étage, etc.",
+    "postal_code": "Postal code",
+    "postal_code_placeholder": "e.g. 16000",
+    "city": "City",
+    "city_placeholder": "e.g. Algiers",
+    "country": "Country",
+    "country_placeholder": "Algeria"
+  },
+  "step_delivery": {
+    "title": "Delivery address",
+    "subtitle_unit": "Where should we send your prints?",
+    "continue": "Continue"
+  },
+  "step_selection": {
+    "title": "Select photos",
+    "eligible_message": "Select up to {{max}} photos to print.",
+    "non_eligible_message": "{{count}} photo(s) have low resolution and may print at reduced quality.",
+    "continue": "Continue",
+    "locked_title": "Photo prints",
+    "locked_banner_title": "This order has been submitted",
+    "locked_banner_sub": "It can no longer be changed.",
+    "no_photos_yet": "No photos selected yet."
+  },
+  "empty_album": "This album has no photos yet.",
+  "no_eligible_photos": "No photos in this album are large enough to print.",
+  "upload_photos": "Upload photos",
+  "step_check": {
+    "title": "Check & Crop",
+    "message": "Preview how each photo will be printed. Tap on a photo to adjust the crop.",
+    "continue": "Continue",
+    "adjust": "Adjust",
+    "label": "Crop"
+  },
+  "step_summary": {
+    "title": "Summary",
+    "photos": "Photos",
+    "format": "Format",
+    "paper_type": "Paper",
+    "credits": "Credits used",
+    "delivery": "Delivery",
+    "estimated_delivery": "Estimated delivery by {{date}}",
+    "continue": "Confirm Order"
+  },
+  "book_product_picker": {
+    "title": "Choose a format",
+    "subtitle": "Photo book · 24 pages",
+    "step_binding_title": "Choose a cover",
+    "step_binding_label": "Cover type",
+    "binding_rigide_name": "Hardcover",
+    "binding_rigide_desc": "Thick, rigid spine — like a traditional bound book.",
+    "binding_souple_name": "Softcover",
+    "binding_souple_desc": "Flexible, lightweight cover with no rigid spine.",
+    "from_price_prefix": "From",
+    "formats": "Format",
+    "pages": "pages",
+    "total": "From",
+    "create": "Create my book",
+    "continue_draft": "Continue draft",
+    "draft_message": "You have a draft in {{format}} format.",
+    "replace_draft": "Creating a {{format}} book will replace your current {{draftFormat}} draft.",
+    "no_formats": "No book formats available."
+  },
+  "book_step_selection": {
+    "errors": {
+      "not_found_title": "Project not found",
+      "not_found_message": "The requested project could not be loaded. It might have been deleted or the link is invalid."
+    },
+    "scroller_page_label": "Page {{n}}",
+    "photo_slot": {
+      "add_photo_desktop": "Drop a photo here",
+      "label": "Photo slot {{number}}"
+    }
+  },
+  "book_share": {
+    "title": "Share book draft",
+    "subtitle": "Anyone with this link can view and edit fully this book draft — no account needed.",
+    "create_link": "Create share link",
+    "creating": "Creating...",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "generate_new_link": "Generate new link",
+    "revoke_link": "Revoke link",
+    "revoking": "Revoking...",
+    "revoked_title": "Link revoked",
+    "revoked_subtitle": "This share link no longer works. Create a new one to share the draft again.",
+    "create_new_link": "Create new share link",
+    "close_aria": "Close",
+    "open_modal": "Share draft",
+    "editor_title": "Review this book draft",
+    "editor_subtitle": "Edit photos, crops, and layouts — changes are saved to the photographer's draft.",
+    "editor_header": "Photo book",
+    "preview_title": "Photobook preview",
+    "preview_subtitle": "Read-only preview",
+    "expired_title": "Link expired",
+    "expired_message": "This preview link has expired. Ask the owner to send a new one.",
+    "unavailable_title": "Link unavailable",
+    "unavailable_message": "This preview link is invalid or has been revoked.",
+    "locked_title": "This book has been submitted",
+    "locked_sub": "It can still be shared and viewed, but no further changes can be made.",
+    "save": "Save",
+    "saved": "Saved",
+    "saved_toast": "Saved. The person who shared this book with you can now see your changes."
+  },
+  "print_share": {
+    "default_title": "Print preview",
+    "preview_subtitle": "Read-only preview",
+    "photo_label": "Photo {{n}}",
+    "expired_title": "Link expired",
+    "expired_message": "This preview link has expired. Ask the owner to send a new one.",
+    "unavailable_title": "Link unavailable",
+    "unavailable_message": "This preview link is invalid or has been revoked."
+  },
+  "book_product_edit": {
+    "title": "Edit your book",
+    "cover_label": "Cover type"
+  },
+  "book_paper_finish": {
+    "title": "Choose your paper finish",
+    "close": "Close",
+    "edit": "Edit",
+    "included": "Included",
+    "validate": "Validate",
+    "saving": "Saving…",
+    "glossy_name": "Glossy",
+    "glossy_desc": "Glossy finish with deep contrast and vibrant colours.",
+    "matte_name": "Matte",
+    "matte_desc": "Matte finish with no reflections."
+  },
+  "book_delivery": {
+    "low_res_title": "Certaines photos risquent d'être floues à l'impression",
+    "low_res_link": "Revenir et modifier",
+    "close_aria": "Fermer",
+    "item_title": "Livre photo",
+    "summary": {
+      "format": "Format",
+      "binding": "Couverture",
+      "finish": "Finition",
+      "pages_base": "Pages (base {{base}})",
+      "extra_pages": "Pages supplémentaires",
+      "quantity": "Quantité",
+      "credits": "Crédits",
+      "total": "Total"
+    }
+  },
+  "book_summary": {
+    "in_production": "Votre livre de {{count}} pages est en production."
+  },
+  "unit_summary": {
+    "thanks_name": "Merci, {{name}} !",
+    "thanks_generic": "Commande confirmée !",
+    "in_production": "Vos {{count}} photo{{suffix}} sont en production.",
+    "cod_note": "Paiement à la livraison.",
+    "order_id": "Commande #{{id}}",
+    "estimated_delivery": "Livraison estimée : {{date}}",
+    "delivery_sub": "À domicile · {{city}} · paiement à la livraison",
+    "view_orders": "Voir mes commandes",
+    "back_to_album": "Retour à l'album",
+    "track": {
+      "confirmed": "Confirmed",
+      "printing": "Printing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "today": "Today",
+      "in_production": "In production",
+      "coming_soon": "Coming soon"
+    }
+  },
+  "unit_delivery": {
+    "photo_label": "Photo {{n}}",
+    "photo_count": "{{count}} photo{{suffix}}",
+    "low_res_title": "Certaines photos peuvent être floues à l'impression",
+    "low_res_sub": "Résolution insuffisante : {{labels}}",
+    "close_aria": "Fermer",
+    "item_title": "Tirages photo",
+    "summary": {
+      "photos": "Photos",
+      "format": "Format",
+      "paper": "Papier",
+      "paper_glossy": "Glacé",
+      "quantity": "Quantité",
+      "credits": "Crédits",
+      "total": "Total"
+    }
+  },
+  "book_editor": {
+    "default_title": "Mon titre",
+    "add_pages": {
+      "button": "Add pages",
+      "limit_reached": "You've reached the {{max}} page limit for this book.",
+      "error": "Couldn't add pages. Please try again.",
+      "modal_title": "Add pages",
+      "modal_sub": "Choose how many pages to add, right after this spread.",
+      "page_count": "{{count}} pages",
+      "decrease_aria": "Fewer pages",
+      "increase_aria": "More pages",
+      "confirm": "Add {{count}} pages",
+      "adding": "Adding...",
+      "close_aria": "Close"
+    },
+    "delete_pages": {
+      "selected_count": "{{count}} Selected Pages",
+      "delete": "Delete",
+      "page_label": "Page {{number}}",
+      "max_reached": "Maximum number of pages to delete reached for this product",
+      "multiple_of_four": "Pages can only be deleted in multiples of {{n}}.",
+      "error": "Couldn't delete pages. Please try again.",
+      "blocked_title": "Vous ne pouvez pas supprimer des pages",
+      "blocked_body": "Cet album compte {{min}} pages, soit le minimum requis. Aucune page ne peut être supprimée."
+    },
+    "fill_mode": {
+      "modal_title": "Fill your book",
+      "modal_sub": "We can lay out your {{count}} photos across the book instantly, or you can place them yourself.",
+      "smart_fill": "Smart fill",
+      "manual_fill": "Fill manually",
+      "close_aria": "Close"
+    }
+  }
+}

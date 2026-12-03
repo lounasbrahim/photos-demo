@@ -1,0 +1,122 @@
+/* ── Segmented control (sub-tabs, e.g. Motif/Couleur inside Background,
+   Font/Colour/Background inside Text) ────────────────────────────────────
+   Plain icon-over-label bar, no pill fill/box per tab — matches the mobile
+   "Choose your cover" tab style (tab secondaire.png): a bordered strip
+   (top/bottom only, full width — bleeds past its container's 8px padding
+   the same way SidebarTabs' primary variant bleeds past .tabsRow's) with
+   the active tab set apart purely by colour, not a background. */
+
+.tabsSegmented {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  background: var(--gb-white);
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  padding: 10px 0;
+}
+
+@media (max-width: 1023px) {
+  .tabsSegmented {
+    border-right: none;
+  }
+}
+
+.tabSegmented {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: none;
+  background: transparent;
+  font-family: var(--gb-font-display);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-800);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s;
+  border-right: 2px solid black;
+}
+
+.tabSegmented:last-child{
+  border-right: none;
+}
+
+.tabSegmented:hover:not(.tabSegmentedActive) {
+  color: var(--gb-ink-900);
+}
+
+.tabSegmentedActive {
+  color: var(--gb-green-600);
+}
+
+/* PanelBackground (Motif/Couleur): no outer panel padding to bleed past
+   (its content div carries its own padding instead — see PanelBackground.tsx)
+   and no top border, since it sits directly under the primary Layout/
+   Background/Text tabs' own bottom border with nothing to visually separate
+   from in between. */
+.tabsSegmented_flush {
+  border-top: none;
+}
+
+/* ── Primary tabs ─────────────────────────────────────────────────────────── */
+/* Segmented block, full width, edge to edge — like the "My photos / My
+   Albums / Google Photos" bar in the add-photo modal (mobileTabs in
+   PhotoSelectionModal) — instead of individually-rounded, gapped pill
+   buttons. Square corners throughout (no radius); .tab's own border-right
+   (removed on the last child, and no border-left on any tab) draws the
+   dividers between segments without framing the block's own left/right
+   edges — only top/bottom are bordered, since it spans the full sidebar
+   width flush with its container. */
+
+.tabs {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px;
+  background: var(--gb-white);
+  border: none;
+  border-right: var(--gb-stroke) solid var(--gb-outline);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tab:last-child {
+ border-right: none;
+}
+
+.tab:hover:not(.tabActive) {
+  background: var(--gb-cream);
+}
+
+.tabActive {
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+}
+
+.tabActive:hover {
+  background: var(--gb-green-600);
+}
+
+.tabActive:active {
+  background: var(--gb-green-700);
+}

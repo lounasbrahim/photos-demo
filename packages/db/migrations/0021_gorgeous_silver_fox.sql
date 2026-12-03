@@ -1,0 +1,1 @@
+ALTER TABLE "print_infos" ADD COLUMN "curated_photo_ids" jsonb;

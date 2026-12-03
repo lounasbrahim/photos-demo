@@ -1,0 +1,27 @@
+{
+  "name": "photos-platform",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:server": "pnpm --filter @photos/server dev",
+    "dev:web": "pnpm --filter @photos/web dev",
+    "dev:admin": "pnpm --filter @photos/admin dev",
+    "cleanup:orphaned-photos": "pnpm --filter @photos/server cleanup:orphaned-photos",
+    "promote-admin": "pnpm --filter @photos/server promote-admin",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "db:push": "pnpm --filter @photos/db push",
+    "db:generate": "pnpm --filter @photos/db generate",
+    "db:migrate": "pnpm --filter @photos/db migrate",
+    "db:baseline": "pnpm --filter @photos/db baseline",
+    "db:check": "pnpm --filter @photos/db check:schema",
+    "db:seed": "pnpm --filter @photos/db seed",
+    "db:studio": "pnpm --filter @photos/db studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,1 @@
+export { AlbumEditCoverPage } from "./AlbumEditCoverPage";

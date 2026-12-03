@@ -1,0 +1,302 @@
+.ob {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  z-index: 999;
+  /* Fixed + inset:0 means this doesn't get global.css's own
+     `body { padding-top: var(--safe-top) }` (fixed elements aren't in
+     flow) — without this, the skip button/hero card render behind the
+     status bar on native. */
+  padding-top: var(--safe-top);
+}
+
+.skip {
+  position: absolute;
+  /* Explicit calc() instead of relying on .ob's own padding-top (which
+     .skip, as an absolutely positioned child, should inherit via the
+     containing block's padding edge) — kept explicit so this doesn't
+     depend on that subtler behavior matching across engines. */
+  top: calc(var(--safe-top) + 16px);
+  right: 33px;
+  z-index: 6;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-500);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: 999px;
+  padding: 7px 16px;
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+}
+
+.art {
+  flex: 1;
+  margin: 8px 22px 0;
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--gb-shadow-hard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroArtAura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(251, 227, 160, 0.52) 0%, transparent 72%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.heroPhotoWrap {
+  position: relative;
+  z-index: 3;
+  transform: rotate(-8deg);
+  filter: drop-shadow(6px 12px 22px rgba(28, 28, 28, 0.28));
+}
+
+.heroPhotoImg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.polaroid {
+  position: absolute;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: 3px;
+  padding: 6px 6px 22px;
+  box-shadow: var(--gb-shadow-hard);
+  z-index: 2;
+}
+
+.polaroid1 {
+  width: 78px;
+  top: 206px;
+  left: 144px;
+  transform: rotate(-10deg);
+}
+
+.polaroid2 {
+  width: 78px;
+  top: 240px;
+  right: 14px;
+  transform: rotate(9deg);
+}
+
+.polaroid3 {
+  width: 80px;
+  bottom: 160px;
+  left: 26px;
+  transform: rotate(-389deg);
+}
+
+.polaroidPhoto {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.polaroidCaption {
+  display: block;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 9px;
+  color: var(--gb-ink-700);
+  text-align: center;
+  margin-top: 6px;
+  line-height: 1.3;
+}
+
+.float {
+  position: absolute;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: 16px;
+  box-shadow: var(--gb-shadow-hard);
+  background: var(--gb-white);
+  z-index: 4;
+}
+
+.floatBadge {
+  top: 343px;
+  right: 5px;
+  transform: rotate(-5deg);
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.floatBadgeIc {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 2px solid var(--gb-outline);
+  background: var(--gb-pastel-yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.floatBadgeTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  display: block;
+}
+
+.floatBadgeSub {
+  font-weight: 600;
+  font-size: 10.5px;
+  color: var(--gb-ink-400);
+  display: block;
+}
+
+.floatFlag {
+  bottom: 210px;
+  right: 12px;
+  transform: rotate(-5deg);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.floatFlagImg {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--gb-outline);
+  flex: none;
+}
+
+.floatFlagLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+}
+
+.customizeImg {
+  width: 202%;
+  height: auto;
+  display: block;
+  transform: rotate(-26deg);
+  position: relative;
+  top: 30px;
+  left: -87px;
+}
+
+.deliveryImg {
+  height: 133%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.body {
+  padding: 26px 30px 30px;
+  flex: none;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.dot {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--gb-white);
+  border: 2px solid var(--gb-outline);
+  transition: width 0.2s;
+}
+
+.dotOn {
+  composes: dot;
+  width: 28px;
+  background: var(--gb-green-500);
+}
+
+.h1 {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 27px;
+  color: var(--gb-ink-900);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.p {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-400);
+  margin-top: 10px;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.loginBtn {
+  flex: 1;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-xl);
+  padding: 15px 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.loginBtn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--gb-outline);
+}
+
+.nextBtn {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 999px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.nextBtn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--gb-outline);
+}

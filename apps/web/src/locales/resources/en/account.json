@@ -1,0 +1,20 @@
+{
+  "title": "My Account",
+  "profile": "Profile",
+  "sources": "Connected Sources",
+  "no_sources": "No connected sources",
+  "pro_account": "Pro account",
+  "dark_mode": "Dark mode",
+  "upgrade_pro_title": "Upgrade to Pro",
+  "upgrade_pro_text": "Manage client books, unit photos, and other products for your studio.",
+  "upgrade_pro_btn": "Go Pro",
+  "upgrading": "Upgrading...",
+  "studio_name": "Studio name",
+  "studio_name_placeholder": "e.g. 123 Photography",
+  "studio_name_missing": "Not set yet",
+  "add_studio_name": "Add studio name",
+  "edit_studio_name": "Edit studio name",
+  "save": "Save",
+  "saving": "Saving...",
+  "cancel": "Cancel"
+}

@@ -1,0 +1,16 @@
+.stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.photo {
+  position: absolute;
+  inset: 12%;
+  border: 2px solid #fff;
+  border-radius: 2px;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.25);
+  background-color: var(--gb-cream);
+  background-size: cover;
+  background-position: center;
+}

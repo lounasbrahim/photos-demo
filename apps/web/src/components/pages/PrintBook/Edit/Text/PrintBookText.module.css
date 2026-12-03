@@ -1,0 +1,104 @@
+/* Exact port of v1's PrintBookText.module.css */
+
+.text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-color, var(--gb-ink-900));
+}
+
+.text p {
+  margin-bottom: 15px;
+}
+
+.value {
+  border-radius: 4px;
+  margin: 0;
+  border: none;
+  padding: 0;
+  width: 100%;
+  min-height: 1em;
+  font-family: inherit;
+  text-align: center;
+  resize: none;
+  color: inherit;
+  overflow: hidden;
+  background-color: transparent;
+  outline: 2px solid transparent;
+  text-shadow: var(--text-shadow, none);
+  transition:
+    outline 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.1s ease;
+  cursor: pointer;
+}
+
+.value p {
+  margin-top: 0;
+}
+
+.value::placeholder {
+  color: var(--gb-ink-300);
+}
+
+.value_hover:hover {
+  outline: 2px solid var(--gb-green-500);
+  background-color: rgba(127, 180, 150, 0.12);
+}
+
+.value_active {
+  outline: 2px solid var(--gb-green-500);
+  background-color: rgba(127, 180, 150, 0.12);
+}
+
+.notCoverValue p:first-child {
+  margin-bottom: 5px;
+  margin-top: 5px;
+}
+
+/* lg: large font for cover titles */
+.size_lg .value,
+.size_lg .textarea {
+  font-size: calc(3.865cqw * var(--text-scale, 1));
+  line-height: 1.20833333333333;
+}
+
+/* md: medium font for page text and back cover */
+.size_md .value,
+.size_md .textarea {
+  font-weight: var(--page-font-weight);
+  font-size: calc(2.32cqw * var(--text-scale, 1));
+  line-height: 1.21428571428571;
+}
+
+/* Same empty-slot affordance as PrintBookPhoto.module.css's own .message
+   (border: 1.5px dashed var(--gb-outline); border-radius: 2px) — an empty
+   text slot should read as "tap to fill" exactly the same way an empty
+   photo slot already does, instead of being the only kind of empty slot on
+   the page with no visible boundary at all. */
+.placeholder {
+  color: #adb5bd;
+  border: 1.5px dashed var(--gb-outline);
+  border-radius: 2px;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+/* Textarea used when the user clicks to edit */
+.textarea {
+  width: 100%;
+  min-height: 2em;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: center;
+  color: inherit;
+  background: rgba(127, 180, 150, 0.12);
+  border: 2px solid var(--gb-green-500);
+  border-radius: 4px;
+  padding: 4px;
+  resize: none;
+  outline: none;
+  box-sizing: border-box;
+}

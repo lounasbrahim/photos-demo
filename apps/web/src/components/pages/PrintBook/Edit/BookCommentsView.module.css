@@ -1,0 +1,815 @@
+/* Full replacement for the editor canvas while open — same containing
+   block (.layout, position: relative) and same z-index tier as the old
+   docked BookCommentsPanel, just covering the whole area instead of a
+   340px strip. Open/close is driven entirely by framer-motion's own
+   `animate` prop (BookCommentsView.tsx), so no CSS animation/keyframes
+   here any more. The mobile collapse/expand lives on .commentsAside
+   instead — see its own doc below. */
+.view {
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+}
+
+/* Mobile-only "grab bar" row, first child of .commentsAside (see
+   BookCommentsView.tsx's own doc) — drag starts only from here
+   (dragListener={false} + dragControls, wired up there), not from
+   .asideThread below, so it doesn't fight that area's own vertical
+   scrolling. */
+.grabHandleRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.grabHandleRow:active {
+  cursor: grabbing;
+}
+
+.grabHandle {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+}
+
+@media (min-width: 901px) {
+  .grabHandleRow {
+    display: none;
+  }
+}
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  transition: background 150ms ease;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+/* Legacy book-wide comments (predating per-page comments, see
+   BookCommentEntry's own pageIndex doc) — not tied to a page, so it sits
+   above the two-pane body instead of inside either side of it. */
+.generalBar {
+  flex: none;
+  padding: 14px 16px 0;
+}
+
+.paneLabel {
+  margin: 0 0 10px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+}
+
+/* ─── Two-pane body: big page on the left, comment thread as a right-hand
+   aside — same split as a document-review tool (page + margin notes)
+   rather than everything stacked in one column. Collapses to a stacked
+   column below the DESIGN.md-ish tablet breakpoint (aside becomes a
+   fixed-height sheet under the page instead of a side rail — no room for
+   both side by side once the page itself needs most of the width). ─── */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.pageArea {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-cream);
+  /* On .pageArea itself (not the scrubber/toggle rows individually,
+     since only one of them ends up being the actual last child depending
+     on which conditionally render) so the bottom-most content always
+     clears a phone's home-indicator regardless of that. */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:global([data-theme="dark"]) .pageArea {
+  background: #2b2f40;
+}
+
+/* Free-scroll, no CSS scroll-snap — snap points fought with the page's
+   own overflow:hidden content and made two-finger/trackpad scrolling feel
+   like it caught on every page. Navigation is deliberate instead (arrows,
+   scrubber, same recipe as the "Défilement" preview mode itself, which
+   has no scroll-snap either — see BookLayout.module.css's own
+   spreadsViewport_preview), with scroll-spy just keeping those controls
+   in sync if someone free-scrolls by hand. */
+.pageViewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.pageViewport::-webkit-scrollbar { display: none; }
+
+.pageSlide {
+  flex: 0 0 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* Sized close to the real "Défilement" preview's own zoomed page (see
+   BookLayout.module.css's spreadWrapper desktop scale(0.7)) — width-driven
+   (BookPage's own aspect-ratio box derives its height from whatever width
+   it's given), capped by vh too so a tall portrait book never taller than
+   the viewport can show. */
+.pageThumbWrap {
+  pointer-events: none;
+  width: min(90%, 640px, 68vh);
+  margin: 0 auto;
+}
+
+.pageThumb {
+  width: 100%;
+}
+
+/* Spreads (two facing pages, via Spreads.tsx's own Spread component) run
+   roughly twice as wide as a single cover for the same height, so this
+   gets a wider cap instead of pageThumbWrap's — overflow-y: auto on
+   .pageSlide is the safety net for anything unusually tall. */
+.spreadThumbWrap {
+  pointer-events: none;
+  width: min(94%, 980px);
+  margin: 0 auto;
+}
+
+/* Prev/next — same visual recipe as BookLayout.module.css's own
+   previewControls/previewBtn (the real preview mode's arrows), a local
+   copy since the two live in unrelated component trees. */
+.navControls {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  right: 16px;
+  z-index: 5;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.navBtn {
+  pointer-events: all;
+  width: 44px;
+  height: 44px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-green-500);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.navBtn:hover:not(:disabled) { background: var(--gb-cream); }
+.navBtn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+.navBtn:disabled { opacity: 0.3; cursor: not-allowed; box-shadow: none; }
+
+/* Horizontal scroller (see BookCommentsView.tsx's own scrollToIndex/
+   handleTrackPointer) — tap-or-drag track + thumb, same spirit as
+   BookFlipView.tsx's own PageScrubber "Aller à la page" control, minus its
+   pointer-capture drag-commit choreography (that one drives a real page
+   flip underneath; this only scrolls a plain overflow container). */
+.scrubberRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+}
+
+.toggleSwitch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px 10px;
+}
+
+/* Desktop mounts the exact same toggle inside .scrubberRow instead (see
+   BookCommentsView.tsx's own hideUncommentedToggle) — no room, and no
+   need, for its standalone top-row padding there; .scrubberRow's own gap
+   already spaces it from the track. */
+.scrubberRow .toggleSwitch {
+  padding: 0;
+}
+
+/* Clickable — same toggle as .wtoggle beside it (see this class' own
+   onClick in hideUncommentedToggle), not just a passive caption for it. */
+.toggleLabel {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+}
+
+.scrubberLabel {
+  flex: none;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 11.5px;
+  color: var(--gb-ink-700);
+  min-width: 40px;
+  text-align: center;
+}
+
+/* Same 32px hit-target as BookFlipView.module.css's own PageScrubber
+   .scrubberTrack (was 24px) — a bigger, easier-to-grab target, matching
+   preview mode's own scrubber size. */
+.scrubberTrack {
+  position: relative;
+  flex: 1;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.scrubberTrack::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  transition: height 0.15s ease;
+}
+
+.scrubberTrack_dragging::before {
+  height: 6px;
+}
+
+.scrubberFill {
+  position: absolute;
+  left: 0;
+  height: 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  pointer-events: none;
+}
+
+.scrubberThumb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-ink-900);
+  transform: translate(-50%, -50%);
+  top: 50%;
+  pointer-events: none;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: width 0.15s ease, height 0.15s ease, background 0.15s ease;
+}
+
+.scrubberThumb_dragging {
+  width: 22px;
+  height: 22px;
+  background: var(--gb-green-500);
+  border-color: var(--gb-outline);
+}
+
+/* ─── Comments aside ────────────────────────────────────────────────── */
+
+.commentsAside {
+  flex: none;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  border-left: var(--gb-stroke) solid var(--gb-outline);
+  padding: 18px 16px 16px;
+}
+
+/* This aside's own header row — label, thread tabs, and (mobile only, see
+   .asideHeaderActions below) the close button. Desktop closes via the
+   outer editor header's own back button instead (PrintBookView's own
+   "Comments & likes" swapped header) — .asideHeaderActions being absent
+   there is also what pushes .threadTabs flush against this row's own right
+   edge (two children, flex/space-between, instead of three). */
+.asideHeader {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* Mobile has a third child sharing this row (the grab-handle/expand toggle
+   live elsewhere, but .asideHeaderActions' own Close/Collapse buttons still
+   sit alongside the label) — flex/space-between alone can't center
+   .threadTabs between two siblings of unequal width, so this switches to a
+   3-column grid instead: label left, tabs centered in their own column
+   regardless of the other two's width, actions right. Same recipe as
+   PrintCommentsView's own identical override. */
+@media (max-width: 900px) {
+  .asideHeader {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .asideHeader .paneLabel {
+    justify-self: start;
+  }
+
+  .threadTabs {
+    justify-self: center;
+  }
+
+  .asideHeaderActions {
+    justify-self: end;
+  }
+}
+
+.asideHeader .paneLabel {
+  margin: 0;
+}
+
+/* Comments/Likes switch — the Likes tab doubles as the like counter, so
+   clicking it both shows the count and swaps .asideThread's content in one
+   motion. Same recipe as PrintCommentsView's own identical threadTabs. */
+.threadTabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.threadTab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.threadTab:hover {
+  background: var(--gb-green-300);
+  color: var(--gb-white);
+}
+
+.threadTab_active {
+  background: var(--gb-green-500);
+  border-color: var(--gb-green-500);
+  color: var(--gb-white);
+  border: 2px solid var(--gb-ink-900);
+  box-shadow: none;
+}
+
+/* Small pop feedback on the tab's own icon when it becomes the active tab
+   — reuses the same likeIconPop keyframes as .likeToggleBtn's own hover
+   feedback below. Each icon also picks up its own accent color instead of
+   staying plain white, same red the app already uses for a "liked" heart
+   elsewhere (.likeToggleBtn_active below). */
+.threadTab_active svg {
+  animation: likeIconPop 380ms ease;
+}
+
+.threadTab_active .commentIcon {
+  color: var(--gb-white);
+}
+
+.threadTab_active .heartIcon {
+  color: var(--gb-pastel-coral-ink);
+}
+
+/* currentColor, not a fixed dark-on-light pair — sits inside both the
+   active pill (white text on green) and the inactive one (dark ink-400 on
+   white). Same recipe as ProjectCommentsModal's own identical badge. */
+.threadTabBadge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--gb-radius-pill);
+  background: rgba(0, 0, 0, 0.15);
+  color: inherit;
+  font-size: 10.5px;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* LikersList's own rows only — a like has no body text below the name/date
+   (unlike a real comment, which can wrap onto several lines and reads
+   better top-aligned against the avatar), so vertically centering the
+   avatar against that single line looks right here instead. */
+.comment_center {
+  align-items: center;
+}
+
+/* The like toggle — fills the comment-input row's slot when the Likes tab
+   is open instead. Full-width (not a small pill) since there's nothing
+   else sharing this row here. */
+.likeToggleBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.likeToggleBtn:hover:not(:disabled) {
+  background: var(--gb-cream);
+}
+
+.likeToggleBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.likeToggleBtn_active {
+  background: #fdecf0;
+  border-color: #e8577a;
+  color: #e8577a;
+}
+
+/* Shared class for every heart icon in this file — the turn-red hover
+   feedback below only actually applies to .likeToggleBtn's own icon though
+   (the one that toggles a like); the Likes tab's copy gets its own
+   activation-only pop instead (see .threadTab_active svg above), no hover
+   color change since it only switches views. */
+.heartIcon,
+.commentIcon {
+  transition: color 150ms ease;
+}
+
+.likeToggleBtn:hover:not(:disabled) .heartIcon {
+  color: #e8577a;
+  animation: likeIconPop 380ms ease;
+}
+
+@keyframes likeIconPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.3);
+  }
+  65% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.asideHeaderActions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Défilement with-comments-only toggle (see BookCommentsView.tsx's own
+   filter doc) — the app's own canonical switch (see Panels.module.css's
+   own .wtoggle/.wtoggleKnob, "used by the 'Nouveau client' modal, also
+   adopted by ShareAlbumModal" — a copy here rather than a cross-import
+   since CSS Modules scope per file), same recipe as BookSidebar.tsx's own
+   "Hide used photos" row. */
+.wtoggle {
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wtoggle[data-checked="false"] {
+  background: var(--gb-line);
+}
+
+.wtoggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--gb-green-200);
+}
+
+.wtoggleKnob {
+  position: absolute;
+  top: 1px;
+  left: 16px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  transition: left 0.15s;
+}
+
+.wtoggle[data-checked="false"] .wtoggleKnob {
+  left: 2px;
+}
+
+.asideThread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+@media (max-width: 900px) {
+  .body {
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Its own fixed ~55% share, same visual split as before the aside grew
+     an expand/collapse — the nav arrows/scrubber row at the bottom of
+     .pageArea's own flex column need to stay clear of .commentsAside's
+     collapsed peek below (see that class' own doc), not end up stretched
+     underneath it where they'd be unreachable. */
+  .pageArea {
+    flex: none;
+    height: 55%;
+    min-height: 220px;
+  }
+
+  /* Always the full screen height, overlaying .pageArea instead of sharing
+     flex space with it — same "translate a fixed-size box" recipe as
+     CoverEditorScreen's own panelWrap (see its CSS's own doc for why:
+     .pageArea never shares flex space with this at any point, expanded or
+     not, so it never gets crushed by it). Not-expanded is only ever
+     translated down to reveal its own normal ~45%-of-screen "comme avant"
+     peek (see BookCommentsView.tsx's asideCollapsedY) — never hidden away
+     behind just the grab handle. Same flat border-top as the desktop
+     layout's own border-left, deliberately no rounded corners or shadow —
+     removed once expanded (.commentsAside_expanded below), since at that
+     point it sits flush against the screen's own top edge instead of
+     against .pageArea. */
+  .commentsAside {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    z-index: 5;
+    width: 100%;
+    border-left: none;
+    border-top: var(--gb-stroke) solid var(--gb-outline);
+    padding: 0 16px 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .commentsAside_expanded {
+    border-top: none;
+  }
+
+  .pageThumbWrap {
+    width: min(85%, 480px, 40vh);
+  }
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.emptyHint {
+  font-size: 12.5px;
+  color: var(--gb-ink-400);
+  text-align: center;
+  padding: 10px 0;
+}
+
+.comment {
+  display: flex;
+  gap: 10px;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 10.5px;
+  color: var(--gb-ink-900);
+}
+
+.avatar_pro {
+  background: var(--gb-pastel-mint);
+}
+
+.avatar_client {
+  background: var(--gb-pastel-pink);
+}
+
+.commentBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.commentMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.commentName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--gb-ink-900);
+}
+
+.commentDate {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 10.5px;
+  color: var(--gb-ink-400);
+}
+
+.commentText {
+  margin: 2px 0 0;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.inputRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: var(--gb-stroke) solid #F5F5F5;
+}
+
+/* Design-system input recipe — same bordered card + floating label as
+   NewAlbumModal.module.css's own .field/.fieldLabel/.input (the "New
+   Album" modal), copied rather than cross-imported since CSS Modules
+   scope per file. */
+.field {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 13px 14px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s;
+  margin-bottom: 12px;
+}
+
+.field:focus-within {
+  box-shadow: 0 0 0 4px var(--gb-pastel-yellow), var(--gb-shadow-hard-sm);
+  transform: translate(-1px, -1px);
+}
+
+.fieldLabel {
+  position: absolute;
+  top: -8px;
+  left: 11px;
+  background: var(--gb-white);
+  padding: 0 5px;
+  font-family: var(--gb-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+.input {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  width: 100%;
+  background: transparent;
+}
+
+.input::placeholder {
+  color: var(--gb-ink-300);
+  font-weight: 600;
+}
+
+/* The comment box itself — left as its original pill shape (not the
+   .field/.fieldLabel card treatment above), which is only for the
+   guest-name field. */
+.commentInput {
+  flex: 1;
+  min-width: 0;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  padding: 9px 16px;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  background: var(--gb-cream);
+}
+
+.commentInput:focus {
+  outline: none;
+  background: var(--gb-white);
+  box-shadow: 0 0 0 3px var(--gb-pastel-yellow);
+}
+
+.sendBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.sendBtn:hover:not(:disabled) {
+  background: var(--gb-green-400);
+}
+
+:global([data-theme="dark"]) .sendBtn {
+  color: #262b3b;
+}
+
+.sendBtn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.sendBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

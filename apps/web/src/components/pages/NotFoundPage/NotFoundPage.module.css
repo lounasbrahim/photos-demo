@@ -1,0 +1,42 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--photo-app-bar-height, 64px));
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+}
+
+.code {
+  font-size: 80px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ds-color-blue-100, #d0dcff);
+  margin: 0;
+}
+
+.message {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ds-color-blue-grey-700, #1a2a4a);
+  margin: 0;
+}
+
+.link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 10px 24px;
+  background: var(--ds-color-brand-blue-blast, #0034cc);
+  color: #fff;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.link:hover {
+  background: var(--ds-color-blue-700, #0029a3);
+}

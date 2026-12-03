@@ -1,0 +1,332 @@
+/* ─── Overlay (grid thumbnail corner) ─────────────────────────────────
+   Same "small chip stacked over a photo tile" precedent as SharedAlbumPage's
+   own remove-mode checkBadge / miniShareBadge — bottom-right this time so
+   it doesn't collide with a status/share badge already occupying a photo's
+   top corners elsewhere in the app. ───────────────────────────────────── */
+.overlay {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Heart — the one icon that always sits inside its own soft dark pill,
+   whether it's the guest's interactive toggle here or the pro's read-only
+   count in .countBadge below — so icon (+ optional count) reads as one
+   grouped chip rather than a loose glyph floating over a busy photo. */
+.heartBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.heartBtn:hover {
+  background: rgba(20, 20, 20, 0.62);
+  transform: scale(1.06);
+}
+
+.heartBtn_active {
+  color: var(--gb-error, #e0574a);
+}
+
+.inline .heartBtn {
+  width: 40px;
+  height: 40px;
+}
+
+/* Guest's heart + like count, once there's a count to show — one shared
+   pill background (matches .countBadge's dark chip below) instead of the
+   bare .heartBtn sitting next to a separate pill, so it reads as one chip
+   with two tap targets rather than two chips. overflow:hidden clips each
+   button's own hover fill to the pill's rounded corners. */
+.likePill {
+  display: inline-flex;
+  align-items: stretch;
+  height: 28px;
+  border-radius: var(--gb-radius-pill);
+  background: #4a4a4ab0;
+  backdrop-filter: blur(1px);
+  overflow: hidden;
+}
+
+.inline .likePill {
+  height: 40px;
+}
+
+.likePillHeart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  flex: none;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+  transition: background 150ms ease;
+}
+
+.inline .likePillHeart {
+  width: 40px;
+}
+
+.likePillHeart:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Compound selector so this beats .likePillHeart's own `color: #fff` on
+   specificity (0,0,2,0 vs 0,0,1,0) — same two classes, equal specificity
+   from .heartBtn_active alone, would otherwise lose to .likePillHeart just
+   because it's declared later in this file. */
+.likePillHeart.heartBtn_active {
+  color: var(--gb-error, #e0574a);
+}
+
+/* Rendered as a <button> only when onOpenLikers is passed (its own default
+   cursor covers the "clickable" affordance); falls back to a plain <span>
+   with no click handler when it isn't, so no cursor is forced here. */
+.likePillCount {
+  display: flex;
+  align-items: center;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 0 12px 0 2px;
+  transition: background 150ms ease;
+}
+
+.likePillCount:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Comment & delete — bare icon glyphs, no background chip. Comment's own
+   count rides along as the small green corner badge below instead of pill
+   text, so it stays lighter than the heart's chip. */
+.iconBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+/* No background chip on this one (unlike .heartBtn) — a drop-shadow on the
+   glyph itself keeps it legible over a bright/white patch of photo instead
+   of needing a pill to sit on. */
+.iconBtn svg {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+}
+
+.iconBtn:hover {
+  transform: scale(1.08);
+}
+
+.iconBtn_danger:hover {
+  color: var(--gb-error, #e0574a);
+}
+
+/* Star, once this photo is the album cover — filled gold instead of the
+   bare white outline, and no hover/pointer since it's a no-op at that
+   point (see the `disabled` on the button in the .tsx). */
+.iconBtn_active {
+  color: #f0b429;
+  cursor: default;
+}
+
+.iconBtn_active:hover {
+  transform: none;
+}
+
+.inline .iconBtn {
+  width: 40px;
+  height: 40px;
+}
+
+/* Comment count, once there's something to show — same dark pill-on-a-
+   button chip as the heart's own .countBadge (background #4a4a4ab0 + blur)
+   instead of a small corner badge, so both counters share one visual
+   language. One button (not the heart's split icon+count pair) since
+   there's only a single action here (open the comment thread), not two. */
+.commentCountPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: #4a4a4ab0;
+  backdrop-filter: blur(1px);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.commentCountPill:hover {
+  transform: scale(1.05);
+}
+
+.inline .commentCountPill {
+  height: 40px;
+  padding: 0 16px 0 10px;
+}
+
+/* This guest's own comment on the photo — green fill instead of the plain
+   white outline, same "own activity" cue as the heart's own
+   .heartBtn_active (red), just a different color for a different icon. */
+.commentIcon_mine {
+  fill: var(--gb-green-600);
+  stroke: #ffffff;
+}
+
+/* Pro's read-only aggregate favorite count — light pill (fixed tone,
+   independent of app theme, since it overlays photos of any color), with
+   the number riding along inside it: red heart icon, dark bold count. */
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background:#4a4a4ab0;
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12px;
+  backdrop-filter: blur(1px);
+}
+
+/* Only applied when the pro instance passes onOpenLikers — the guest-facing
+   count-less heart toggle above never gets this, it has nothing to open. */
+.countBadge_clickable {
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.countBadge_clickable:hover {
+  transform: scale(1.05);
+}
+
+.countBadgeIcon {
+  color: var(--gb-error, #e0574a);
+}
+
+/* Small dark label bubble on hover/focus — pure CSS (content: attr(), no
+   JS state) since this is a single static string per button, not worth a
+   whole tooltip component for. Currently only used by the "Set as album
+   cover" star, both in the photo viewer's topBar (.inline) and a grid
+   thumbnail's own corner badges (.overlay, e.g. AlbumPage's own grid) via
+   data-tooltip; .iconBtn already has position:relative, so these anchor to
+   that same button. The .overlay case relies on its own ancestor grid tile
+   being overflow:visible (not overflow:hidden) or this bubble gets clipped
+   at the tile's own edge — see AlbumPage.module.css's .photoCard/
+   .compactCell for that. Default sits above the icon (.overlay's grid
+   corner buttons have room there) — the .inline override below flips it
+   below instead, since that's the photo viewer's topBar, flush just ~16px
+   from the very top of a fixed full-screen overlay with no scroll: a
+   bubble opening upward there renders above the viewport edge and is
+   never actually seen. */
+.tooltipTrigger::after,
+.tooltipTrigger::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 60ms ease, transform 60ms ease;
+  z-index: 20;
+}
+
+.tooltipTrigger::after {
+  content: attr(data-tooltip);
+  transform: translate(-50%, 2px);
+  margin-bottom: 8px;
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.tooltipTrigger::before {
+  content: "";
+  transform: translate(-50%, 2px);
+  margin-bottom: 3px;
+  border: 5px solid transparent;
+  border-top-color: var(--gb-ink-900, #141414);
+}
+
+.tooltipTrigger:hover::after,
+.tooltipTrigger:hover::before,
+.tooltipTrigger:focus-visible::after,
+.tooltipTrigger:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.inline .tooltipTrigger::after,
+.inline .tooltipTrigger::before {
+  bottom: auto;
+  top: 100%;
+  /* Entrance drops down into place (from -2px to 0) instead of the default
+     rule's rise-up (+2px to 0) — matches the flipped, below-the-icon
+     position instead of fighting it. */
+  transform: translate(-50%, -2px);
+}
+
+.inline .tooltipTrigger:hover::after,
+.inline .tooltipTrigger:hover::before,
+.inline .tooltipTrigger:focus-visible::after,
+.inline .tooltipTrigger:focus-visible::before {
+  transform: translate(-50%, 0);
+}
+
+.inline .tooltipTrigger::after {
+  margin-bottom: 0;
+  margin-top: 8px;
+}
+
+.inline .tooltipTrigger::before {
+  margin-bottom: 0;
+  margin-top: 3px;
+  border-top-color: transparent;
+  border-bottom-color: var(--gb-ink-900, #141414);
+}

@@ -1,0 +1,59 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.expanded {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.visible {
+  opacity: 1;
+}
+
+/* Same border-color-trick ring as SectionLoader's own .badge::before
+   (green/cream-border split, spun via the border box itself rather than
+   an actual SVG arc) — no more CircularProgress (the shared hubside-ui
+   component this used to wrap): its own --color/--bg-color custom
+   properties don't give this exact two-tone split, and this app only
+   ever used it as a plain indeterminate spinner anyway (no caller passes
+   a real progress value — confirmed across every <Loader> call site). */
+/* box-shadow: inset (not a dot) draws a second, thin black ring right at
+   the coloured ring's own inner edge — the padding-box boundary an inset
+   shadow starts from lines up exactly with where the 4px border's own
+   inner circle sits. Matches loader.png: a black circle nested just
+   inside the green/cream ring, not a marker riding its edge. */
+.progress {
+  /* --size lets a caller shrink this to fit a tight spot (e.g.
+     DraftOrdersPage's own .continueBtnLoader, inline next to an 18px
+     icon) — border/inset-ring thickness scale proportionally with it so
+     a smaller loader doesn't read as disproportionately thick-ringed. */
+  --size: 32px;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 999px;
+  border: calc(var(--size) / 8) solid transparent;
+  border-top-color: var(--gb-green-500);
+  border-right-color: var(--gb-green-500);
+  border-bottom-color: var(--gb-cream-border);
+  border-left-color: var(--gb-cream-border);
+  box-shadow: inset 0 0 0 max(1px, calc(var(--size) / 16)) var(--gb-outline);
+  animation: loaderSpin 1.1s linear infinite;
+}
+
+@keyframes loaderSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    animation: none;
+  }
+}

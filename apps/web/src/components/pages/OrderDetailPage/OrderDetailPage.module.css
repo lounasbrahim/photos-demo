@@ -1,0 +1,359 @@
+/* ── Container ──────────────────────────────────────────────── */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px 18px;
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  .header {
+    padding: 22px 32px;
+    border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  }
+}
+
+.backBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  flex: none;
+  text-decoration: none;
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--gb-ink-900);
+  letter-spacing: -0.01em;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Content ─────────────────────────────────────────────────── */
+
+.content {
+  flex: 1;
+  padding: 4px 22px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+/* With the global border-box reset, `height: 100%` pins .content's *total*
+   box to its scrollable parent's fixed height on mobile — auto lets it
+   grow with its content instead (see DashboardPage.module.css's identical
+   fix for the full explanation). */
+@media (max-width: 767px) {
+  .content {
+    height: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .content {
+    padding: 28px 32px 48px;
+    max-width: 600px;
+  }
+}
+
+/* ── Order ID badge ──────────────────────────────────────────── */
+
+.idBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — ink-900 (near-
+   white in dark mode) loses all contrast against it there. */
+:global([data-theme="dark"]) .idBadge {
+  color: #262b3b;
+}
+
+/* ── Info card ───────────────────────────────────────────────── */
+
+.card {
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  padding: 16px;
+  box-shadow: var(--gb-shadow);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.cardThumb {
+  width: 64px;
+  height: 78px;
+  flex: none;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-300);
+}
+
+.cardInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cardName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.cardMeta {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+}
+
+.cardPrice {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+  margin-top: 6px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 4px 11px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  background: var(--gb-pastel-mint);
+  flex: none;
+}
+
+.badge_creating   { background: var(--gb-pastel-yellow); }
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — .statusBadge's own
+   ink-900 text (near-white in dark mode) loses all contrast against it there. */
+:global([data-theme="dark"]) .statusBadge.badge_creating { color: #262b3b; }
+.badge_confirmed  { background: var(--gb-pastel-blue); }
+.badge_processing { background: var(--gb-pastel-blue); }
+.badge_submitted  { background: var(--gb-pastel-blue); }
+.badge_printing   { background: var(--gb-pastel-yellow); }
+.badge_shipped    { background: var(--gb-pastel-blue); }
+.badge_delivered  { background: var(--gb-pastel-mint); }
+.badge_failed     { background: var(--gb-pastel-coral); }
+.badge_cancelled  { background: var(--gb-line); }
+
+/* ── Tracking card ───────────────────────────────────────────── */
+
+.trackCard {
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  padding: 18px;
+  box-shadow: var(--gb-shadow);
+}
+
+.trackCardTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  margin-bottom: 16px;
+}
+
+/* ── Vertical timeline ───────────────────────────────────────── */
+
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  display: flex;
+  gap: 14px;
+}
+
+.stepRail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+}
+
+.stepDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  flex: none;
+}
+
+.stepDot_done {
+  background: var(--gb-green-500);
+  color: #fff;
+  border-color: var(--gb-green-500);
+}
+
+.stepDot_now {
+  background: var(--gb-pastel-yellow);
+}
+
+.stepLine {
+  width: 3px;
+  flex: 1;
+  min-height: 24px;
+  background: var(--gb-line-strong);
+}
+
+.stepLine_done {
+  background: var(--gb-green-500);
+}
+
+.stepText {
+  padding-bottom: 18px;
+  padding-top: 2px;
+}
+
+.stepTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--gb-ink-900);
+}
+
+.stepTitle_todo {
+  color: var(--gb-ink-400);
+}
+
+.stepDesc {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-top: 1px;
+}
+
+/* ── Estimated delivery row ──────────────────────────────────── */
+
+.estimateRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--gb-line-strong);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-500);
+}
+
+.estimateRow strong {
+  margin-left: auto;
+  font-weight: 800;
+  color: var(--gb-ink-900);
+}
+
+/* ── Delivery card ───────────────────────────────────────────── */
+
+.deliveryCard {
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--gb-shadow);
+}
+
+.deliveryCardTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  margin-bottom: 10px;
+}
+
+.deliveryRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.deliveryIcon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  margin-top: 2px;
+}
+
+.deliveryName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+}
+
+.deliveryAddress {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--gb-ink-400);
+  line-height: 1.55;
+  margin-top: 2px;
+}

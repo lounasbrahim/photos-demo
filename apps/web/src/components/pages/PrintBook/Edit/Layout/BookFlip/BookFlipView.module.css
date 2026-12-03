@@ -1,0 +1,248 @@
+/* ─── Stage ───────────────────────────────────────────────────────────────── */
+
+.stage {
+  width: 100%;
+  min-height: min(520px, 48vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage_shared {
+  min-height: calc(100vh - 140px);
+  padding: 8px 0 24px;
+}
+
+.book {
+  position: relative;
+  width: 100%;
+  max-width: min(1040px, 96vw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  perspective: 2400px;
+}
+
+/* Ground/contact shadow — the book was previously just floating on the
+   stage's flat background with only each page's own small card shadow
+   (BookPage.module.css's .page) for depth. A soft shadow anchors it to a
+   surface instead, same idea as CoverSpreadCanvas's own
+   .coverSpreadRow drop-shadow (which this view doesn't inherit, being a
+   completely separate preview mode). */
+.book::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -22px;
+  height: 36px;
+  background: radial-gradient(ellipse at center, rgba(28, 28, 28, 0.1), rgba(28, 28, 28, 0) 72%);
+  filter: blur(3px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.book_singlePage {
+  grid-template-columns: 1fr;
+  max-width: min(520px, 92vw);
+}
+
+.slot_hidden {
+  display: none;
+}
+
+.slot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+/* On desktop the preview shows the book slightly zoomed out by default */
+@media (min-width: 1024px) {
+  .book {
+    transform: scale(0.85);
+    transform-origin: center center;
+  }
+}
+
+/* ─── "Aller à la page" scrubber (bottom, beside the view-mode toggle) ──────
+   Horizontal counterpart of the vertical page scrubber on the main edit
+   canvas (Editor/BookScroller.module.css's .track/.thumb) — same wide
+   invisible hit area over a thin visible line, with a graspable pill thumb
+   riding along it. Unlike that scroller's plain thumb, this one carries its
+   own page label directly (no separate floating bubble) — dragging just
+   grows/darkens the same pill.
+
+   Always a bare flex child of the shared .previewBottomBar card now (see
+   that class' own doc in BookLayout.module.css) — no standalone
+   position/chrome of its own at any width any more. flex:1/min-width:0 is
+   what actually keeps the whole bar from overflowing a narrow phone
+   screen: .previewBottomBar itself caps its own width there, and this is
+   what shrinks to fit whatever's left after .viewModeToggle's own
+   (already-compact-below-480px) width. */
+.scrubberWrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Horizontal padding sized for .scrubberThumb's own worst case
+     (dragging, longest realistic label — a page range like "125-126" —
+     see that class' own comment on why it grows/darkens while dragging),
+     not just its resting size — .scrubberThumb centers ON the track's own
+     edge at either extreme (ratio 0/1, e.g. "Cover"), so roughly half its
+     own width hangs past the track there by design; this is the buffer
+     that keeps it from poking past .scrubberWrap's own bounds instead. */
+  padding: 0 36px;
+}
+
+/* Inner, framer-motion-animated layer inside .scrubberWrap (see that
+   class' own doc on why the split) — only ever animates y/opacity, never
+   sized/positioned itself, so no properties needed here beyond filling its
+   parent's width. */
+.scrubberSlide {
+  width: 100%;
+}
+
+.scrubberTrack {
+  position: relative;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.scrubberTrack::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: var(--gb-radius-pill);
+  background: rgba(0, 0, 0, 0.1);
+  transition: height 0.15s ease, background 0.15s ease;
+}
+
+.scrubberTrack_dragging::before {
+  height: 6px;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+/* Same bordered-pill/drop-shadow recipe as BookScroller.module.css's own
+   .thumb, but sized to its text content (page label) instead of a fixed
+   circle, and growing/darkening — instead of just growing — while dragging,
+   since it's carrying a readout rather than being a bare handle. */
+.scrubberThumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 6px 13px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: var(--gb-shadow-hard-sm);
+  pointer-events: none;
+  transition: background 0.15s ease, color 0.15s ease, padding 0.15s ease, font-size 0.15s ease, box-shadow 0.15s ease;
+}
+
+.scrubberThumb_dragging {
+  background: var(--gb-green-500);
+  color: #fff;
+  border-color: var(--gb-outline);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: var(--gb-shadow-hard);
+}
+
+/* Same dark-mode override as BookScroller.module.css's own .thumb/.handle. */
+:global([data-theme="dark"]) .scrubberThumb {
+  background: #3e4762;
+}
+
+/* --gb-green-500 is now a vivid neon green in dark mode (not the mid-tone
+   green it used to be), so .scrubberThumb_dragging's own literal white text
+   loses all contrast against it there — needs a dark override too. */
+:global([data-theme="dark"]) .scrubberThumb_dragging {
+  color: #262b3b;
+}
+
+/* ─── Flap (the page that turns) ─────────────────────────────────────────────── */
+
+.flap {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  z-index: 5;
+}
+
+.flap_left {
+  left: 0;
+}
+
+.flap_right {
+  right: 0;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.faceBack {
+  transform: rotateY(180deg);
+}
+
+/* Curvature shading: a real page isn't perfectly flat mid-turn — light
+   falls off toward the edge nearest the viewer as it curves away. A flat
+   gradient overlay on each face, darkest at the leading (non-hinge) edge,
+   stands in for that without needing an actual curved/bent mesh. */
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.flap_right .face::after {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.07));
+}
+
+.flap_left .face::after {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.07));
+}
+
+/* Cast shadow: the turning page sweeps a moving shadow across the page it's
+   covering/revealing underneath — rendered as its own layer (not tied to
+   the flap's own rotateY value, just a keyframed opacity pulse over the
+   same duration/easing as the flip) so it doesn't need to be literally
+   hooked into the 3D transform to read as "cast by" the turning page. */
+.turnShadow {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.turnShadow_left {
+  left: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 65%);
+}
+
+.turnShadow_right {
+  right: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 65%);
+}

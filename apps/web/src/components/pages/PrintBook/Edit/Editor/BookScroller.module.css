@@ -1,0 +1,175 @@
+/* Wide invisible hit area (easy to grab) — the visible line is the thinner
+   ::before underneath it, so the track never looks bulkier than a normal
+   scrollbar even though it's much easier to click/drag than a native
+   scrollbar would be. */
+.track {
+  position: fixed;
+  z-index: calc(var(--photo-z-index-toolbar, 100) - 1);
+  cursor: pointer;
+  touch-action: none;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+:global(:is(.layout_sort, .layout_preview)) .track,
+:global(.layout_sort) .track,
+:global(.layout_preview) .track {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .track {
+    top: calc(var(--photo-top-bar-height, 64px) + 24px);
+    bottom: 100px;
+    right: 6px;
+    width: 30px;
+  }
+}
+
+/* Mobile: same tall track as desktop (so the handle slides with scroll
+   position exactly like the desktop thumb does), just flush against the
+   screen edge instead of centered with a margin — the handle itself is a
+   half-circle tucked into that edge (see .handle below), not a free-
+   floating pill, so there's no reason to leave a gap past it. */
+@media (max-width: 1023px) {
+  .track {
+    top: calc(var(--photo-top-bar-height, 64px) + 24px);
+    bottom: 100px;
+    right: 0;
+    width: 40px;
+  }
+}
+
+.track_hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .track::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    transform: translateX(-50%);
+    border-radius: var(--gb-radius-pill);
+    background: rgba(0, 0, 0, 0.08);
+    transition: width 0.15s ease, background 0.15s ease;
+  }
+
+  .track:hover::before,
+  .track_dragging::before {
+    width: 6px;
+    background: rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* A real graspable "button" (bordered pill, drop shadow) rather than a
+   thin scrollbar line — big enough to grab confidently with a mouse, and
+   grows further while actively dragging so it's obvious it's engaged.
+   Desktop only — mobile renders the icon handle below instead. */
+.thumb {
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  transform: translateX(-50%);
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: background 0.15s ease, width 0.15s ease, box-shadow 0.15s ease;
+}
+
+.track:hover .thumb {
+  background: var(--gb-cream);
+}
+
+:global([data-theme="dark"]) .thumb {
+  background: #3e4762;
+}
+
+:global([data-theme="dark"]) .track:hover .thumb {
+  background: #3e4762;
+}
+
+.thumb_dragging,
+.track:hover .thumb_dragging {
+  width: 26px;
+  background: var(--gb-green-500);
+  border-color: var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+/* Mobile handle — a half-circle tucked flush against the right edge (flat
+   side against the screen border, rounded belly facing the canvas) rather
+   than a free-floating pill, so it reads as part of the edge itself. Slides
+   up/down with `top`/`height` exactly like the desktop thumb (inline style
+   from the same `metrics` state) instead of sitting fixed in one spot.
+   Growing `width` on drag naturally bulges further left since the flat
+   edge (`right: 0`) stays pinned — no extra transform math needed. */
+.handle {
+  position: absolute;
+  right: 0;
+  width: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 999px 0 0 999px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-right: none;
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: background 0.15s ease, width 0.15s ease, box-shadow 0.15s ease;
+}
+
+:global([data-theme="dark"]) .handle {
+  background: #3e4762;
+}
+
+.handle_dragging {
+  width: 34px;
+  background: var(--gb-green-500);
+  color: #fff;
+  box-shadow: var(--gb-shadow-hard);
+}
+/* --gb-green-500 is a vivid neon green in dark mode — the handle's own
+   icons (color: #fff here) lose all contrast against it there. */
+:global([data-theme="dark"]) .handle_dragging {
+  color: #262b3b;
+}
+
+/* ─── Current-page bubble ─────────────────────────────────────────────────
+   Drag-only readout, sitting just to the left of the thumb/handle at the
+   same vertical position — the shrink effect on each spread
+   (PageSpread.module.css) trades away per-page detail while scrubbing,
+   this is what keeps "where am I" legible in exchange. */
+.pageBubble {
+  position: absolute;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  background: #141414;
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: var(--gb-shadow-hard-sm);
+  pointer-events: none;
+}
+
+.pageBubble::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-left-color: var(--gb-ink-900);
+}

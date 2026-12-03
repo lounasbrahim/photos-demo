@@ -1,0 +1,603 @@
+.topBar {
+  padding: 16px 22px 0;
+}
+
+/* !important: guarantees this wins over PageHeader.module.css's own
+   .header padding regardless of CSS-module injection order. */
+.pageHeader {
+  padding: 0px 22px 18px !important;
+}
+
+@media (min-width: 768px) {
+  .topBar {
+    padding: 20px 32px 0;
+  }
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--gb-ink-900);
+}
+
+.newProjectBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white text
+   above loses all contrast against it there. */
+:global([data-theme="dark"]) .newProjectBtn {
+  color: #262b3b;
+}
+
+.newProjectBtn:hover {
+  background: var(--gb-green-400);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.newProjectBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.newProjectBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ── Two-column layout — mirrors the design system's ProClientDetail
+   `.p2-cols` (320px sidebar + flexible main column), reflowing to a single
+   column below 1100px the same way that mockup does. ────────────────── */
+.cols {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 0 22px 32px;
+}
+
+@media (min-width: 768px) {
+  .cols {
+    padding: 20px 32px 40px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.colSide {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.colMain {
+  min-width: 0;
+}
+
+/* ── Card — same look as ProDashboardHome's .card (design system's
+   .p2-card) so this page reads consistently with the pro dashboard. ──── */
+.card {
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 18px;
+}
+
+.cardHeader {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+  margin-bottom: 4px;
+}
+
+.emptyHint {
+  font-size: 13.5px;
+  color: var(--gb-ink-400);
+  margin-top: 10px;
+}
+
+/* ── Profile card — centered avatar/name/contact + stat row, matches the
+   mockup's centered `.p2-card` in the sidebar column. ───────────────── */
+.profileCard {
+  position: relative;
+  text-align: center;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 20px 18px;
+}
+
+.deleteBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-ink-500);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.deleteBtn:hover {
+  background: var(--gb-pastel-pink);
+  color: var(--gb-ink-900);
+}
+
+.deleteBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.avatar {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 12px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  color: var(--gb-ink-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 26px;
+}
+
+.profileName {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--gb-ink-900);
+}
+
+.profileMeta {
+  margin: 3px 0 0;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--gb-ink-400);
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--gb-line-strong);
+}
+
+.stat {
+  min-width: 0;
+}
+
+.statValue {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.statLabel {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gb-ink-400);
+}
+
+/* ── Notes — same yellow sticky-note treatment as the mockup's
+   `.p2-notes`. ───────────────────────────────────────────────────────── */
+.notesCard {
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 13px 15px;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.notesTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+:global([data-theme="dark"]) .notesTitleRow {
+  color: #262b3b;
+}
+
+.notesTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--gb-ink-900);
+}
+
+:global([data-theme="dark"])  .notesTitle{
+  color:#262b3b;
+}
+
+.notesEditBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: none;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+}
+
+:global([data-theme="dark"]) .notesEditBtn {
+color: #493b00;
+}
+
+.notesText {
+  margin: 0;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+:global([data-theme="dark"]) .notesText {
+  color: #262b3b;
+}
+
+.notesEdit {
+  margin-top: 2px;
+}
+
+.notesTextarea {
+  width: 100%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-sm);
+  padding: 10px 12px;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  background: var(--gb-white);
+  resize: vertical;
+}
+
+.notesEditActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.notesCancelBtn,
+.notesSaveBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.notesCancelBtn {
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+}
+
+.notesSaveBtn {
+  background: var(--gb-green-500);
+  color: #fff;
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white text
+   above loses all contrast against it there. */
+:global([data-theme="dark"]) .notesSaveBtn {
+  color: #262b3b;
+}
+
+.notesCancelBtn:disabled,
+.notesSaveBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Timeline — mirrors the mockup's `.p2-tl` vertical rail: a dot per
+   entry connected by a line, icon + text + date. ───────────────────── */
+.timeline {
+  margin-top: 4px;
+}
+
+.tlItem {
+  display: flex;
+  gap: 13px;
+}
+
+.tlRail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+}
+
+.tlDot {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+:global([data-theme="dark"])  .tlDot svg{
+ color :#262b3b;
+}
+
+.tlLine {
+  width: 3px;
+  flex: 1;
+  min-height: 22px;
+  background: var(--gb-line-strong);
+}
+
+.tlBody {
+  padding-bottom: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tlText {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+}
+
+.tlDate {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-top: 2px;
+}
+
+/* ── Projects/Albums rails ────────────────────────────────────────────
+   Same "recent items, horizontal rail + See all" treatment as
+   ProDashboardHome's own "Recent projects" — these used to be full
+   wrapping grids of every project/album; recentClientProjects/
+   recentClientAlbums (see the .tsx) already cap it to the most recent
+   ones, this just makes that scroll sideways in one row instead of
+   wrapping into a tall grid. ────────────────────────────────────────── */
+.railHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.railHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.carouselArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.carouselArrow:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.railSeeAll {
+  flex: none;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--gb-green-700);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ── Albums rail — same "mini" cover-mosaic card as ProDashboardHome's own
+   "Recent albums", sized off .mini itself (no fixed li width) so it lines
+   up with the projects rail above it. ─────────────────────────────────── */
+.albumsGrid {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 4px 2px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.albumsGrid::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Projects rail ─────────────────────────────────────────────────── */
+.projectsGrid {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 4px 2px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.projectsGrid::-webkit-scrollbar {
+  display: none;
+}
+
+/* Same "mini" rail card as ProDashboardHome's own "Recent projects" —
+   cover thumbnail with a status badge overlaid top-left (+ a share icon
+   chip top-right when shared) and a plain title underneath, instead of
+   this page's own older bordered card-with-body layout. */
+.mini {
+  display: block;
+  flex: none;
+  width: 150px;
+  text-decoration: none;
+  color: inherit;
+}
+
+@media (min-width: 768px) {
+  .mini {
+    width: 190px;
+  }
+}
+
+.miniCoverWrap {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  overflow: hidden;
+  background: var(--gb-cream);
+}
+
+:global([data-theme="dark"]) .miniCoverWrap {
+  background: var(--gb-mint-soft);
+}
+
+.miniBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 3px 9px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-mint);
+  color: var(--gb-ink-900);
+}
+
+.badge_creating   { background: var(--gb-pastel-yellow); }
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — .miniBadge's own
+   ink-900 text (near-white in dark mode) loses all contrast against it there. */
+:global([data-theme="dark"]) .miniBadge.badge_creating { color: #262b3b; }
+.badge_confirmed  { background: var(--gb-pastel-blue); }
+.badge_processing { background: var(--gb-pastel-blue); }
+.badge_submitted  { background: var(--gb-pastel-blue); }
+.badge_printing   { background: var(--gb-pastel-yellow); }
+.badge_shipped    { background: var(--gb-pastel-blue); }
+.badge_delivered  { background: var(--gb-pastel-mint); }
+.badge_failed     { background: var(--gb-pastel-coral); }
+.badge_cancelled  { background: var(--gb-line); }
+
+/* Same pink icon-only chip as ProDashboardHome's own .miniShareBadge. */
+.miniShareBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  color: var(--gb-ink-900);
+}
+
+/* Recent albums' own version of .miniShareBadge — labelled, not just the
+   icon-only corner chip the projects rail uses (that one stays as-is; its
+   card already carries a status badge on the opposite corner, so keeping
+   this one compact avoids the two crowding each other). Mirrors
+   ProDashboardHome's own .miniShareBadge_withText. */
+.miniShareBadge_withText {
+  width: auto;
+  height: auto;
+  gap: 4px;
+  padding: 3px 9px 3px 7px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+}
+
+.miniTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

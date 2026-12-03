@@ -1,0 +1,345 @@
+/* ── Content area ─────────────────────────────────────────── */
+
+.content {
+  flex: 1;
+  padding: 4px 22px 24px;
+  height: 100%;
+}
+
+/* With the global border-box reset, `height: 100%` pins .content's *total*
+   box to its scrollable parent's fixed height on mobile — auto lets it
+   grow with its content instead (see DashboardPage.module.css's identical
+   fix for the full explanation). */
+@media (max-width: 767px) {
+  .content {
+    height: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .content {
+    padding: 28px 32px 40px;
+  }
+}
+
+/* ── Hero promo banner ────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background-color: var(--gb-cream);
+  background-size: cover;
+  background-position: left center;
+  background-repeat: no-repeat;
+  box-shadow: var(--gb-shadow);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    aspect-ratio: 70 / 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 36px;
+    box-shadow: var(--gb-shadow-hard);
+  }
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--gb-cream) 0%,
+    var(--gb-cream) 32%,
+    rgba(252, 246, 237, 0.75) 48%,
+    rgba(252, 246, 237, 0) 68%
+  );
+  pointer-events: none;
+}
+
+:global([data-theme="dark"])  .hero::before {
+  background: linear-gradient(90deg, #a9896d 0%, #b9a89a 32%, rgb(215 205 191 / 75%) 48%, rgba(252, 246, 237, 0) 68%);
+}
+
+@media (min-width: 768px) {
+  .hero::before {
+    background: linear-gradient(
+      90deg,
+      var(--gb-cream) 0%,
+      var(--gb-cream) 20%,
+      rgba(252, 246, 237, 0.75) 32%,
+      rgba(252, 246, 237, 0) 46%
+    );
+  }
+
+  :global([data-theme="dark"])  .hero::before {
+    background: linear-gradient(90deg, #a6886e 0%, #d2cac5 20%, rgba(252, 246, 237, 0.75) 32%, rgba(252, 246, 237, 0) 46%);
+  }
+ 
+}
+
+.heroTag,
+.heroTitle,
+.heroText {
+  position: relative;
+  z-index: 1;
+}
+
+.heroTag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 4px 11px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-yellow);
+  color: var(--gb-ink-900);
+  margin-bottom: 10px;
+}
+
+:global([data-theme="dark"]) .heroTag{
+  color: #232323;
+}
+
+@media (min-width: 768px) {
+  .heroTag {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    margin-bottom: 0;
+  }
+}
+
+.heroTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--gb-ink-900);
+  max-width: 90%;
+  text-shadow: 1px -1px 1px #fcf6ed85;
+}
+
+:global([data-theme="dark"])  .heroTitle {
+  text-shadow: 1px -1px 1px #b39b87;
+  color: #262b3b;
+}
+
+@media (min-width: 768px) {
+  .heroTitle {
+    font-size: 28px;
+    max-width: 60%;
+  }
+}
+
+.heroText {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  margin-top: 6px;
+  text-shadow: 1px -1px 1px #fcf6ed85;
+}
+:global([data-theme="dark"])  .heroText {
+  text-shadow: 1px -1px 1px #b39b87;
+  color: #262b3b;
+}
+
+
+@media (min-width: 768px) {
+  .heroText {
+    font-size: 14px;
+  }
+}
+
+/* ── Section header ───────────────────────────────────────── */
+
+.sectionTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 768px) {
+  .sectionTitle {
+    font-size: 20px;
+  }
+}
+
+/* ── Category grid ────────────────────────────────────────── */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Mobile: square tile with a centered icon, title/price below — same
+   treatment as the Home page's "What do you want to create today?" rail. */
+.cardCover {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  box-shadow: var(--gb-shadow-hard-sm);
+  overflow: hidden;
+  background-color: var(--gb-cream);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardTag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 8.5px;
+  padding: 2px 6px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-coral);
+  color: var(--gb-ink-900);
+}
+
+.cardIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.cardIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cardBelow {
+  display: block;
+}
+
+.cardOverlay {
+  display: none;
+}
+
+.cardTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--gb-ink-900);
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardPrice {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gb-ink-400);
+  margin-top: 2px;
+}
+
+.cardPrice b {
+  color: var(--gb-ink-900);
+  font-weight: 800;
+}
+
+/* Desktop: wide tile with the title/price overlaid via a gradient, same as
+   the Home page's desktop shortcuts grid. */
+@media (min-width: 768px) {
+  .card:hover .cardCover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--gb-shadow-hard-lg);
+  }
+
+  .cardCover {
+    aspect-ratio: 11 / 6;
+    border-radius: var(--gb-radius-lg);
+    box-shadow: var(--gb-shadow-hard);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .cardIcon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+  }
+
+  .cardIcon svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cardBelow {
+    display: none;
+  }
+
+  .cardOverlay {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 32px 14px 12px;
+    text-align: left;
+    background: linear-gradient(to top, #fefdf8, rgba(15, 15, 15, 0));
+  }
+
+  .cardOverlay .cardTitle,
+  .cardOverlay .cardPrice {
+    margin-top: 0;
+    text-shadow: 1px 1px 1px #ffffffba;
+  }
+
+  .cardOverlay .cardTitle {
+    font-size: 15px;
+    color: #232323;
+  }
+
+  .cardOverlay .cardPrice {
+    color: #232323;
+  }
+
+  .cardOverlay .cardPrice b {
+    color: #232323;
+  }
+}

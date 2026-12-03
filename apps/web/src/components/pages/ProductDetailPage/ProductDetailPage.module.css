@@ -1,0 +1,429 @@
+.page {
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* ── Header ────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 22px 0;
+}
+
+@media (min-width: 1024px) {
+  .header {
+    padding: 22px 32px 0;
+  }
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease;
+}
+
+.backBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.title {
+  flex: 1;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--gb-ink-800);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* ── Mobile content (single column) ───────────────────────────── */
+
+.content {
+  flex: 1;
+  padding: 16px 22px 24px;
+  height: 100%;
+}
+
+/* With the global border-box reset, `height: 100%` pins .content's *total*
+   box to its scrollable parent's fixed height on mobile — auto lets it
+   grow with its content instead (see DashboardPage.module.css's identical
+   fix for the full explanation). */
+@media (max-width: 1023px) {
+  .content {
+    height: auto;
+  }
+}
+
+/* ── Hero ──────────────────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  margin-bottom: 16px;
+}
+
+.heroPromo {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 4px 11px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-coral);
+  color: var(--gb-ink-900);
+  z-index: 1;
+}
+
+/* ── Mobile carousel ───────────────────────────────────────── */
+
+.carouselWrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow);
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.carouselSlide {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  scroll-snap-align: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: var(--gb-line-strong);
+  cursor: pointer;
+  transition: width 0.15s, background 0.15s;
+}
+
+.dot_selected {
+  width: 20px;
+  background: var(--gb-green-500);
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--gb-ink-400);
+}
+
+.ratingStar {
+  color: #e6a23c;
+  fill: #e6a23c;
+}
+
+.price {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--gb-ink-900);
+  margin-top: 8px;
+}
+
+@media (min-width: 1024px) {
+  .price {
+    font-size: 30px;
+  }
+}
+
+.priceOriginal {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-400);
+  margin-left: 8px;
+}
+
+.sectionLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+  margin: 28px 0 14px;
+}
+
+.sectionLabel:first-child {
+  margin-top: 0;
+}
+
+/* ── Spec groups ───────────────────────────────────────────── */
+
+.groupTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+  margin: 28px 0 14px;
+  padding-left: 20px;
+}
+
+.groupTitle:first-child {
+  margin-top: 0;
+}
+
+.specList {
+  list-style: none;
+  padding-left: 20px;
+}
+
+.specItem {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-700);
+  padding: 7px 0;
+}
+
+.tip {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gb-ink-700);
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 12px 14px;
+  margin-top: 24px;
+  line-height: 1.5;
+}
+
+.cta {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.12s, transform 0.1s;
+}
+
+.cta:hover {
+  background: var(--gb-green-600);
+}
+
+.cta:disabled {
+  background: var(--gb-disabled-bg);
+  color: var(--gb-disabled-fg);
+  border-color: var(--gb-line-strong);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Desktop layout (gallery + sticky panel) ──────────────────── */
+
+.desktopContent {
+  flex: 1;
+  padding: 24px 32px 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.galleryHero {
+  aspect-ratio: 4 / 3;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-hard);
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+/* ── Thumbnails ────────────────────────────────────────────── */
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.thumb {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  padding: 0;
+}
+
+.thumb_selected {
+  box-shadow: 0 0 0 3px var(--gb-pastel-coral), var(--gb-shadow-hard-sm);
+}
+
+/* ── Panel (right column, no border of its own) ───────────────── */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Buy box — title, rating, price, stepper, CTA ─────────────── */
+
+.buyBox {
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 20px;
+}
+
+/* ── Stepper ───────────────────────────────────────────────── */
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: 999px;
+  padding: 6px;
+  background: var(--gb-white);
+  width: fit-content;
+}
+
+.stepperBtn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 999px;
+  border: 2px solid var(--gb-outline);
+  background: var(--gb-pastel-mint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+}
+
+.stepperBtn:disabled {
+  background: var(--gb-disabled-bg);
+  color: var(--gb-disabled-fg);
+  cursor: not-allowed;
+}
+
+.stepperValue {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  min-width: 70px;
+  text-align: center;
+}
+
+.panelCta {
+  margin-top: 20px;
+}
+
+.panelCta .cta {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+}
+
+:global([data-theme="dark"]) .panelCta .cta {
+  color:#262b3b;
+}
+
+:global([data-theme="dark"]) .panelCta .cta:disabled {
+  color:#b8bed1;
+}
+
+.paymentNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-top: 12px;
+}

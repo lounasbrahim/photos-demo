@@ -1,0 +1,313 @@
+.content {
+  padding: 0 22px 32px;
+  height: 100%;
+}
+
+/* With the global border-box reset, `height: 100%` pins .content's *total*
+   box to its scrollable parent's fixed height on mobile — auto lets it
+   grow with its content instead (see DashboardPage.module.css's identical
+   fix for the full explanation). */
+@media (max-width: 767px) {
+  .content {
+    height: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .content {
+    padding: 20px 32px 40px;
+  }
+}
+
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white text
+   above loses all contrast against it there. */
+:global([data-theme="dark"]) .addBtn {
+  color: #262b3b;
+}
+
+.addBtn:hover {
+  background: var(--gb-green-400);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.addBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* Reuses ClientSearchSelect — same searchable client picker as the
+   ProProjectsPage filter row — so searching clients reads/behaves
+   identically in both places. */
+.filters {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+.clientFilter {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .clientFilter {
+    width: 280px;
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--gb-radius-lg);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: box-shadow 0.12s, transform 0.1s;
+  position: relative;
+}
+
+.card:hover {
+  box-shadow: var(--gb-shadow-hard);
+  transform: translateY(-1px);
+}
+
+/* Full-card tap target. Sits under the action buttons (z-index 0 vs
+   .cardActions' z-index 1) so those stay independently clickable instead
+   of being swallowed by this overlay. */
+.cardLink {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  color: var(--gb-ink-700);
+  border-radius: 100%;
+  flex: none;
+}
+
+:global([data-theme="dark"]) .cardIcon {
+  color: #fff;
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardMeta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gb-line);
+  position: relative;
+  z-index: 1;
+}
+
+.projectLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-basis: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gb-green-700);
+}
+
+.projectLinkEmpty {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--gb-ink-400);
+}
+
+.projectBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white text
+   above loses all contrast against it there. */
+:global([data-theme="dark"]) .projectBtn {
+  color: #262b3b;
+}
+
+.projectBtn:hover {
+  background: var(--gb-green-400);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.projectBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.projectBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.deleteBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  flex: none;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.deleteBtn:hover {
+  background: var(--gb-pastel-pink);
+}
+
+.deleteBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.deleteBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.emptyHint {
+  font-size: 14px;
+  color: var(--gb-ink-400);
+  max-width: 320px;
+  margin-top: 4px;
+}
+
+.emptyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+:global([data-theme="dark"]) .emptyBtn{
+  color: #232323;
+}
+
+.emptyBtn:hover {
+  background: var(--gb-green-400);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.emptyBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}

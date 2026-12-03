@@ -1,0 +1,791 @@
+.content {
+  flex: 1;
+  padding: 4px 22px 24px;
+  height: 100%;
+}
+
+/* Clears the fixed mobile bottom nav (MainLayout's .bottomNavContainer) so
+   it doesn't sit on top of the rail's last row — same 90px reserved
+   elsewhere in the app for exactly this (see AlbumPage's .grid/
+   ProProjectsPage, or MainLayout.module.css's .mobilePage itself).
+   `height: 100%` also has to go here: with the global border-box reset,
+   it pins .content's *total* box (padding included) to its scrollable
+   parent's fixed height, so bumping padding-bottom above just eats into
+   the visible content area instead of adding actual scroll room — auto
+   lets the box grow with its content again, so the padding can do its job. */
+@media (max-width: 767px) {
+  .content {
+    height: auto;
+    padding-bottom: 20px;
+  }
+}
+
+/* ── Hero CTA ──────────────────────────────────────────────── */
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-pastel-mint);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 20px;
+}
+
+.heroText {
+  flex: 1;
+  min-width: 0;
+}
+
+.heroTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--gb-ink-900);
+  line-height: 1.1;
+}
+
+
+:global([data-theme="dark"]) .heroText,
+:global([data-theme="dark"]) .heroTitle {
+  color: #262b3b;
+}
+
+@media (min-width: 768px) {
+  .heroTitle {
+    font-size: 22px;
+  }
+}
+
+.heroSub {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  margin-top: 4px;
+  max-width: 420px;
+}
+:global([data-theme="dark"]) .heroSub{
+  color:#262b3b;
+}
+
+.heroCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 11px 20px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: var(--gb-shadow-sm);
+  text-decoration: none;
+  transition: background 0.12s;
+}
+
+:global([data-theme="dark"]) .heroCta{
+  background: #262b3b;
+}
+
+.heroCta:hover {
+  background: var(--gb-green-600);
+}
+
+/* --gb-green-500/600 are vivid neon/pastel greens in dark mode — the literal
+   white text above loses all contrast against either, and the CTA gets its
+   own dedicated dark-mode green rather than the raw neon 500. */
+:global([data-theme="dark"]) .heroCta {
+  background: #1b1f2c;
+  color: white;
+}
+
+.heroIcon {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+/* ── Resume draft ──────────────────────────────────────────── */
+
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 12px;
+  margin-top: 16px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.resumeCover {
+  width: 54px;
+  height: 66px;
+  flex: none;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background-color: var(--gb-cream);
+  background-size: cover;
+  background-position: center;
+}
+
+.resumeInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.resumeTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resumeMeta {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-top: 2px;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.barFill {
+  height: 100%;
+  background: var(--gb-green-500);
+}
+
+.resumeGo {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 999px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+:global([data-theme="dark"]) .resumeGo { 
+  color: #262b3b;
+}
+
+/* ── Section headers ───────────────────────────────────────── */
+
+.sectionTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+  margin: 26px 0 14px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionHeader .sectionTitle {
+  margin-bottom: 14px;
+}
+
+.sectionLink {
+  flex: none;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-green-700);
+  text-decoration: none;
+  white-space: nowrap;
+  margin-top: 27px;
+  padding-right: 15px;
+}
+
+/* ── Product shortcuts ─────────────────────────────────────── */
+
+/* Bleeds past .content's own horizontal padding (mobile only — desktop
+   uses .deskShorts, a grid, instead) so cards run to the true screen edge
+   with the next one peeking, like a native app carousel. padding-left/
+   right keeps a little breathing room at the very start/end of the
+   scroll range without adding it between every card. */
+.shortcuts {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin: 0 -22px;
+  padding-left: 20px;
+  padding-right: 20px;
+  scrollbar-width: none;
+}
+
+.shortcuts::-webkit-scrollbar {
+  display: none;
+}
+
+.shortcut {
+  flex: none;
+  width: 132px;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Tablet width (1024-1395px, same tier PrintBook.module.css and
+   PrintUnitEditorPage.module.css already use) — a static 3-column grid
+   instead of the fixed-132px horizontal scroll row built for phone width,
+   since there's room for all 3 cards side by side without scrolling. */
+@media (min-width: 1024px) and (max-width: 1395px) {
+  .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    overflow-x: visible;
+  }
+
+  .shortcut {
+    width: auto;
+  }
+}
+
+.shortcutCover {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  box-shadow: var(--gb-shadow-hard-sm);
+  overflow: hidden;
+  background-color: var(--gb-cream);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shortcutTag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 8.5px;
+  padding: 2px 6px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-coral);
+  color: var(--gb-ink-900);
+}
+
+.shortcutIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.shortcutTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--gb-ink-900);
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcutPrice {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gb-ink-400);
+  margin-top: 2px;
+}
+
+.shortcutPrice b {
+  color: var(--gb-ink-900);
+  font-weight: 800;
+}
+
+/* ── Promo banner ──────────────────────────────────────────── */
+
+.promo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-pastel-yellow);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 16px;
+  text-decoration: none;
+  color: var(--gb-ink-700);
+}
+
+/* Mobile only — .promo sits right after the shortcuts grid there with no
+   gap of its own (desktop's .aside already spaces it from .deskResume via
+   its own flex `gap`, so this would double up there). */
+@media (max-width: 767px) {
+  .promo {
+    margin-top: 16px;
+  }
+}
+
+.promoIcon {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 13px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+.promoText {
+  flex: 1;
+  min-width: 0;
+}
+
+.promoTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.promoSub {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--gb-ink-700);
+  margin-top: 3px;
+}
+
+:global([data-theme="dark"]) .promoText,:global([data-theme="dark"]) .promoTitle, :global([data-theme="dark"]) .promoSub{
+  color: #232323;
+}
+
+/* ── Recent creations rail ─────────────────────────────────── */
+
+/* Same edge-to-edge bleed as .shortcuts — see comment there. Desktop
+   cancels the bleed (same as ProDashboardHome's own .rail) since .main has
+   no touch-swipe affordance to justify running past its own edge — the
+   arrows in .cardHeaderActions are how it scrolls there instead. */
+.rail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin: 14px -22px 0;
+  padding-left: 20px;
+  padding-right: 20px;
+  scrollbar-width: none;
+}
+
+@media (min-width: 768px) {
+  .rail {
+    margin: 14px 0 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.mini {
+  display: block;
+  flex: none;
+  width: 130px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.miniCoverWrap {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  overflow: hidden;
+  background: var(--gb-cream);
+}
+
+:global([data-theme="dark"]) .miniCoverWrap {
+  background: var(--gb-mint-soft);
+}
+
+.miniCover {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+}
+
+.miniBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 3px 9px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-mint);
+  color: var(--gb-ink-900);
+}
+
+/* Same per-status colors as ProProjectsPage/ProDashboardHome/etc.'s own
+   .badge_* modifiers (same class names, applied the same way — see
+   `badge_${status.toLowerCase()}` in the .tsx) — this rail card used one
+   flat color for every status instead of matching those. */
+.badge_creating   { background: var(--gb-pastel-yellow); }
+.badge_confirmed  { background: var(--gb-pastel-blue); }
+.badge_processing { background: var(--gb-pastel-blue); }
+.badge_submitted  { background: var(--gb-pastel-blue); }
+.badge_printing   { background: var(--gb-pastel-yellow); }
+.badge_shipped    { background: var(--gb-pastel-blue); }
+.badge_delivered  { background: var(--gb-pastel-mint); }
+.badge_failed     { background: var(--gb-pastel-coral); }
+.badge_cancelled  { background: var(--gb-line); }
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — .miniBadge's own
+   ink-900 text (near-white in dark mode) loses all contrast against it
+   there (same fix as .statusBadge.badge_creating elsewhere). */
+:global([data-theme="dark"]) .miniBadge.badge_creating { color: #262b3b; }
+
+.miniTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .mini {
+    width: 190px;
+  }
+}
+
+/* Same card-header pattern as ProDashboardHome's own .cardHeader/.cardTitle/
+   .cardHeaderActions/.carouselArrow — "Your creations" mirrors "Recent
+   projects" there instead of the old split desktop/mobile presentation
+   this page used to have (a big bordered .deskMini card on desktop, a
+   plain .mini rail card on mobile, arrows only on one and "See all" only
+   on the other). One rail, one card style, both controls together. */
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 26px;
+  margin-bottom: 4px;
+}
+
+.cardTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+}
+
+.cardHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.cardHeaderLink {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--gb-green-700);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.carouselArrow {
+  display: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.12s;
+}
+
+@media (min-width: 768px) {
+  .carouselArrow {
+    display: flex;
+  }
+}
+
+.carouselArrow:hover {
+  background: var(--gb-cream);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.carouselArrow:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* ── Desktop dashboard (main column + right rail) ─────────────── */
+
+.dash {
+  padding: 28px 32px 40px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 26px;
+  align-items: start;
+}
+
+.main {
+  min-width: 0;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.deskHero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-pastel-mint);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 26px;
+}
+
+:global([data-theme="dark"]) .deskHero{
+  background: #36ff64;
+}
+
+.deskHeroTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 25px;
+  color: var(--gb-ink-900);
+  line-height: 1.1;
+}
+
+:global([data-theme="dark"]) .deskHeroTitle{
+  color: #262b3b;
+}
+
+.deskHeroIcon {
+  width: 92px;
+  height: 92px;
+  flex: none;
+  border-radius: 20px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+/* Wide-desktop-only design for this section — tablet width uses the same
+   .shortcuts/.shortcut cards as mobile instead (see DashboardPage.tsx's
+   isTabletWidth check): .deskShortBubble's fixed aspect-ratio meant a
+   wrapped two-line title no longer fit at narrower "desktop" widths and
+   got clipped by its own overflow:hidden. */
+.deskShorts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.deskShort {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.deskShort:hover .deskShortBubble {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--gb-shadow-hard-lg);
+}
+
+.deskShortBubble {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 11 / 6;
+  border-radius: var(--gb-radius-lg);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background-color: var(--gb-cream);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.deskShortOverlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 32px 14px 12px;
+  text-align: left;
+  background: linear-gradient(to top, #fefdf8, rgba(15, 15, 15, 0));
+}
+
+.deskShortTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: #232323;
+  text-shadow: 1px 1px 1px #ffffffba;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deskShortPrice {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: #232323;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deskShortPrice b {
+  color: #232323;
+  font-weight: 800;
+}
+
+/* ── Right rail cards ──────────────────────────────────────── */
+
+.deskResume {
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 16px;
+}
+
+.deskResumeCover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  margin-bottom: 12px;
+  overflow: hidden;
+  background: linear-gradient(155deg, var(--gb-cream), var(--gb-warm-white));
+}
+
+.deskResumeTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.deskResumeCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: var(--gb-shadow-sm);
+  text-decoration: none;
+  transition: background 0.12s;
+}
+
+:global([data-theme="dark"]) .deskResumeCta{
+  color: #262b3b;
+}
+
+.deskResumeCta:hover {
+  background: var(--gb-green-600);
+}
+
+.deskResumeCta:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

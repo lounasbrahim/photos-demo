@@ -1,0 +1,107 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: var(--gb-stroke) solid var(--gb-line);
+}
+
+.label {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gb-ink-400);
+}
+
+/* Horizontally scrolling carousel — same recipe as CoverEditorScreen's own
+   designCarousel/layoutCarousel (Panels.module.css): overflow-x auto with
+   the scrollbar itself hidden, each item a fixed flex-basis instead of
+   wrapping/stretching, so it reads as the same kind of horizontal-scroll
+   row already used elsewhere in the app rather than a one-off grid.
+
+   Bleeds past the modal's own horizontal padding (24px desktop .body /
+   20px mobile .mobileSheet — same on all three of ShareAlbumModal/
+   ShareBookModal/ShareOrderModal, the only places this ever renders) via
+   a negative margin, then restores that same inset as *this* element's
+   own padding instead. Doing it this way — not just leaving the ambient
+   modal padding in place — is what actually matters: that padding lived
+   on a non-scrolling ancestor, so it was the scroll container's own edge
+   that clipped the first/last icon's hover-lift shadow right at the
+   modal's inner edge instead of letting it scroll believably past it.
+   Moved onto this (scrolling) element itself, the same visual inset
+   survives but is now part of the scrollable content box, so nothing at
+   the edges is ever cut off. */
+.channelRow {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -24px;
+  padding: 4px 24px 6px;
+}
+.channelRow::-webkit-scrollbar { display: none; }
+
+@media (max-width: 1023px) {
+  .channelRow {
+    margin: 0 -20px;
+    padding: 4px 20px 6px;
+  }
+}
+
+.channelBtn {
+  flex: 0 0 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: var(--gb-ink-700);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 10.5px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Same white/bordered/hard-shadow icon-circle recipe as the rest of the
+   app's own round icon buttons (PrintBook.module.css's headerShareBtn,
+   Panels.module.css's designCarouselClose, ...) instead of a one-off
+   per-brand color/gradient tile — each channel's own svg (in the .tsx)
+   still renders in its usual brand color via currentColor, but the card
+   itself now matches the site everywhere else does. */
+.channelIcon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.channelBtn:hover .channelIcon {
+  background: var(--gb-green-50);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.channelBtn:active .channelIcon {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* Brand color kept on the glyph only, same restrained accent as the
+   original WhatsApp-only treatment this generalizes from — not the whole
+   card. */
+.channelIcon_whatsapp svg { color: #25d366; }
+.channelIcon_facebook svg { color: #1877f2; }
+.channelIcon_messenger svg { color: #00b2ff; }
+.channelIcon_instagram svg { color: #d6249f; }

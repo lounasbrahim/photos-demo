@@ -1,0 +1,1 @@
+ALTER TABLE "photo_favorites" ADD COLUMN "guest_name" text;

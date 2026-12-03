@@ -1,0 +1,1844 @@
+.accordion { height: 100%; overflow-y: auto; }
+
+/* Mobile cover's combined Design view: a horizontally scrollable row of
+   icon buttons (Layout/Background/Text) standing in for what used to be
+   one long continuous scroll — each button swaps in just its own slice
+   below (unpadded, so Background's segmented tabs can sit flush —
+   PanelLayouts/PanelBackground each handle their own internal spacing).
+   CoverEditorScreen's panelWrap has no padding of its own any more
+   specifically so this row (a direct child) can sit truly edge to edge —
+   same padding + bottom border as TextEditorScreen's own .tabBar, which
+   separates it from .tabContent the same way. */
+.designCarouselRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 12px;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  /* Also doubles as a swipe-to-expand/collapse target (EditSidebar's own
+     onPanelDragStart) — without this, a vertical touch-drag starting here
+     (as opposed to on .designCarousel's own pan-x below) has no native
+     gesture of its own to claim, but leaving touch-action at its default
+     (auto) still lets the browser try, competing with the JS pointermove
+     tracking that gesture actually relies on. */
+  touch-action: none;
+}
+
+.designCarousel {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.designCarousel::-webkit-scrollbar { display: none; }
+
+.designCarouselBtn {
+  flex: 0 0 68px;
+}
+
+/* No border/box — just the icon+label turning green, same as
+   TextEditorScreen's own .tabBtn_active (matching the reference exactly,
+   where only the close button itself has a border). Icon + label both pick
+   this up via currentColor/inherit — no separate svg selector needed. */
+.designCarouselBtn_selected {
+  color: var(--gb-green-600);
+}
+
+:global([data-theme="dark"]) .designCarouselBtn_selected {
+  color: #77f895;
+}
+
+.designCarouselClose {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+}
+.designCarouselClose:hover { background: var(--gb-green-50); }
+.designCarouselClose:active { transform: scale(0.97); box-shadow: none; }
+
+/* Text sub-tabs' own way back to Layout/Background — same bordered,
+   shadowed round-button recipe as .designCarouselClose/CoverEditorScreen's
+   .backButton (the app's other "back" affordances), not the plain
+   icon+label toolbarBtn its sibling tabs use. align-self:center since
+   .designCarousel's own siblings can be taller (icon+label vs icon-only). */
+.designCarouselBack {
+  align-self: center;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+}
+.designCarouselBack:hover { background: var(--gb-green-50); }
+.designCarouselBack:active { transform: scale(0.97); box-shadow: none; }
+
+/* ─── My Photos toolbar ────────────────────────────────────────────────────── */
+
+.myPhotosToolbar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 8px;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.toolbarButtonsRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.addPhotosButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 8px 16px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.addPhotosButton:hover {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.myPhotosFilters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ─── Remove-photos mode ──────────────────────────────────────────────────── */
+
+.removeModeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 8px 16px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-error);
+  color: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+.removeModeButton:hover {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.removeModeButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.removeToolbarRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Mobile renders this panel inside the bottom sheet, which has its own
+   floating close button (top:12px; right:16px; 36px) overlapping this
+   row's top-right corner — reserve clearance so "Select all" isn't
+   clipped behind it. */
+@media (max-width: 1023px) {
+  .removeToolbarRow {
+    padding-right: 38px;
+  }
+}
+
+.removeCountLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+}
+
+.selectAllLink {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--gb-green-700);
+  cursor: pointer;
+}
+
+.selectAllLink:hover {
+  text-decoration: underline;
+}
+
+.photoCellButton_selected {
+  border-color: var(--gb-error);
+  box-shadow: 0 0 0 3px var(--gb-error-bg);
+}
+
+/* Red tint layer over the thumbnail, matching the page-deletion overlay —
+   red (not the app's usual green "selected" treatment) since this marks
+   photos for removal. */
+.redLayer {
+  position: absolute;
+  inset: 0;
+  background: rgba(217, 83, 79, 0.35);
+  pointer-events: none;
+}
+
+.photoCellCheck,
+.photoCellCheck_on {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--gb-white);
+}
+
+.photoCellCheck_on {
+  background: var(--gb-error);
+}
+
+/* Marks a photo already placed on the currently selected page (click-to-add
+   in BookSidebar.tsx's DraggablePhotoCell/ClickablePhotoCell) — the app's
+   usual green "on" treatment, not photoCellCheck_on's red, since nothing is
+   being removed here. */
+.placedCheck {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-green-500);
+  color: #fff;
+  pointer-events: none;
+  box-shadow: var(--gb-shadow-hard-sm);
+  border: 2px solid #232323;
+}
+
+/* ─── Photo hover/long-press preview ─────────────────────────────────────────
+   Thumbnails in the justified grid can be as small as 80px — this flies out
+   a much larger version on hover (desktop) or long-press (touch) instead of
+   needing to actually drop a photo onto the canvas just to see it properly
+   (BookSidebar.tsx's usePhotoPreviewGesture/PhotoPreviewFlyout). Desktop:
+   a floating card just past the grid's right edge, vertically centred, no
+   scrim (pointer-events:none throughout — never blocks the thumbnails
+   themselves). Mobile: no room to the side (the grid takes the full
+   screen), so it centres over a translucent backdrop instead, closer to a
+   quick peek/lightbox. */
+.photoPreviewLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  animation: gb-photo-preview-in 160ms ease-out;
+}
+
+.photoPreviewLayer_mobile {
+  justify-content: center;
+  background: rgba(20, 20, 20, 0.45);
+}
+
+@keyframes gb-photo-preview-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.photoPreviewCard {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  /* As large as the photo's own aspect ratio + the viewport allow — not an
+     arbitrary small box. The photo itself still never renders past its own
+     natural resolution (.photoPreviewImg's own max-width/height below), so
+     this is really just "give it all the room it wants". Settles in with a
+     brief scale (on top of .photoPreviewLayer's own fade) instead of just
+     popping to full size — the hover delay before this even mounts is what
+     keeps it from feeling accidental, this is what keeps it from feeling
+     abrupt once it does. */
+  max-width: min(85vw, 900px);
+  max-height: 88vh;
+  padding: 8px;
+  border-radius: var(--gb-radius-xl);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  background: var(--gb-warm-white);
+  box-shadow: var(--gb-shadow-lg);
+  display: flex;
+  overflow: hidden;
+  animation: gb-photo-preview-card-in 180ms cubic-bezier(0.2, 0.8, 0.4, 1);
+}
+
+@keyframes gb-photo-preview-card-in {
+  from { transform: translateY(-50%) scale(0.94); }
+  to { transform: translateY(-50%) scale(1); }
+}
+
+.photoPreviewLayer_mobile .photoPreviewCard {
+  position: static;
+  transform: none;
+  max-width: min(94vw, 900px);
+  animation-name: gb-photo-preview-card-in-mobile;
+}
+
+@keyframes gb-photo-preview-card-in-mobile {
+  from { transform: scale(0.94); }
+  to { transform: scale(1); }
+}
+
+.photoPreviewImg {
+  /* Caps at the source photo's own delivered resolution (usePhotoSignedUrl's
+     "large" = 1600px wide) via the browser's natural intrinsic sizing —
+     max-width/height here only ever shrink it to fit the card, never
+     upscale it past its own pixels. */
+  max-width: 100%;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: var(--gb-radius-md);
+  margin: 0 auto;
+}
+
+.removeFooter {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 10px 8px;
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+  border-right: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+}
+
+/* Mobile renders this panel inside panelWrap (CoverEditorScreen/
+   PageEditorScreen's own full-screen sheet), not the desktop sidebar strip
+   — no vertical divider to continue there, and position:fixed instead of
+   a normal flow sibling: entering remove mode forces the panel to expand
+   (see PanelMyAlbums' own onRemoveModeChange), but the photo grid above
+   can still be tall enough to scroll past the bottom of the screen, and a
+   merely-flow-positioned footer would scroll away with it — exactly the
+   "on ne les voit pas" bug this fixes. panelWrap itself has its own
+   `transform` (framer-motion's animate/drag), which makes it — not the
+   viewport — the containing block for this, so `bottom: 0` still means
+   "panelWrap's own bottom edge" rather than needing a portal to escape it. */
+@media (max-width: 1023px) {
+  .removeFooter {
+    border-right: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+  }
+}
+
+.removeFooterCancel {
+  padding: 10px 16px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.removeFooterCancel:hover {
+  background: var(--gb-cream);
+}
+
+.removeFooterConfirm {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-error, #d9534f);
+  color: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: background 0.12s;
+}
+
+.removeFooterConfirm:hover {
+  background: #c9302c;
+}
+
+.removeFooterConfirm:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* Pill toggle switch ("Hide used photos") — matches the design system's
+   switch (.wtoggle/.wtoggle__knob in design/Design System/app/web/
+   hikayabook-web.css, used by the "Nouveau client" modal, also adopted by
+   ShareAlbumModal): 52x30 pill track, green when on / #E6E6E6 when off,
+   with a 22x22 bordered knob sliding between left:2px and left:24px. */
+
+.toggleSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-700);
+}
+
+.wtoggle {
+  flex: none;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wtoggle[data-checked="false"] {
+  background: var(--gb-line);
+}
+
+.wtoggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--gb-green-200);
+}
+
+.wtoggleKnob {
+  position: absolute;
+  top: 2px;
+  left: 24px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  transition: left 0.15s;
+}
+
+.wtoggle[data-checked="false"] .wtoggleKnob {
+  left: 2px;
+}
+
+/* Clickable — same toggle as .wtoggle beside it (see this class' own
+   onClick at its call site), not just a passive caption for it. */
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Sort pill ("Newest/Oldest first") */
+
+.sortSelectLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+}
+
+.sortSelect {
+  border: none;
+  background: transparent;
+  appearance: none;
+  font-family: inherit;
+  font-weight: inherit;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Mobile's compact toolbar: same pill, just icon-sized (no visible "Newest
+   first"/"Oldest first" label) — the select itself stays a real, full-size
+   <select> stretched over the whole pill (invisible text, not display:none)
+   so tapping anywhere on the icon still opens the native picker; only its
+   own text is hidden, not its hit area. */
+.sortSelectLabel_iconOnly {
+  position: relative;
+  padding: 8px;
+  gap: 0;
+}
+
+.sortSelect_iconOnly {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+/* Masonry/thumbnail view toggle — same pill recipe as the icon-only sort
+   button beside it (border/white bg/hard shadow), always icon-only (there's
+   no meaningful short label for "masonry" vs "thumbnail" at this width). */
+.viewToggleButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  flex-shrink: 0;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+}
+.viewToggleButton:hover { background: var(--gb-line); }
+.viewToggleButton:active { transform: scale(0.97); box-shadow: none; }
+
+/* Round icon-only remove button — mobile's compact toolbar puts this next
+   to the sort pill instead of a full "Remove photos" pill button, same
+   circular recipe as designCarouselClose/designCarouselBack elsewhere in
+   this file. */
+.removeIconButton {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-error);
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+}
+.removeIconButton:hover { background: var(--gb-error-bg); }
+.removeIconButton:active { transform: scale(0.97); box-shadow: none; }
+
+/* Same round icon-button recipe as removeIconButton, green (matching
+   .addPhotosButton's own colour) instead of error-red — mobile-only
+   stand-in for that desktop "Add photos" pill when the photo grid itself
+   has nothing to show (empty pool, or every curated photo already used
+   with "Hide used" on) and so can't offer its own leading + tile either. */
+.addIconButton {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+}
+.addIconButton:hover { background: var(--gb-green-600); }
+.addIconButton:active { transform: scale(0.97); box-shadow: none; }
+
+/* Leading "add a photo" tile — mobile's replacement for the standalone
+   "Add photos" pill button. In the carousel it's the first cell right
+   inside the strip itself (photosCarousel); in the expanded justified grid
+   it renders just above it instead (BookSidebar.tsx), sized to match a
+   row's height via inline style since it has no photo aspect ratio to take
+   part in the row-packing itself. Dashed border + green "add" treatment
+   (not the cream/outline photo cells' own look) marks it as the odd one
+   out. */
+.addPhotoTile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--gb-radius-sm);
+  border: 1.5px dashed var(--gb-green-500);
+  background: var(--gb-green-50);
+  color: var(--gb-green-600);
+  cursor: pointer;
+}
+.addPhotoTile:hover { background: var(--gb-green-100); }
+.addPhotoTile:active { transform: scale(0.97); }
+
+/* Justified-gallery layout (variable photo widths per row, same technique
+   as AlbumPage/SharedAlbumPage's computeJustifiedLayout) instead of a dense
+   uniform 3-column grid — row/item sizing is computed in JS (BookSidebar's
+   own justifiedRows) and applied per-cell via inline width/height; these
+   two classes are just the flex plumbing. flex-shrink:0 on every child
+   keeps a row from squeezing cells narrower than their computed width if a
+   sub-pixel rounding sum slightly overflows the container. */
+.photosJustifiedGrid {
+  display: flex;
+  flex-direction: column;
+}
+
+.photosJustifiedRow {
+  display: flex;
+}
+
+.photosJustifiedRow > * {
+  flex-shrink: 0;
+}
+
+/* Thumbnail view — uniform square-ish cells, same cell component
+   (photoCellButton) as the mobile carousel's own fixed 80px cells
+   (photosCarousel below), but wrapped into a normal multi-row grid instead
+   of that carousel's fixed 2-row horizontal scroll strip. minmax(80px, 1fr)
+   (not a flat `80px` track) so columns stretch evenly to fill the panel's
+   full width — auto-fill alone still leaves a ragged, non-full-width last
+   column's worth of empty space on the right otherwise. Cells need no
+   per-item width/height override here — aspect-ratio:1 + width:100% already
+   fills whatever width this grid's own column ends up being. */
+.photosThumbnailGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+}
+
+/* Collapsed mobile view (PanelMyAlbums' own isExpanded, same shared
+   expand/collapse toggle as PanelLayouts' .layoutCarousel/PanelCoverThemes'
+   .coverThemeCarousel) — a compact horizontal scroll strip of square photo
+   cells instead of the full vertical grid, so opening the Photos tab
+   doesn't immediately take over the whole screen. 2 rows (same
+   grid-auto-flow: column recipe as .fontCarousel/.colorGrid_carousel_2row)
+   rather than a single flex row — fixed px cells (not a % flex-basis like
+   .layoutCarouselCell) since these are small square thumbnails, not
+   page-shaped previews. */
+.photosCarousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 80px);
+  grid-auto-columns: 80px;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+
+.photosCarousel::-webkit-scrollbar {
+  display: none;
+}
+
+.photoCell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  background: var(--gb-cream);
+  overflow: hidden;
+  transition: opacity 0.25s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+:global([data-theme="dark"]) .photoCell {
+  border: 1.5px solid #4c4c4c;
+}
+
+.photoCell:hover {
+  box-shadow: var(--gb-shadow-sm);
+  transform: translate(-1px, -1px);
+}
+.photoCell_dragged { opacity: 0.5; }
+
+.photoCellButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px solid transparent;
+  background: var(--gb-cream);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.photoFilter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+}
+
+@media (max-width: 1023px) {
+  .photoFilter {
+    border-bottom: none;
+  }
+}
+
+.photoFilterLabel {
+  font-family: var(--gb-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gb-ink-700);
+  margin-right: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.photoFilterBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  font-family: var(--gb-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.photoFilterBtn:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--gb-outline);
+}
+
+.photoFilterBtn_active {
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+.layoutGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0;
+  list-style: none;
+}
+
+.layoutGroupTitle {
+  grid-column: 1 / -1;
+  font-family: var(--gb-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gb-green-500);
+  padding: 10px 0 2px;
+  list-style: none;
+}
+
+.layoutCell {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--gb-line);
+  /* Floating-card depth so each layout preview reads like a little book
+     cover, not a flat swatch in the grid. */
+  box-shadow: 0 2px 6px rgba(20, 20, 20, 0.14);
+  transition: border-color 100ms ease;
+}
+
+.layoutCell_selected {
+  border-color: var(--gb-green-600);
+}
+
+/* Selected state: a tinted overlay across the whole thumbnail with a check
+   mark centred in it, instead of a corner badge. */
+.selectedMark {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(107, 163, 131, 0.45);
+}
+
+.selectedMark svg {
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  box-sizing: border-box;
+}
+/* --gb-green-500 is a vivid neon green in dark mode — the checkmark's own
+   white stroke loses all contrast against it there. */
+:global([data-theme="dark"]) .selectedMark svg {
+  color: #262b3b;
+}
+
+/* ─── Cover layout carousel (mobile) ──────────────────────────────────────── */
+
+.layoutCarousel {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0px 4px 16px 4px;
+  list-style: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.layoutCarousel::-webkit-scrollbar {
+  display: none;
+}
+
+.layoutCarouselCell {
+  flex: 0 0 42%;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Expand toggle for PanelLayouts'/PanelMyAlbums' carousel <-> full vertical
+   grid — a plain tap, not a drag. Rendered as the first child *inside*
+   panelWrap itself (CoverEditorScreen/PageEditorScreen, not EditSidebar) —
+   NOT as an external sibling positioned via a matching marginBottom on the
+   preview dots/page-nav row above it, which needs that row's own
+   `panelHeight` read to exactly equal panelWrap's own (independently
+   computed) collapsedY on every render to land in the right place, and
+   silently drifts to the bottom of the screen the moment those two numbers
+   are even a few px apart (e.g. while `panelHeight` is still catching up
+   after a tab switch). Anchored to panelWrap's own top edge instead
+   (position:absolute + top:0, half-height translateY below) means it rides
+   along with panelWrap's own animated position for free — there is no
+   second number to keep in sync. */
+.panelExpandToggleRow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 48px;
+}
+
+/* Plain icon, no border/shadow/background — a small floating affordance,
+   not another bordered button like .designCarouselClose/.designCarouselBack. */
+.panelExpandToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid black;
+  background: white;
+  border-radius: 100%;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+:global([data-theme="dark"])  .panelExpandToggle{
+  background: #262b3b;
+}
+
+
+.panelExpandToggle:active { color: var(--gb-ink-900); }
+
+.layoutInput {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+
+/* thumbnailLabel must fill its parent cell so the absolutely-positioned
+   ThumbnailPageLayout (width/height 100%) has a sized containing block */
+.thumbnailLabel {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+:global([data-theme="dark"]) .thumbnailLabel {
+  background: #fff;
+}
+
+
+/* ─── Background colour picker ────────────────────────────────────────────── */
+
+.panelHint {
+  font-family: var(--gb-font-body);
+  font-size: 13px;
+  color: var(--gb-ink-500);
+}
+
+@media screen and (min-width: 1024px) {
+  .panelHint {
+    margin: 20px 0;
+  }
+}
+
+@media screen and (max-width: 1023px) {
+  .panelHint {
+    margin: 0px 0px 15px;
+  }
+}
+
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+/* Mobile: 2 fixed rows for a colour grid (Background > Couleur, and
+   Font's own text-colour grid) — more colours flow into further columns
+   instead of growing the panel taller, scroll sideways (like a carousel)
+   to reach them.
+
+   Bleeds past the 8px padding on this carousel's own wrapping slide
+   container (PanelBackground.tsx/PanelText.tsx's own
+   `padding: "8px", overflow: "hidden"` div, used for the tab-switch
+   transition) via a negative margin, then restores that inset as this
+   (scrolling) element's own padding instead — same trick as
+   ShareSendOptions.module.css's own channelRow. That padding living on a
+   non-scrolling ancestor was what clipped the last/first swatch's own
+   hover ring right at the panel's edge instead of letting the row scroll
+   believably past it. */
+.colorGrid_carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(1, 1fr);
+  grid-auto-columns: minmax(44px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -8px;
+  padding: 0 8px 4px;
+}
+.colorGrid_carousel::-webkit-scrollbar { display: none; }
+
+/* Font's own text-colour carousel gets 3 rows, Background > Couleur gets
+   2, Text > Overlay's own carousel gets 5 once expanded — all applied
+   alongside .colorGrid_carousel, overriding just its row count (Overlay
+   colour keeps the 1-row base while collapsed). */
+.colorGrid_carousel_2row {
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.colorGrid_carousel_3row {
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.colorGrid_carousel_5row {
+  grid-template-rows: repeat(5, 1fr);
+}
+
+
+.expandColorsRow {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+@media (max-width: 768px) {
+  .colorGrid_collapsed > button:nth-child(n+13) {
+    display: none;
+  }
+}
+
+.expandColorsButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--gb-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-800);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  box-shadow: var(--gb-shadow-hard-sm);
+  padding: 7px 18px;
+  cursor: pointer;
+  transition: box-shadow 0.1s, transform 0.1s;
+}
+
+.expandColorsButton:hover {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+.colorSwatch {
+  aspect-ratio: 1;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.colorSwatch:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.colorSwatch_selected {
+  box-shadow: 0 0 0 3px var(--gb-green-500) inset, var(--gb-shadow-sm);
+}
+
+/* "No background" swatch — checkerboard pattern indicates transparency */
+.colorSwatch_none {
+  background-image:
+    linear-gradient(45deg, var(--gb-ink-300) 25%, transparent 25%, transparent 75%, var(--gb-ink-300) 75%),
+    linear-gradient(45deg, var(--gb-ink-300) 25%, transparent 25%, transparent 75%, var(--gb-ink-300) 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+  background-color: var(--gb-white);
+}
+
+.customColorSwatch {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) dashed var(--gb-outline);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-cream);
+  color: var(--gb-ink-500);
+  font-size: 14px;
+  line-height: 1;
+  overflow: hidden;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.customColorSwatch:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.customColorSwatch_selected {
+  border-style: solid;
+  box-shadow: 0 0 0 3px var(--gb-green-500) inset, var(--gb-shadow-sm);
+  color: var(--gb-white);
+}
+
+.customColorSwatch input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ─── Text size picker ────────────────────────────────────────────────────── */
+
+.sizeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.styleToggleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.styleToggleGrid .sizeOption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sizeOption {
+  padding: 10px 0;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+}
+
+.sizeOption:hover { background: var(--gb-cream); }
+
+.sizeOption:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  background: var(--gb-white);
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.sizeOption_selected {
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+  border-color: var(--gb-outline);
+}
+
+.sizeOption_selected:hover {
+  background: var(--gb-green-600);
+}
+
+.sizeOption_selected:active {
+  background: var(--gb-green-700);
+}
+
+/* Mobile Font tab (TextEditorScreen): style toggles + size stepper side
+   by side, no labels — matches the reference exactly. */
+.styleSizeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.styleToggleGroup {
+  display: flex;
+  gap: 8px;
+}
+
+.styleToggleBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  cursor: pointer;
+}
+.styleToggleBtn:hover { background: var(--gb-cream); }
+
+.styleToggleBtn_selected {
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+}
+.styleToggleBtn_selected:hover { background: var(--gb-green-600); }
+
+.sizeStepper {
+  display: flex;
+  align-items: center;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  overflow: hidden;
+  background: var(--gb-white);
+  flex-shrink: 0;
+}
+
+.sizeStepperBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 40px;
+  border: none;
+  background: none;
+  color: var(--gb-green-600);
+  cursor: pointer;
+}
+.sizeStepperBtn:hover { background: var(--gb-green-50); }
+
+.sizeStepperValue {
+  min-width: 30px;
+  text-align: center;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+}
+
+/* ─── Cover theme template picker ("Thématique" tab) ──────────────────────── */
+
+.coverThemeBackButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 12px;
+  padding: 6px 12px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  font-family: var(--gb-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.coverThemeBackButton:hover {
+  background: var(--gb-green-50);
+}
+
+/* Cover-template picker — preview cards (2nd level) */
+
+.coverThemeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 8px 0 16px;
+  list-style: none;
+}
+
+/* PanelCoverThemes only (PanelBackground's texture swatches keep the plain
+   2-column grid above) — a back|spine|front spread preview is much wider
+   than tall, so a single full-width column reads better than squeezing it
+   into a half-width square slot. */
+.coverThemeGrid_wide {
+  grid-template-columns: 1fr;
+}
+
+.coverThemeCell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ─── Cover theme carousel (mobile) ───────────────────────────────────────
+   Same recipe as .layoutCarousel/.layoutCarouselCell (PanelLayouts'
+   "Classique" tab) — a compact horizontal scroll strip by default, swapped
+   for the full .coverThemeGrid_wide vertical grid once the shared expand
+   toggle is tapped (see PanelCoverThemes' own isExpanded). Cells are wider
+   than .layoutCarouselCell's 42% since a back|spine|front spread thumbnail
+   is ~2/1, not square. */
+.coverThemeCarousel {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0px 4px 16px 4px;
+  list-style: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.coverThemeCarousel::-webkit-scrollbar {
+  display: none;
+}
+
+.coverThemeCarouselCell {
+  flex: 0 0 78%;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.coverThemeButton {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* A back|spine|front spread thumbnail (PanelCoverThemes) — matches the
+   real exported cover render's own aspect ratio instead of the square
+   swatch every other picker button uses. */
+.coverThemeButton_spread {
+  aspect-ratio: 2 / 1;
+}
+
+/* Hover/selected read via a tinted overlay instead of the old
+   transform:translate nudge — a pseudo-element rather than a real DOM
+   node since it never needs to hold content of its own. */
+.coverThemeButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  transition: background 0.15s ease;
+  pointer-events: none;
+}
+
+.coverThemeButton:hover::after {
+  background: rgba(28, 28, 28, 0.14);
+}
+
+.coverThemeButton_selected::after {
+  background: rgba(88, 178, 128, 0.22);
+  box-shadow: 0 0 0 3px var(--gb-green-500) inset;
+}
+
+.textureThumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Covers the gap while loading="lazy" defers the thumbnail's real fetch/
+   decode until it scrolls into view — .coverThemeButton (its parent) is
+   already position:relative/overflow:hidden, so this just centers over it. */
+.textureThumbLoader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-cream);
+}
+.textureThumbLoader .spinner {
+  width: 16px;
+  height: 16px;
+}
+
+/* Mobile cover's Background > Motif: a single scrollable row instead of a
+   wrapping, infinite-loading grid — every texture fits in one carousel.
+   Same edge-to-edge bleed as .colorGrid_carousel just above (own doc
+   there) — this shares the exact same 8px-padded wrapping slide
+   container. */
+.textureCarousel {
+  display: flex;
+  gap: 12px;
+  margin: 0 -8px;
+  padding: 0 8px 4px;
+  list-style: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.textureCarousel::-webkit-scrollbar { display: none; }
+
+.textureCarouselCell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 72px;
+}
+
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 0;
+  grid-column: 1 / -1;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  color: var(--gb-green-500);
+  animation: rotate 0.8s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sentinel {
+  height: 40px;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coverThemePreviewPhoto {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  width: 76%;
+  height: 58%;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 2px;
+}
+
+.coverThemeLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  text-align: center;
+}
+
+/* ─── Cover text / font picker ────────────────────────────────────────────── */
+
+.fieldLabel {
+  display: block;
+  margin: 0 0 8px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+}
+
+/* Softcover's spine never prints a title (see PanelText's isSoftcoverSpine)
+   — shown right under the front cover's title field, where a user would
+   otherwise wonder why the spine preview stays blank. */
+.softcoverSpineNote {
+  margin: 8px 0 0;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gb-ink-400);
+}
+
+.textInput {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  background: var(--gb-white);
+}
+
+.textInput:focus {
+  outline: none;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+/* TextEditorScreen's own "Text" tab — no border/box, no label, sized to
+   its rows (2, matching MAX_LINES) instead of stretched to fill the tab
+   area. Same value/onChange/onKeyDown rules as .textInput above, just a
+   different presentation. */
+.textInput_fullBleed {
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 20px;
+  font-family: var(--gb-font-body);
+  font-size: 20px;
+  text-align: center;
+  color: var(--gb-ink-900);
+}
+
+.fontSelectWrapper {
+  position: relative;
+  display: block;
+}
+
+.fontSelectButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-size: 16px;
+  color: var(--gb-ink-900);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fontSelectButton:focus {
+  outline: none;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.fontSelectIcon {
+  flex-shrink: 0;
+  color: var(--gb-ink-700);
+}
+
+/* Position/top/left/width are all set inline (PanelText.tsx) once this is
+   portaled straight to <body> — computed from the trigger button's own
+   rect, since the sidebar's scrollable panel area (BookSidebar.tsx's
+   .accordion, `overflow: hidden`) was clipping this list partway down
+   whenever the button sat low enough in the panel. z-index is bumped past
+   the app's fixed chrome (header/toolbar sit around 100) since this now
+   renders as a body-level sibling of that chrome instead of stacking
+   naturally inside the sidebar panel. */
+.fontSelectMenu {
+  z-index: 300;
+  max-height: 215px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.fontSelectOption {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--gb-radius-sm);
+  background: transparent;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fontSelectOption:hover {
+  background: var(--gb-cream);
+}
+
+.fontSelectOption_selected {
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+}
+
+.fontSelectOption_selected:hover {
+  background: var(--gb-green-600);
+}
+
+.fontSelectOption_selected:active {
+  background: var(--gb-green-700);
+}
+
+/* Mobile: 2 fixed rows instead of a dropdown — every font is picked
+   directly from the carousel, flowing into further columns instead of
+   growing the panel taller, scrolled sideways to reach the rest.
+
+   Bleeds past its own wrapping slide container's 8px padding, same trick
+   (and same shared wrapper) as .colorGrid_carousel above — but only while
+   actually acting as a horizontal carousel: .fontCarousel_expanded below
+   cancels this back out, since that variant is a wrapping vertical grid,
+   not something that scrolls sideways past this padding at all. */
+.fontCarousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 64px);
+  grid-auto-columns: 122px;
+  gap: 10px;
+  margin: 0 -8px;
+  padding: 4px 8px 8px;
+  list-style: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+.fontCarousel::-webkit-scrollbar { display: none; }
+
+/* Expanded: same font cards, laid out as a 2-column vertical wrapping grid
+   (unlimited rows, scrolls with the rest of the panel) instead of the
+   compact horizontally-scrolling 2-row strip above — matches the same
+   collapsed-carousel <-> expanded-grid swap Layout/Photos/Background
+   already do, just without a separate desktop-style component to fall
+   back to (there's no dropdown-equivalent grid for fonts), so this
+   overrides .fontCarousel's own grid axis instead of picking a different
+   element entirely. Also cancels .fontCarousel's own edge-to-edge bleed
+   margin back out — nothing scrolls sideways here to need it, and left
+   bled it'd just pull the wrapping grid's own edges out past the panel's
+   normal inset. */
+.fontCarousel_expanded {
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  margin: 0;
+  padding: 4px 0 8px;
+  /* minmax(0, 1fr), not plain 1fr — a plain 1fr track still won't shrink
+     below its content's min-content width, and .fontCarouselName's
+     white-space: nowrap gives long names (e.g. "Cormorant Garamond") a
+     wide one. That grew whichever column held the long names past the
+     container's own width, pushing that whole column off the right edge
+     of the screen instead of wrapping/ellipsising within it. minmax(0, …)
+     lets the track shrink to the column's actual share of the row, so the
+     existing overflow:hidden + text-overflow:ellipsis on
+     .fontCarouselName can do its job. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-columns: unset;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.fontCarouselOption {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-md, 12px);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.fontCarouselOption:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.fontCarouselName {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fontCarouselSample {
+  font-size: 12px;
+  color: var(--gb-ink-500);
+  transition: color 0.15s ease;
+}
+
+.fontCarouselOption_selected {
+  border-color: var(--gb-green-500);
+  background: var(--gb-green-50);
+  box-shadow: 0 0 0 2px var(--gb-green-500) inset;
+}
+.fontCarouselOption_selected:hover {
+  transform: none;
+  box-shadow: 0 0 0 2px var(--gb-green-500) inset;
+}
+.fontCarouselOption_selected .fontCarouselSample {
+  color: var(--gb-green-700);
+}
+
+.fontCarouselCheck {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  border: 2px solid black;
+}
+
+/* ─── Custom size slider ──────────────────────────────────────────────────── */
+
+.sliderRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Overlay opacity/padding/width fields (PanelText's showOverlaySize block):
+   label stacked above the slider+input row by default, but on short
+   viewports (phones in landscape, small-height devices) three stacked
+   label+row pairs eat too much of the sheet's limited height — put the
+   label back on the same line as the slider there instead. Scoped to this
+   wrapper (not .fieldLabel itself, which is reused all over this file) so
+   nothing else in the panel is affected. */
+@media (max-height: 760px) {
+  .overlaySliderField {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .overlaySliderField > .fieldLabel {
+    margin: 0;
+    flex-shrink: 0;
+    min-width: 56px;
+  }
+  .overlaySliderField > .sliderRow {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line);
+  outline: none;
+  cursor: pointer;
+}
+
+:global([data-theme="dark"])  .slider{
+  background: #5c6172;
+}
+
+
+
+.slider:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gb-green-500);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gb-green-500);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+}
+
+.sliderValue {
+  min-width: 44px;
+  text-align: right;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+}
+
+.sliderInput {
+  width: 50px;
+  padding: 4px 6px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-sm);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  text-align: right;
+}
+
+.sliderInput:focus {
+  outline: none;
+  border-color: var(--gb-green-500);
+  box-shadow: 0 0 0 1px var(--gb-green-500);
+}
+
+.sliderInput::-webkit-inner-spin-button,
+.sliderInput::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.applyAllButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+}
+
+.applyAllButton:hover {
+  background: var(--gb-green-50);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.tabsContainer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+
+.tabsWrapper {
+  flex: 1;
+}
+

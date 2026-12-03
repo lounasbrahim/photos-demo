@@ -1,0 +1,302 @@
+/* Same centered-card/mobile-bottom-sheet chrome as ProjectCommentsModal's
+   own — see its own module.css for the fuller recipe explanation, copied
+   here rather than shared (no generic modal-shell primitive exists yet in
+   this codebase). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 80vh;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* desktopLayout="panel" (PrintUnitEditorPage's own instance) — a right-
+   docked slide-in panel instead of .backdrop/.modal's own centered card.
+   Portaled straight to document.body (same as every other branch here),
+   so position:fixed is safe against MainLayout's own motion.div wrapper —
+   that containing-block gotcha (see PrintUnitSidebar.module.css's own
+   doc comment) only bites a *descendant* of that transformed element;
+   a portaled node is a sibling of the whole app instead, clear of it.
+   Full-height overlay + fixed-width panel, both `position: fixed` so
+   neither reflows the underlying page (the whole point of this variant
+   over .modal — the print grid stays exactly as it was, just covered). */
+.desktopPanelOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.desktopPanel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  width: min(420px, 100vw);
+  background: var(--gb-white);
+  border-left: var(--gb-stroke-bold) solid var(--gb-outline);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: var(--gb-stroke) solid #f6f6f6;
+  flex: none;
+}
+
+.headerTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.closeBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.emptyHint {
+  font-size: 13.5px;
+  color: var(--gb-ink-400);
+  text-align: center;
+  padding: 20px 0;
+}
+
+.entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--gb-ink-900);
+}
+
+.entryBody {
+  min-width: 0;
+  flex: 1;
+  padding-top: 3px;
+}
+
+.entryText {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--gb-ink-900);
+  line-height: 1.4;
+}
+
+/* Dark icon on a light pastel fill + thin dark outline — same "outlined
+   chip" look as ProActivityPage's own .rowIcon/.typeIconSm and
+   ProDashboardHome's own .feedIcon, replacing this modal's old white-on-
+   solid-color icon treatment (which read as a different, older visual
+   language once those pastel-background components existed). */
+.entryIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: 1px solid var(--gb-ink-900);
+  color: var(--gb-ink-900);
+}
+
+/* Same design-system pastel tokens ProDashboardHome's own "Client
+   activity" feed and ProActivityPage's own list use for these exact same
+   event types — this modal used to have its own, older, partly-
+   nonexistent-token palette (--gb-blue-500/--gb-orange-500/--gb-purple-500
+   aren't real tokens, hence the hex fallbacks) that read as visually
+   inconsistent with those two once they existed. */
+.entryIcon_liked {
+  background: var(--gb-pastel-pink);
+}
+
+.entryIcon_liked svg{
+  fill: var(--pastel-yellow);
+}
+
+.entryIcon_comment {
+  background: var(--gb-pastel-mint);
+}
+
+.entryIcon_comment svg{
+  fill: var(--gb-green-200)
+  ;
+}
+
+
+.entryIcon_added {
+  background: var(--gb-pastel-blue);
+}
+
+.entryIcon_removed {
+  background: var(--gb-pastel-coral);
+}
+
+.entryIcon_reordered {
+  background: var(--gb-pastel-blue);
+}
+
+.entryIcon_opened {
+  background: var(--gb-pastel-coral);
+}
+
+.entryIcon_edited {
+  background: var(--gb-pastel-yellow);
+}
+
+.entryPermission {
+  color: var(--gb-ink-400);
+  font-weight: 500;
+}
+
+.entryDate {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gb-ink-400);
+}
+
+/* "Print N" inside .entryText — either a real <Link> (ProProjectsPage's
+   own instance, navigates into the editor) or a plain <button> (the
+   editor's own instance, onOpenPrint jumps in place instead — see
+   renderPrintRef's own branch in the .tsx), same look either way. Border/
+   background/padding/font resets are for the <button> case only (a real
+   <a> has none of that to begin with) — harmless no-ops on the <Link>
+   variant. A row whose photo no longer resolves falls back to a plain,
+   unstyled <span> instead (see renderPrintRef's own fallback). */
+.printLink {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--gb-green-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.printLink:hover {
+  color: var(--gb-green-600);
+}
+
+/* ─── Mobile bottom sheet (below 1024px) ────────────────────────────────
+   Same overlay/sheet/handle recipe as ProjectCommentsModal's own — .header/
+   .list above are reused as-is inside it. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow: hidden;
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+  flex: none;
+}
+
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}

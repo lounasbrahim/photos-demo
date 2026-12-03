@@ -1,0 +1,29 @@
+.pageLabel {
+  position: relative;
+  margin: 0;
+  text-align: center;
+}
+
+.label {
+  position: absolute;
+  bottom: -2.5em;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gb-ink-400);
+}
+
+/* Triggered imperatively (classList) by BookScroller.tsx on the page it
+   lands on when the side scrubber is released — combined with that page's
+   own PageSpread wrapper un-shrinking at the same time (its regular
+   transform transition, see PageSpread.module.css), the overshoot here
+   reads as a little "zoom into" pop on the landed page specifically,
+   instead of every visible page just calmly settling back to full size. */
+@keyframes pageLandedZoom {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+.landedZoom {
+  animation: pageLandedZoom 0.35s ease-out;
+}

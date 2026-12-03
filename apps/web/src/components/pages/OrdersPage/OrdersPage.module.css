@@ -1,0 +1,362 @@
+/* ── Filter chips ─────────────────────────────────────────── */
+
+.filters {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 0px 22px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filters::-webkit-scrollbar { display: none; }
+
+@media (min-width: 768px) {
+  .filters { padding: 15px 32px 5px; }
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-600);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+  box-shadow: var(--gb-shadow-sm);
+  white-space: nowrap;
+}
+
+.filterChip:hover { background: var(--gb-cream); }
+
+.filterChip_on {
+  border-color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+  color: var(--gb-ink-900);
+  font-weight: 800;
+  background: var(--gb-cream);
+}
+
+/* ── Content area ─────────────────────────────────────────── */
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 22px 24px;
+  height: 100%;
+}
+
+/* With the global border-box reset, `height: 100%` pins .content's *total*
+   box to its scrollable parent's fixed height on mobile — auto lets it
+   grow with its content instead (see DashboardPage.module.css's identical
+   fix for the full explanation). */
+@media (max-width: 767px) {
+  .content {
+    height: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .content {
+    padding: 15px 32px 40px;
+  }
+}
+
+.empty {
+  flex: 1;
+}
+
+/* ── Order card ───────────────────────────────────────────── */
+
+.orderCard {
+  display: block;
+  text-decoration: none;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  padding: 14px;
+  box-shadow: var(--gb-shadow);
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.1s;
+}
+
+.orderCard:hover {
+  box-shadow: var(--gb-shadow-hard);
+  transform: translateY(-1px);
+}
+
+/* Top row: thumb + info + badge */
+.orderTop {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+}
+
+/* ── Thumbnail ─────────────────────────────────────────────── */
+
+.orderThumb {
+  position: relative;
+  width: 76px;
+  height: 90px;
+  flex: none;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-300);
+}
+
+/* ── Info ──────────────────────────────────────────────────── */
+
+.orderInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.orderTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.orderMeta {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--gb-ink-400);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.orderPrice {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+  margin-top: 7px;
+}
+
+/* ── Status badge ─────────────────────────────────────────── */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 4px 11px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  background: var(--gb-pastel-mint);
+  flex: none;
+}
+
+.badge_creating   { background: var(--gb-pastel-yellow); }
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — .badge's own
+   ink-900 text (near-white in dark mode) loses all contrast against it there. */
+:global([data-theme="dark"]) .badge.badge_creating { color: #262b3b; }
+.badge_confirmed  { background: var(--gb-pastel-blue); }
+.badge_processing { background: var(--gb-pastel-blue); }
+.badge_submitted  { background: var(--gb-pastel-blue); }
+.badge_printing   { background: var(--gb-pastel-yellow); }
+.badge_shipped    { background: var(--gb-pastel-blue); }
+.badge_delivered  { background: var(--gb-pastel-mint); }
+.badge_failed     { background: var(--gb-pastel-coral); }
+.badge_cancelled  { background: var(--gb-line); }
+
+/* ── Tracking progress ────────────────────────────────────── */
+
+.track {
+  margin-top: 12px;
+}
+
+.trackDots {
+  display: flex;
+  align-items: center;
+}
+
+.trackDot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid var(--gb-outline);
+  background: var(--gb-white);
+  flex: none;
+}
+
+.trackDot_done {
+  background: var(--gb-green-500);
+  border-color: var(--gb-green-500);
+}
+
+.trackLine {
+  flex: 1;
+  height: 3px;
+  background: var(--gb-line-strong);
+}
+
+.trackLine_done {
+  background: var(--gb-green-500);
+}
+
+.trackLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.trackLabel {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  color: var(--gb-ink-400);
+}
+
+.trackLabel_done {
+  color: var(--gb-ink-900);
+}
+
+/* ── Draft card wrapper (keeps orderTop + footer stacked on desktop too) ── */
+
+.orderCardContent {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Draft continue footer ────────────────────────────────── */
+
+.draftFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--gb-line-strong);
+}
+
+.draftMeta {
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gb-ink-400);
+  flex: 1;
+  min-width: 0;
+}
+
+.btnContinue {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: var(--gb-radius-pill);
+  border: 2px solid var(--gb-ink-900);
+  background: var(--gb-pastel-mint);
+  color: var(--gb-ink-900);
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.btnContinue:hover {
+  background: var(--gb-green-500);
+  color: #fff;
+  border-color: var(--gb-green-500);
+}
+
+/* ── Footer actions ───────────────────────────────────────── */
+
+.orderFoot {
+  display: flex;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1.5px solid var(--gb-line-strong);
+}
+
+.orderFoot > * {
+  flex: 1;
+}
+
+.btnPrimary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: #141414;
+  color: #fff;
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btnWhite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* ── Estimated delivery ───────────────────────────────────── */
+
+.deliveryEstimate {
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gb-ink-400);
+  margin-top: 8px;
+}
+
+/* ── Desktop: wider layout ─────────────────────────────────── */
+
+@media (min-width: 768px) {
+  .orderCard {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+}

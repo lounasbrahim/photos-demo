@@ -1,0 +1,2346 @@
+/* ─── Root — same top-level strategy as the book editor's own PrintBook
+   .root: a self-contained, exactly-viewport-height box that owns its own
+   internal scrolling instead of growing past 100vh and letting
+   MainLayout's .main scroll it. That distinction matters here because
+   .main's scrolling content is a Framer Motion motion.div (see
+   MainLayout.tsx) whose `animate` prop leaves a `transform` on it even at
+   rest — and a `transform` anywhere in the ancestor chain redirects any
+   position:fixed descendant's containing block from the true viewport to
+   that (non-scrolling) motion.div box instead. .header's sticky and
+   .desktopPanel's (PrintUnitSidebar.module.css) fixed positioning were
+   both silently anchored to that box, so scrolling .main dragged them both
+   away with it — the header vanishing and a gap opening where the sidebar
+   used to be. Scoping all scrolling to .scrollArea below, inside a root
+   that itself never moves, sidesteps the whole class of bug rather than
+   fighting it. */
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Header — same recipe as the old PrintUnitSelectPage's own header —
+   plain in-flow first child of .page now (position:sticky is a no-op
+   here since .page itself never scrolls, but harmless to keep). ────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--gb-white);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--print-editor-header-height, 70px);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: height 0.3s ease, opacity 0.2s ease, padding 0.3s ease, border-width 0.3s ease;
+}
+
+/* Collapses the header while scrolling down .scrollArea (see
+   PrintUnitEditorPage's own chromeHidden) — same recipe as
+   .productSummaryMobile_hidden, but on desktop too: freeing this height (a
+   flex sibling of .body, itself flex:1) hands it straight to
+   PrintUnitSidebar's own top:0/bottom:0 .desktopPanel, growing the sidebar
+   to fill the freed space with no sidebar-specific CSS needed. */
+.header_hidden {
+  height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+}
+
+/* Comments & Likes mode's own header — matches BookCommentsView's own
+   equivalent editor-header swap exactly (PrintBook.module.css's own
+   .pageHeader: min-height var(--photo-top-bar-height, 64px), max-height
+   90px) instead of this page's own taller default (70px) used everywhere
+   else. height:auto overrides the base .header's own fixed height so
+   min/max-height can actually take effect. */
+.header_comments {
+  height: auto;
+  min-height: var(--photo-top-bar-height, 64px);
+  max-height: 90px;
+}
+
+/* Same reasoning, for .title's own font-size — matches
+   PrintBook.module.css's own .headerTitle (18px) instead of this page's
+   own default (20px). Also drops .title's own padding-bottom: 26px — that
+   exists to leave room for .steps' own dot row sitting right below the
+   title in the normal header (see .headerContent), which the Comments &
+   Likes header never has (just the title alone, nothing below it), so the
+   padding there only ever added dead space and pushed the title visibly
+   off-center in this shorter header. */
+.title_comments {
+  font-size: 18px;
+  padding-bottom: 0 !important;
+}
+
+:global(:root) {
+  --print-editor-header-height: 70px;
+}
+
+/* ─── Body — everything below the header, same role as the book editor's
+   own .layout: a position:relative, overflow:hidden pane so
+   PrintUnitSidebar's .desktopPanel can be position:absolute against *this*
+   (rather than position:fixed against the viewport/motion.div) and
+   .scrollArea can own the actual scrolling, both scoped correctly
+   regardless of what .main does above. ─────────────────────────────────── */
+
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.scrollArea {
+  height: 100%;
+  overflow-y: auto;
+  /* Explicit, not left to default — overflow-y:auto with overflow-x left
+     unset computes the unset axis to auto too (CSS Overflow spec), so
+     .scrollArea would otherwise become a second, silent horizontal-scroll
+     container of its own on top of the .printCell/.rectoVersoPair width
+     clamp above, letting an oversized card scroll into view sideways
+     instead of the clamp ever having a chance to matter. */
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+  background-color: var(--gb-cream);
+}
+
+/* Makes room for PrintUnitSidebar's own 340px desktop panel (docked left,
+   matching the book editor's own sidebar, now position:absolute against
+   .body — see PrintUnitSidebar.module.css) instead of letting it overlap
+   the grid's first column — mobile's version is a bottom sheet instead, so
+   nothing to reserve there. No more header margin-cancel trick needed:
+   the header is a sibling of .body now, not a descendant of whatever gets
+   this padding, so it was never affected in the first place. */
+@media (min-width: 1024px) {
+  .scrollArea_sidebarOpen {
+    padding-left: 340px;
+    transition: padding-left 200ms ease;
+  }
+
+  /* Same idea, sized for PrintUnitSidebar's own collapsed rail (96px —
+     see its .desktopPanel_collapsed) instead of the full 340px panel. */
+  .scrollArea_sidebarCollapsed {
+    padding-left: 96px;
+    transition: padding-left 200ms ease;
+  }
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease;
+  text-decoration: none;
+}
+
+.backBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 20px;
+  /* Explicit, not the browser's own "normal" default — text-overflow:
+     ellipsis requires overflow:hidden on this same element, and this
+     display font's actual glyph bounds (ascenders/descenders) run taller
+     than "normal"'s own calculated line box for it, so overflow:hidden
+     was clipping the top/bottom of the text itself rather than just
+     enabling the ellipsis it's actually here for. Confirmed live — the
+     title rendered visibly cropped until this was added. */
+  line-height: 1.3;
+  color: var(--gb-ink-800);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  margin: 0;
+  /* .headerContent is align-items:center (a flex column) — without this,
+     a flex-column child sizes to its own natural/intrinsic content width
+     rather than the container's, so overflow:hidden's ellipsis logic
+     never actually engages (there's nothing narrower than the content to
+     overflow *against*): the title just grows past .headerContent's own
+     bounds and visibly overlaps the back button/Continue on either side
+     once the text is long enough (confirmed live, once this title grew
+     from just "10×15 cm" to "Tirages photo · 10×15 cm"). Stretching to
+     the container's own width is what gives overflow:hidden something
+     narrower than the text to actually clip against. */
+  align-self: stretch;
+  text-align: center;
+  padding-bottom: 6px;
+}
+
+@media (max-width: 1395px) {
+  .title {
+    font-size: 18px;
+    padding-bottom: 26px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .title {
+    font-size: 18px;
+  }
+}
+
+.headerContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 0;
+  margin-top: 5px;
+  align-items: center;
+}
+
+/* Main header only ("Tirages photo · N prints", steps + count) — three
+   tiers:
+   - Below 1024px (mobile): base .headerContent above, untouched — the
+     normal in-flow centred layout.
+   - 1024–1395px: left-aligned right next to the back button
+     (.mainHeaderDivider marks that boundary) — there isn't enough room
+     at this narrower desktop tier for a truly page-centred title to
+     clear headerActions' own variable Sort/Comments/Share/Continue
+     cluster without crowding it.
+   - 1396px and up: centred on the *page's own* full width instead
+     (position:absolute — .header's own sticky positioning already gives
+     absolute descendants a containing block to centre against), wide
+     enough there that the back button (a fixed 38px icon) and
+     headerActions no longer crowd it — centring within just their own
+     (asymmetric) leftover flex space would otherwise drift noticeably
+     off the page's true centre.
+   Deliberately NOT applied to the base .headerContent at any tier —
+   reorder mode's own "Reorder prints" header and the Comments & Likes
+   header both keep their own normal remaining-space centring
+   throughout. */
+@media (min-width: 1024px) and (max-width: 1395px) {
+  .headerContent_main {
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 1396px) {
+  .headerContent_main {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    /* Unlike a flex:1 item (the 1024–1395px tier above), an absolutely
+       positioned box has no external width constraint of its own to
+       clip .title's own ellipsis against — this title's own text is
+       dynamic (the live print count), not static like the book editor's
+       own "Photo Book", so a runaway count could otherwise grow wide
+       enough to visually collide with the back button or headerActions
+       on either side (neither of which reserves space against it any
+       more either). */
+    max-width: 480px;
+  }
+}
+
+/* 1024–1395px tier only — text-align:left to match .headerContent_main's
+   own align-items:flex-start there (the base .title is text-align:
+   center, correct for every other tier: mobile's in-flow centred
+   layout, and ≥1396px's page-centred block, where the box already
+   shrink-wraps its own content anyway). */
+@media (min-width: 1024px) and (max-width: 1395px) {
+  .title_main {
+    text-align: left;
+  }
+}
+
+/* Marks the boundary for the 1024–1395px "left-aligned next to the back
+   button" tier only — hidden everywhere else (mobile's own centred
+   layout has no divider; ≥1396px's page-centred title floats free in
+   the middle of the page, nothing for a divider right after the back
+   button to mark there). Rendered unconditionally in the JSX; this is
+   what actually controls its visibility, not a JS media-query gate. */
+.mainHeaderDivider {
+  display: none;
+}
+
+@media (min-width: 1024px) and (max-width: 1395px) {
+  .mainHeaderDivider {
+    display: block;
+    margin-left: 24px;
+    margin-right: 15px;
+  }
+}
+
+/* Always visible now (was desktop-only, min-width:768px) — mobile used to
+   get its own fixed-footer Continue button instead (see the old .footer/
+   .continueBtn below, now removed), which ate a permanent strip of screen
+   height and sat far from the header/step-dots it belongs with. One button,
+   top-right, on every breakpoint. */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Pushes this to the header's own far right once .headerContent_main
+     goes position:absolute (see its own comment) and stops reserving
+     flex space to push against. A no-op everywhere else — the reorder-
+     mode and Comments & Likes headers' own .headerContent (no _main
+     modifier) still has flex:1 and already consumes every bit of free
+     space up to this element's own edge, leaving nothing left for
+     margin-left:auto to expand into there. */
+  margin-left: auto;
+}
+
+/* Share/Comments icon buttons + the divider between them and
+   .headerContinueBtn — verbatim copy of PrintBook.module.css's own
+   .headerShareBtn/.headerCommentBadge/.actionsDivider (pure design-system
+   tokens, nothing book-specific), so the print editor's header reads as
+   the same family of controls as the book editor's own. */
+.actionsDivider {
+  width: 1px;
+  height: 24px;
+  flex-shrink: 0;
+  background: var(--gb-line-strong);
+}
+
+.headerShareBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms, transform 100ms;
+  flex-shrink: 0;
+}
+
+.headerShareBtn:hover {
+  background: var(--gb-line);
+}
+
+.headerShareBtn:active {
+  transform: scale(0.92);
+}
+
+.headerCommentBadge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  border: 2px solid var(--gb-ink-900);
+}
+
+:global([data-theme="dark"]) .headerCommentBadge {
+  color: #262b3b;
+}
+
+/* Header icon-button tooltip (Sort by date/Comments/Activity/Share) —
+   portaled to <body>, positioned via inline style from the trigger
+   button's own rect (see PrintUnitEditorPage.tsx's showHeaderTooltip),
+   not a plain CSS-pseudo-element bubble — .header's own overflow: hidden
+   (needed for its scroll-collapse animation) would otherwise clip it the
+   moment it opened past the header's own 70px-tall box. Same dark-bubble
+   look as PrintUnitSidebar's own .tooltipTrigger::after. */
+.headerTooltipBubble {
+  z-index: 2500;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+  pointer-events: none;
+}
+
+:global([data-theme="dark"]) .headerTooltipBubble {
+  background: #141414;
+  color: #fff;
+}
+
+.headerContinueBtn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 20px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .headerContinueBtn {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}
+
+.headerContinueBtn:hover:not(:disabled) {
+  background: var(--gb-green-600);
+}
+
+.headerContinueBtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.reorderSortWrap {
+  position: relative;
+}
+
+.reorderSortMenu {
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.reorderSortMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--gb-radius-sm);
+  background: transparent;
+  color: var(--gb-ink-900);
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.reorderSortMenuItem svg {
+  flex-shrink: 0;
+  color: var(--gb-ink-500);
+}
+
+.reorderSortMenuItem:hover {
+  background: var(--gb-green-100);
+}
+
+.headerContinueBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ─── Mobile product summary bar — same collapsing recipe as the book
+   editor's own mobile ProductSummaryBar (PrintBookView.module.css's
+   .summaryBarMobileOnly/.summaryBarMobileOnly_hidden in
+   apps/web/src/components/pages/PrintBook/Edit/PrintBook.module.css):
+   overflow:hidden + max-height/opacity transition rather than a
+   transform/position:sticky trick, so it just shrinks to nothing in
+   normal flow instead of sliding out from under anything. Desktop hides
+   it outright — the same product info lives inside PrintUnitSidebar's own
+   docked panel there instead (PrintUnitSidebar.module.css's .productBar),
+   which never needed to collapse since it isn't competing with the grid
+   for screen space the way a mobile bottom sheet does. ─────────────────── */
+
+.productSummaryMobile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  max-height: 64px;
+  opacity: 1;
+  flex-shrink: 0;
+  padding: 10px 20px;
+  background: var(--gb-white);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease, border-color 0.3s ease;
+}
+
+.productSummaryMobileAddBtn {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.productSummaryMobileAddBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.productSummaryMobile_hidden {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  border-bottom-color: transparent;
+}
+
+@media (min-width: 1024px) {
+  .productSummaryMobile {
+    display: none;
+  }
+}
+
+.productSummaryMobileText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.productSummaryMobileLine1 {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  /* Same reasoning as .title's own line-height above — overflow:hidden
+     here is for the ellipsis, not meant to also crop the font's own
+     glyph bounds. */
+  line-height: 1.3;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.productSummaryMobileLine2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12.5px;
+  color: var(--gb-ink-500);
+}
+
+.productSummaryMobileFinish {
+  text-transform: uppercase;
+}
+
+.productSummaryMobileEditBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gb-green-700);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.stepDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gb-line);
+  border: 1px solid var(--gb-outline);
+}
+
+.stepDot_active {
+  background: var(--gb-green-500);
+}
+
+/* ─── Ineligible banner ───────────────────────────────────────────────────── */
+
+.ineligibleBanner {
+  display: flex;
+  /* flex-start, not center — the photo links list (.ineligibleBannerText)
+     can now wrap onto a second line, and centering would otherwise drift
+     the icon/close button down to the wrapped block's own vertical
+     middle instead of staying pinned to the first line. */
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--gb-pastel-yellow);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  flex-shrink: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+}
+
+/* Plain icon, no badge — .ineligibleBanner is already flex/align-items:
+   center, so this only needs flex-shrink (so a long message can't squash
+   it) and a display swap (an inline svg is otherwise baseline-aligned,
+   sitting a few px lower than the text next to it). */
+.ineligibleBannerIcon {
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Takes up the remaining space between the icon and the close button —
+   min-width:0 so a long photo-links list can actually wrap onto a second
+   line instead of overflowing past .ineligibleBannerClose. */
+.ineligibleBannerText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Jumps to (and selects) that print — plain underlined text, not a
+   button-looking pill, so a whole list of these reads as inline links
+   inside the sentence rather than a row of chips. */
+.ineligibleBannerLink {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ineligibleBannerClose {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+/* ─── Empty state ─────────────────────────────────────────────────────────── */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 20px 24px;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  color: var(--gb-ink-400);
+  font-size: 15px;
+}
+
+.emptyIllustration {
+  max-width: 180px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.empty p {
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.addPhotosBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  padding: 10px 18px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.addPhotosBtn:hover {
+  background: var(--gb-green-600);
+}
+
+/* ─── Grid — cards sized against a competitor's own reference desktop
+   dimensions (≥1150px: 10x15 ≈ 363x242, 11x15 ≈ 269x356, 15x20 ≈
+   337x225) rather than a smaller made-up cap — cards had been reading
+   noticeably smaller than that. The 4-column tier's cap now matches the
+   3-column tier's (300px) instead of shrinking on top of adding a
+   column, so going from 3 to 4 per row doesn't also shrink each card —
+   4 landscape cards at that cap (~367px each) + 3 gaps need ~1542px;
+   1700px leaves comfortable room for 4 without being wide enough for a
+   5th (~2061px). Below that, plain flex-wrap still handles 3/2/1 per
+   row as the viewport narrows on its own (which is also what actually
+   keeps cards near the competitor's own reference size through most of
+   the ≥1150px range, sitting at 3 per row until the viewport is wide
+   enough for a 4th at the same size). --cell-base is the reference
+   *square*-card side length a card's actual width is computed from
+   (PrintItemCard's own cellWidthStyle: width = base * sqrt(cardRatio),
+   keeping width * height — the on-screen area — constant between a
+   wide/short landscape card and a narrow/tall portrait one at the same
+   base), bigger at each smaller-column tier since fewer columns means
+   more room per card. ────────────────────────────────────────────────── */
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 28px 24px;
+  padding-top: 20px;
+  padding-bottom: 40px;
+  /* Fluid, not a single jump at one breakpoint — grows smoothly with the
+     viewport (5vw) between a 16px floor (narrow phones) and a 96px
+     ceiling, so there's always a bit more breathing room on either side
+     of the centered grid the wider the window gets. Past 1150px this
+     switches to a steeper, more generous curve (below). */
+  padding-inline: clamp(16px, 5vw, 96px);
+  max-width: 1700px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  /* .grid is itself a flex item of .scrollArea (column direction, so width
+     is the cross axis). A wrapping flex container's own automatic
+     ("auto"/min-width) sizing is defined by its *widest single child's* own
+     min-content contribution, not the container's available space — and a
+     landscape PrintItemCard's width (PrintItemCard's cellWidthStyle, base *
+     sqrt(cardRatio) — see the comment above) can land wider than the
+     viewport on a narrow phone. min-width:0 alone (tried first) didn't
+     override that in testing — align-items:stretch never actually resolved
+     .grid down to its parent's width, so it kept sizing itself to fit that
+     one wide child instead (confirmed live: forcing width:100% via
+     devtools immediately fixed it, min-width:0 alone did not). An explicit
+     width:100% sidesteps relying on stretch at all — .grid is pinned to
+     .scrollArea's actual width outright, so the .printCell max-width:100%
+     clamp below then has a correct, un-inflated 100% to resolve against. */
+  width: 100%;
+  min-width: 0;
+  /* Matches .scrollArea_sidebarCollapsed/_sidebarOpen's own 200ms
+     padding-left transition — without this, .grid_sidebarCollapsed's own
+     width/max-width below (which have no transition of their own) swap
+     instantly the moment the sidebar toggles, one frame ahead of the
+     sidebar's own animated 200ms reservation change, which read as a
+     quick flash/snap of every card jumping to its new position before
+     the sidebar had even finished sliding. Animating both in step fixes
+     it. */
+  transition: width 200ms ease, max-width 200ms ease;
+  /* 1 column */
+  --cell-base: min(85vw, 380px);
+  justify-content: center;
+  background: var(--gb-cream);
+}
+
+/* Desktop only (see PrintUnitEditorPage.tsx's own !isMobile gate — this
+   class is never applied below the 1024px isMobile cutoff, so no media
+   query is needed here either). Compensates for .scrollArea's own
+   sidebar reservation: PrintUnitSidebar.module.css's .desktopPanel is
+   340px wide, .desktopPanel_collapsed only 96px — a 244px difference
+   that .scrollArea_sidebarCollapsed / _sidebarOpen carry over as
+   .scrollArea's own padding-left. --cell-base's breakpoints below only
+   ever see raw *viewport* width, oblivious to that reservation, so a
+   card that just barely fits a row while the sidebar sits collapsed (244
+   extra px of room) can stop fitting the instant a photo gets selected
+   and the sidebar expands — every card downstream reflows onto the next
+   row. Shrinking width/max-width by that same 244px whenever the sidebar
+   is collapsed — not margin-inline — keeps .grid's *effective* content
+   width identical regardless of collapse state, so the column count and
+   every card's position stay put; only the idle space on either side
+   changes when the sidebar toggles, never the photos themselves.
+   margin-inline would overflow instead: .grid's own width:100% (see its
+   comment above) means margin adds on top of the full 100% rather than
+   being absorbed the way it would with width:auto. Shrinking both width
+   *and* max-width (not just one) keeps this correct at every viewport —
+   below the 1700px cap, width itself does the shrinking; past it, the
+   reduced max-width takes over — either way the untouched margin:0 auto
+   above still centers whatever width actually gets used, the same
+   overflow-safe way it already does for the uncompensated case. */
+.grid_sidebarCollapsed {
+  width: calc(100% - 244px);
+  max-width: calc(1700px - 244px);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    padding-top: 24px;
+  }
+}
+
+/* A touch more side breathing room from here up than the base 5vw/96px
+   curve alone gives once the grid has real room to spread out (2+
+   columns). */
+@media (min-width: 1150px) {
+  .grid {
+    padding-inline: clamp(40px, 4vw, 80px);
+  }
+}
+
+/* 2 columns */
+@media (min-width: 560px) {
+  .grid {
+    --cell-base: min(44vw, 340px);
+  }
+}
+
+/* 3 columns */
+@media (min-width: 900px) {
+  .grid {
+    --cell-base: min(30vw, 300px);
+  }
+}
+
+/* 4 columns — same cap as the 3-column tier just above (300px), so
+   adding a 4th column doesn't also shrink every card; see the .grid
+   comment above for the sizing rationale. */
+@media (min-width: 1200px) {
+  .grid {
+    --cell-base: min(24vw, 290px);
+  }
+}
+
+/* Recto-Verso "pair" mode (PrintUnitEditorPage's own pairViewMode) —
+   each pair renders two cards' worth of width (see .rectoVersoPair's
+   own pairWidthStyle, 2 * --cell-base * sqrt(cardRatio) + gap), so a
+   pair reads roughly twice as large as a normal single-format card
+   sitting next to it. Only overridden at the 4-column tier (same
+   min-width as that tier's own --cell-base rule above) — narrower tiers
+   keep their own normal --cell-base for pair mode too. */
+@media (min-width: 1200px) {
+  .grid_pairView {
+    --cell-base: min(24vw, 380px);
+  }
+}
+
+/* max-width:100% (of .grid's own content box, since .printCell is its flex
+   item) — PrintItemCard's own cellWidthStyle derives width from --cell-base
+   assuming a *square*-equivalent card (width = base * sqrt(cardRatio), see
+   .grid's comment above), but a landscape photo's cardRatio is > 1, so that
+   width can land past 100% of the available row width (worst case ~1.22x
+   --cell-base, for this catalog's most extreme ratio) — on a narrow phone
+   where --cell-base is already 85vw, that pushed the card past the
+   viewport's own edge into horizontal overflow. Clamping here instead of
+   shrinking --cell-base for every card (which would needlessly shrink
+   portrait ones too, the ones that already fit) — aspect-ratio on
+   .photoFrame still derives the height from whatever width actually lands,
+   so a clamped card just gets proportionally shorter too, never distorted. */
+.printCell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+}
+
+@keyframes printCardHighlightPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Inline drag-to-reorder mode's own grid (PrintUnitEditorPage's own
+   isReorderMode) — a genuine uniform CSS Grid, deliberately NOT the normal
+   .grid's variable-width flex-wrap: every PrintReorderCard cell below is
+   the exact same fixed square footprint, which is what makes dnd-kit's
+   rectSortingStrategy "make way" reflow (a card leaves a gap, every other
+   card slides over in step) land as a clean, orderly grid shuffle instead
+   of the wrong-offset overlap a mixed-size flex-wrap produced (see the
+   grid's own call-site comment in the .tsx). minmax(96px, 1fr) auto-fill
+   packs noticeably more cards on screen at once than the normal grid's
+   full-size cards — easier to see where a card is headed while reordering. */
+.reorderGrid {
+  display: grid;
+  /* min(30vw, 130px), not a flat px floor — a fixed floor either forced
+     too few columns on a narrow phone (and, combined with the missing
+     width/min-width below, actually overflowed past the viewport instead
+     of wrapping to more columns) or capped desktop at an oddly small
+     column count. vw-relative down to 130px keeps this shrinking smoothly
+     as the viewport narrows, same responsive spirit as the normal grid's
+     own --cell-base breakpoints just below. */
+  grid-template-columns: repeat(auto-fill, minmax(min(30vw,180px), 1fr));
+  gap: 12px;
+  padding: 20px clamp(16px, 5vw, 96px) 40px;
+  max-width: 1700px;
+  margin: 0 auto;
+  /* Same fix as .grid's own width/min-width just below, for the identical
+     reason: as a flex item of .scrollArea (column direction, overflow-x:
+     hidden), a grid container with no explicit width sizes itself off its
+     own intrinsic content instead of the space actually available, which
+     for a wide auto-fill track list overflowed past the viewport on a
+     narrow phone rather than reflowing into more, narrower columns. */
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1053px) {
+  .reorderGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(30vw, 120px), 1fr));
+  }
+}
+
+/* Full replacement for .body's own canvas while reorder mode is active —
+   same absolute-inset0-over-a-position:relative-ancestor recipe as
+   PrintCommentsView.module.css's own .view: sits on top of
+   PrintUnitSidebar's docked rail (z-index 200) instead of that rail
+   sliding away or the grid reflowing into reclaimed space, and spans the
+   full page width regardless of whether the rail is collapsed or
+   expanded underneath — the rail is simply never seen while this is up. */
+.reorderView {
+  position: absolute;
+  inset: 0;
+  z-index: 220;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--gb-cream);
+}
+
+@media (max-width: 574px) {
+  .reorderGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(30vw, 80px), 1fr));
+  }
+}
+
+.reorderCard {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--gb-cream);
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  border: 2px solid;
+}
+
+.reorderCard:active {
+  cursor: grabbing;
+}
+
+.reorderCard_dragging {
+  opacity: 0.5;
+  z-index: 5;
+}
+
+/* object-fit: contain, not cover — .reorderCard's own outer footprint
+   stays a fixed square (that uniformity is what keeps the drag reflow
+   orderly, see .reorderGrid's own comment), but cover would hard-crop
+   every photo into that square and erase the one thing that actually
+   distinguishes a landscape print from a portrait one at a glance.
+   Contain instead letterboxes each photo at its own true aspect ratio
+   inside the square — .reorderCard's own background shows through the
+   letterbox bars, so a landscape photo reads visibly wide and a portrait
+   one visibly tall, exactly like the normal grid's own cards do, just
+   inside a uniform bounding box instead of a variable-width one. */
+.reorderCardImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.reorderCardPlaceholder {
+  position: absolute;
+  inset: 0;
+  background: var(--gb-line);
+}
+
+.reorderGripBadge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--gb-radius-pill);
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cellLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-500);
+}
+
+/* Still no border/border-radius — matches the reference editor's own
+   photo print editor.png, where each print sits flat at its own natural
+   orientation with nothing framing it. Selection is conveyed by the
+   corner brackets alone (see .corner below), same as the book editor's
+   own selected-page affordance. The shadow *is* new: three soft, layered
+   passes rather than one hard-edged one, so it reads as a physical print
+   sitting slightly above the (cream) page instead of a flat CSS box. */
+/* Unclipped wrapper the corner brackets are positioned against —
+   .photoFrame's own overflow:hidden (needed to clip the image/border
+   background to its edges) would otherwise clip the brackets too, since
+   they now sit just outside that edge rather than inset from it.
+   z-index:0 (not just position:relative) is required here, not optional
+   — position:relative alone doesn't create a stacking context, so
+   .borderRing's own z-index:-1 (meant to stay just behind .photoFrame)
+   escaped all the way past this wrapper and rendered behind the page's
+   own cream background instead, making every bordered layout's border
+   invisible regardless of width or colour. Confirmed live: removing
+   this z-index reproduces exactly that — a colour border disappearing
+   entirely — and restoring it fixes it. */
+.frameWrapper {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+}
+
+/* Pulse after jumping here from the ineligibleBanner's own "Print N" link
+   (PrintUnitEditorPage's highlightPhoto) — right on the actual photo
+   frame's own wrapper, not .printCell (which also wraps the label text/
+   qty controls, so a glow there read as a loose rectangle around the
+   whole cell rather than a pulse on the print itself) and not a
+   recto-verso pair's outer .rectoVersoPair either, for the same reason.
+   No border-radius override — .photoFrame itself has square corners, so
+   the ring matches its actual shape instead of introducing a rounded
+   corner the frame doesn't have. Applied only for ~2.2s (highlightPhoto's
+   own setTimeout clears it), so `infinite` just gets cut short after a
+   cycle or two rather than needing its own explicit iteration count. */
+.frameWrapper_highlighted {
+  z-index: 3;
+  transform-origin: center center;
+  animation: printCardHighlightPulse 0.55s ease-in-out 4;
+}
+
+.photoFrame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--gb-cream);
+  cursor: pointer;
+  box-sizing: border-box;
+  box-shadow:0px 0px 3px 1px #23232338;
+}
+
+.photoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ─── Polaroid — "polaroid_border"'s classic white mat (thin sides/top,
+   thick bottom) and plain "polaroid"'s borderless version share this same
+   structure, just with polaroidPadSide (PrintItemCard's own, 0 for the
+   borderless one) zeroing out the side/top padding — see PrintItemCard's
+   own comment on why the crop itself (photoContent, inside
+   .polaroidWindow) has to be computed against this window's own ratio,
+   not the outer card's. ─────────────────────────────────────────────── */
+
+.polaroidMat {
+  width: 100%;
+  height: 100%;
+  background: var(--gb-white);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Holds the border's own left/right/top padding (PrintUnitEditorPage's
+   own polaroidPadSide) — deliberately *not* on .polaroidMat itself, or
+   .polaroidCaptionRow's own height:22% (a percentage of its containing
+   block) would shrink right along with the border, since that padding
+   eats into .polaroidMat's own content-box height too. Scoped to this
+   sibling instead, .polaroidMat's content-box height stays the full card
+   height no matter how thick the border gets. */
+.polaroidPhotoArea {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.polaroidWindow {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* container-type: inline-size — same reasoning as .textCard's own (see its
+   comment): PrintUnitEditorPage's own polaroidTextStyle sets font-size in
+   cqw, not px, so the caption scales with *this row's own rendered width*
+   (same as the full card's width) rather than a fixed size that only
+   looked right at one card size. */
+.polaroidCaptionRow {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6%;
+  container-type: inline-size;
+}
+
+/* font-family/weight/size/colour all come from the caption's own inline
+   style (PrintUnitEditorPage's own polaroidTextStyle, same font/size/
+   bold/italic/colour fields a real text card's own Texte tab edits) — the
+   defaults below only ever show while those are unset. */
+.polaroidCaption {
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  color: var(--gb-ink-700);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Warning badge — a manual crop (PrintUnitCropDialog) zoomed in past
+   what this format needs (see PrintItemCard's own isQualityDegraded).
+   --gb-pastel-yellow, the same "warning" pairing PrintUnitCropDialog's
+   own quality strip already uses, not a bespoke colour. Always visible
+   (not hover-only, unlike .hoverOverlay's own controls) since it's a
+   status the user should see without needing to hover first. */
+.qualityWarningBadge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-yellow);
+  color: var(--gb-ink-900);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard-sm);
+  pointer-events: none;
+}
+
+/* Passed as PhotoFeedbackBadges' own opt-in className (see its doc comment
+   on that prop) — merged onto each *bare* heart/comment/delete icon
+   (transparent background, plain white glyph), not the row as a whole.
+   Same recipe as SharedPrintPage.module.css's own identically-named class
+   (that page's "preview" tier read-only view), duplicated rather than
+   cross-imported per this codebase's usual per-file CSS Modules scoping —
+   this add_photos tier grid needs the exact same dark backing so a bare
+   icon reads against any photo, light or dark, not just SharedPrintPage's
+   own cards. Just a background color: .heartBtn/.iconBtn already size/
+   round themselves (28x28, pill radius). */
+.badgesBackdrop {
+  /* !important: this and .heartBtn/.iconBtn's own transparent base both
+     have single-class specificity, so which one wins depends on which CSS
+     module happens to bundle later — not something to leave to chance for
+     an override whose entire job is beating that base value. */
+  background: rgba(20, 20, 20, 0.45) !important;
+}
+
+.photoPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: var(--gb-cream);
+}
+
+/* ─── Stack layers — quantity > 1 peeks 1-2 extra "sheets" out from behind
+   the main frame (capped at 2 regardless of the actual count), so
+   incrementing the stepper visibly changes the card instead of only the
+   number next to it. Plain white sheets, not a copy of the photo itself —
+   .photoFrame (DOM order, painted after) always sits on top. ─────────── */
+
+.stackLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
+  pointer-events: none;
+}
+
+.stackLayer_1 {
+  z-index: -1;
+  transform: translate(5px, 5px);
+}
+
+.stackLayer_2 {
+  z-index: -2;
+  transform: translate(10px, 10px);
+}
+
+/* ─── Selection corner brackets — same affordance as the book editor's own
+   BookPage.tsx selected-page indicator, just a lighter local copy (that
+   one is tightly coupled to the page-selection context). ───────────────── */
+
+.corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--gb-green-500);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.corner_tl { top: -8px; left: -8px; border-right: none; border-bottom: none; }
+.corner_tr { top: -8px; right: -8px; border-left: none; border-bottom: none; }
+.corner_bl { bottom: -8px; left: -8px; border-right: none; border-top: none; }
+.corner_br { bottom: -8px; right: -8px; border-left: none; border-top: none; }
+
+/* ─── Hover overlay — Crop/Filter/Layout, same recipe as the book editor's
+   own PhotoControls (dark scrim + centred white pill buttons, opacity 0
+   until the frame is hovered). Desktop only — mobile has no hover, so the
+   layout icon isn't reachable that way there; tapping the photo itself
+   (onSelect) opens the sidebar directly instead. ───────────────────────── */
+
+.hoverOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  /* Invisible but still display:flex (below) means this div sits right on
+     top of the whole card at all times, not just on hover — without
+     pointer-events:none here, its own onClick (stopPropagation, so its 3
+     buttons don't also trigger the card's onSelect) swallowed every click
+     on the card, including plain ones nowhere near a button, so clicking a
+     photo never opened the sidebar. auto only once hover actually reveals
+     it. */
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+@media (min-width: 1024px) {
+  .hoverOverlay {
+    display: flex;
+  }
+
+  .photoFrame:hover .hoverOverlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Polaroid's own copy of .hoverOverlay lives inside .polaroidWindow
+     instead (see PrintItemCard's own comment) — hovering the white
+     mat/caption around the photo shouldn't trigger it, only the photo
+     itself, so this triggers on .polaroidWindow:hover specifically, not
+     .photoFrame:hover. */
+  .polaroidWindow:hover .hoverOverlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.hoverBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.hoverBtn:hover {
+  background: var(--gb-green-50);
+}
+
+/* ─── Text-only card (layoutType "text") ─────────────────────────────────── */
+
+/* Navy border is a literal colour match to the reference (photoFrame
+   text.png), not a --gb- token — nothing in the existing palette is this
+   shade of navy, and it's specific to this one layout's own look.
+   container-type: inline-size turns this into a query container so
+   TextCardContent's own font-size (set in cqw, not px, see
+   PrintUnitEditorPage.tsx) scales with *this card's own rendered width*
+   — the same physical print reads at the same proportional text size
+   whether it's a ~250px grid thumbnail or a ~700px zoomed edit-mode
+   card, instead of a fixed px value that only looked right at one of
+   those two sizes. */
+.textCard {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+  box-sizing: border-box;
+  container-type: inline-size;
+}
+
+.textCardContent {
+  margin: 0;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--gb-ink-900);
+  text-align: center;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.textCardEmptyBox {
+  width: 100%;
+  height: 100%;
+  border: 2px dashed var(--gb-ink-400);
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+  box-sizing: border-box;
+}
+
+/* Only applied at the zoomed overlay's own call site (see TextCardContent's
+   own onAddTextClick prop) — the grid card's own copy stays a plain,
+   non-interactive div. */
+.textCardEmptyBox_clickable {
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.textCardEmptyBox_clickable:hover {
+  border-color: var(--gb-ink-700);
+}
+
+/* Serif, not --gb-font-display (that's Poppins/sans) — matches the
+   reference's own elegant serif placeholder exactly. cqw again, same
+   reasoning as .textCardContent: proportional to the card's own size. */
+.textCardPlaceholder {
+  font-family: "Playfair Display", serif;
+  font-size: 6cqw;
+  color: var(--gb-ink-500);
+  text-align: center;
+}
+
+/* ─── Text-edit zoom overlay — a much bigger, orientation-correct preview
+   of whichever text card is selected, dimming the rest of the grid behind
+   it. Scoped to the grid's own area (below the header, right of the
+   sidebar on desktop — the sidebar docks left at 340px, see
+   PrintUnitSidebar.module.css) rather than a full-screen takeover, so the
+   page header and the sidebar's own Texte tab both stay visible/usable.
+   z-index 150: above the header/grid (100) but below the sidebar (200).
+   Cream background (not dark) — every change here already saves live via
+   the sidebar's own controls, so this is just a bigger look at the same
+   page rather than its own separate dark editor mode. ──────────────────── */
+
+/* ─── Prev/next print nav — mobile only, sits in the gap between the
+   live preview (.textZoomOverlay, z-index 150) and PrintUnitSidebar's own
+   mobileSheet (z-index 200) — not part of either, positioned against
+   .body directly with an inline `bottom` (PrintUnitEditorPage.tsx's own
+   sheetPeekHeight, the same value the sheet's own onPeekHeightChange
+   already feeds up) so it tracks the sheet's current height without
+   being nested inside it. ──────────────────────────────────────────────── */
+.photoNavRow {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  margin-bottom: 12px;
+}
+
+.photoNavBtn {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: var(--gb-ink-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.photoNavCounter {
+  flex-shrink: 0;
+  padding: 0 8px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+}
+
+.textZoomOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  background: var(--gb-cream);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .textZoomOverlay {
+    left: 340px;
+  }
+}
+
+.textZoomBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  flex-shrink: 0;
+}
+
+.textZoomClose {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease;
+}
+
+.textZoomClose:hover {
+  background: var(--gb-green-50);
+}
+
+.textZoomTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gb-ink-800);
+}
+
+.textZoomBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 5px;
+  overflow: hidden;
+}
+
+/* width/height are set inline in px (PrintUnitEditorPage.tsx), computed
+   from this element's own measured available box via ResizeObserver —
+   the largest cardRatio rectangle that actually fits it, so portrait's
+   own taller shape is bounded by the real available height (accounting
+   for the app bar above it, the sidebar beside it, etc.) instead of
+   overflowing past it the way a vw/vh-only estimate did. */
+.textZoomFrame {
+  position: relative;
+  box-shadow: 0px 0px 3px 1px #23232338;
+}
+
+/* Floats just above the frame's own box (position:absolute against
+   .textZoomFrame's own position:relative) rather than sitting in normal
+   flow above it — .textZoomBody's own centering math (frameStyle's
+   width/height, computed from its ResizeObserver'd contentRect) already
+   assumes the frame is the only content, so a label taking up real flow
+   height there would need that math to account for it too. Floating it
+   sidesteps that entirely. */
+.textZoomFrameLabel {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 8px;
+}
+
+/* ─── Windowed photo-nav carousel (PhotoCarouselStrip) ───────────────────────
+   Root of the carousel (a sibling of the plain, non-carousel .textZoomFrame
+   branch at PrintPreviewOverlay's own call site) — width/height set inline
+   in px (PrintUnitEditorPage.tsx) to .textZoomBody's own *full* measured
+   size (viewportWidth/viewportHeight), not just the photo's own fitted
+   frameStyle box, so the swipeable lane covers the whole available area —
+   see this component's own call-site comment for why. overflow:hidden
+   clips the 3-panel strip to exactly that area. ───────────────────────── */
+.textZoomCarouselViewport {
+  overflow: hidden;
+}
+
+/* width/marginLeft are set inline in px (PrintUnitEditorPage.tsx,
+   viewportWidth * 3 and -viewportWidth) — three lane-widths side by side,
+   shifted left by one so the *middle* one (currentContent) starts centred
+   in the viewport at x:0, matching PhotoCarouselStrip's own
+   drag/dragConstraints convention (negative x reveals nextContent,
+   positive x reveals prevContent). */
+.textZoomCarouselStrip {
+  display: flex;
+  height: 100%;
+}
+
+/* Each panel is a full lane-width (not just the photo's own size) —
+   .textZoomFrame (frameStyle-sized, possibly much narrower) centres
+   inside it via flex, so the actual photo box keeps its usual fitted
+   shape/position while the *hit-testable, draggable* area spans the
+   whole lane. */
+.textZoomCarouselPanel {
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ─── Quantity stepper ────────────────────────────────────────────────────── */
+
+.qtyRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  padding: 6px 10px;
+  box-shadow: var(--gb-shadow-hard-sm);
+  z-index: 90;
+}
+
+.qtyBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+}
+
+/* Red only for the delete action (quantity <= 1, Trash2 icon) — not the
+   plain "-" decrease button, which shares the same .qtyBtn/first-child
+   slot once quantity is back above 1. Was previously :first-child,
+   structural rather than tied to which action is actually showing, so it
+   stayed red even once the icon/action had swapped back to a plain
+   decrease. */
+.qtyBtn_destructive {
+  color: #d64545;
+}
+
+.qtyBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Borderless input (not a plain span) — lets a quantity be typed directly
+   instead of only reachable one +/- click at a time. */
+.qtyValue {
+  border: none;
+  outline: none;
+  background: none;
+  padding: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  width: 2ch;
+  text-align: center;
+}
+
+.qtyValue::-webkit-outer-spin-button,
+.qtyValue::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ─── Mobile quick actions (Crop/Filter/Layout) — tacked onto the qty pill
+   itself, separated by a hairline divider. The hover overlay above
+   (.hoverOverlay) is desktop-only by design (no hover on touch), so mobile
+   otherwise has no way to reach Filter or an explicit Layout panel for a
+   non-text card — tapping the photo only ever opens Crop. Hidden on
+   desktop, where the hover overlay already covers the same 3 actions. ──── */
+
+.qtyActions {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .qtyActions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 4px;
+    padding-left: 8px;
+    border-left: var(--gb-stroke) solid var(--gb-line);
+  }
+}
+
+.qtyActionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+}
+
+.qtyActionBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Recto/verso flip button (single mode only — pairViewMode itself now
+   lives in the header, next to Sort by date) — same hairline-divider
+   treatment as .qtyActions just above, but always visible (no @media
+   gate): flipping which side of the pair is in view is exactly as needed
+   on desktop, where the hover overlay already covers Crop/Filter/Layout
+   but has nothing to do with which side shows. */
+.qtyFlipGroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: var(--gb-stroke) solid var(--gb-line);
+}
+
+/* ─── Recto-Verso pair — one side (recto or verso) shown at a time in
+   "single" mode (the header's own pairViewMode toggle), same single-card
+   width as every other format's own printCell (see PrintItemCard's own
+   cellWidthStyle) — the qty pill's own .qtyFlipGroup above switches
+   which side. "pair" mode instead shows both side by side, same as
+   before pairViewMode existed. ─────────────────────────────────────── */
+
+.rectoVersoPair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 100%;
+}
+
+/* "pair" mode only — .rectoVersoCells' own flex-basis:100% already fills
+   the whole first line regardless (so justify-content has nothing to do
+   there), but quantityControl's own qtyRow, alone on the wrapped line
+   below, is what this actually centers — under the combined recto+verso
+   width instead of sitting at its left edge. "single" mode keeps the
+   base .rectoVersoPair's implicit left-alignment (no justify-content
+   override) — its own qtyRow stays left-aligned, matching every other
+   format's own .qtyRow. */
+.rectoVersoPair_pair {
+  justify-content: center;
+}
+
+/* Own wrapper around the photo cell(s), separate from quantityControl's
+   own qtyRow (a plain sibling below) — flex:1 1 100% forces this to
+   always claim the *entire* row by itself (one card in "single" mode,
+   two side by side in "pair" mode), so qtyRow is left with no room and
+   wraps onto its own line below unconditionally. Without this (a plain
+   width:100% on qtyRow used to do the forcing instead — see the
+   deleted .rectoVersoPair .qtyRow rule this replaced), .rectoVersoPair's
+   flex-wrap only breaks once a row genuinely runs out of space, and
+   flex:1's default shrink let the cell(s) squeeze down to fit alongside
+   qtyRow instead — confirmed live: a landscape card rendered ~180px wide
+   in single mode (~290px per side in pair mode) instead of the real
+   cardRatio-driven width, reading as a wrong/cropped ratio. */
+.rectoVersoCells {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.rectoVersoCells .printCell {
+  flex: 1;
+  min-width: 120px;
+  width: auto;
+}
+
+/* ─── Recto/verso flip animation — "single" mode's own real 3D flip
+   (rotateY, driven by PrintItemCard's own motion.div/showVerso), not a
+   swap/crossfade. .flipCard supplies the perspective; .flipInner is what
+   actually rotates; .flipFace_back is pre-rotated 180deg so it faces
+   away until .flipInner's own rotation brings it around — same recipe as
+   any two-sided flip card. backface-visibility:hidden on both faces is
+   what keeps whichever one is currently facing away from being painted
+   at all mid-rotation, not just whichever renders "on top". ──────────── */
+
+.flipCard {
+  position: relative;
+  width: 100%;
+  perspective: 1200px;
+}
+
+.flipInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.flipFace {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flipFace_back {
+  transform: rotateY(180deg);
+}
+
+/* ─── Add more (desktop, inline with the grid) ────────────────────────────── */
+
+/* Desktop only — mobile already has its own entry points (the
+   productSummaryMobile "+" and the mobile FAB pill's Add photos button),
+   and a dashed tile sitting at the end of a single-column mobile grid read
+   as an extra, disconnected step there.
+   .grid aligns every item to its *bottom* edge (align-items: flex-end), so
+   a real .printCell — [cellLabel][photo][qtyRow], each real card's actual
+   shape — sits with its photo higher up than its own bottom edge, room
+   made for the qtyRow below it. .addMoreBtn alone has none of that: reuse
+   .printCell itself as the wrapper (same gap/flex-column) with hidden
+   cellLabel/qtyRow spacers either side, so its own photo-shaped tile lands
+   at the exact same height as every other card's photo, not lower where
+   flex-end would otherwise plant a shorter lone item. */
+.addMoreCell {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .addMoreCell {
+    display: flex;
+  }
+}
+
+.addMoreCellSpacer {
+  visibility: hidden;
+}
+
+/* Shaped like the current product itself (aspect-ratio set inline by the
+   caller — square formats stay square, portrait/landscape formats match
+   their own widthMm/heightMm ratio), so this tile is always the same
+   size/shape as the real print cards next to it rather than a fixed
+   ratio of its own. It has no real photo/product behind it otherwise, so
+   it reads as "an empty print slot" among the actual print cards instead
+   of a form control. Two layers, like a bordered print (PrintItemCard's
+   own "photo_border" layoutType — see .borderRing): a solid outer frame
+   standing in for the print's own white border, an inset dashed
+   rectangle standing in for the missing photo itself. Rounded on both
+   layers — unlike the real photo cards (.photoFrame/.borderRing are
+   deliberately border-radius: 0, see that comment), this tile is never
+   an actual print, so it doesn't need to match a real print's flat-edged
+   look. */
+.addMoreBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: 0px 0px 3px 1px #23232338;
+  cursor: pointer;
+}
+
+.addMoreBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.addMoreBtnInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  border: var(--gb-stroke) dashed var(--gb-outline);
+  color: var(--gb-ink-700);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ─── Caption dialog (Recto-Verso "Ajouter un texte") ─────────────────────── */
+
+.captionOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.captionDialog {
+  width: 100%;
+  max-width: 380px;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-lg);
+  padding: 20px;
+}
+
+.captionTitle {
+  margin: 0 0 12px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.captionActions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.captionCancelBtn {
+  padding: 10px 16px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.captionSaveBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.captionSaveBtn:hover {
+  background: var(--gb-green-600);
+}
+
+/* ─── Bulk quantity dialog's own stepper ──────────────────────────────────
+   Same pill/circle-button recipe as .qtyRow/.qtyBtn/.qtyValue above, just
+   sized up (32px buttons vs 24px, centred in the dialog) for a standalone
+   modal instead of a card corner pill. */
+.bulkQtyHint {
+  margin: 0 0 14px;
+  font-family: var(--gb-font-body);
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  line-height: 1.4;
+}
+
+.bulkQtyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px;
+  background: var(--gb-cream);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+}
+
+.bulkQtyBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.bulkQtyBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.bulkQtyValue {
+  border: none;
+  outline: none;
+  background: none;
+  padding: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--gb-ink-900);
+  width: 40px;
+  text-align: center;
+}
+
+/* Firefox's own number-input spinner — moot here (type="text" already
+   drops Chrome/Safari's), kept anyway in case a future tweak switches the
+   input type back. */
+.bulkQtyValue::-webkit-outer-spin-button,
+.bulkQtyValue::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Filter dialog is its own full-screen component now (PrintUnitFilterDialog
+   + PrintUnitFilterDialog.module.css) — see the .tsx. */
+
+/* ─── Delete-photo confirm — native gallery-app style (dark, bottom-
+   anchored, split Cancel/Delete row) rather than the app's usual centred
+   ConfirmDeleteModal — needs to read right on top of the crop/filter
+   dialogs' own full-screen dark editor (z-index 2100/2200), not just the
+   plain light grid, so it's a one-off here rather than that shared
+   component. ─────────────────────────────────────────────────────────── */
+
+.deleteConfirmBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2250;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+}
+
+.deleteConfirmCard {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(28, 28, 30, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 22px 20px 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.deleteConfirmTitle {
+  margin: 0 0 14px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 19px;
+  color: #fff;
+  text-align: center;
+}
+
+.deleteConfirmBody {
+  margin: 0 0 18px;
+  font-family: var(--gb-font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #c7c7cc;
+  text-align: left;
+}
+
+.deleteConfirmDivider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 -20px;
+}
+
+.deleteConfirmActions {
+  display: flex;
+  align-items: stretch;
+}
+
+.deleteConfirmCancel,
+.deleteConfirmDelete {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 14px 8px;
+  font-family: var(--gb-font-body);
+  font-size: 16px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.deleteConfirmCancel {
+  color: #8ab4f8;
+  font-weight: 500;
+}
+
+.deleteConfirmDelete {
+  color: #f28b82;
+  font-weight: 600;
+}
+
+.deleteConfirmActionsDivider {
+  width: 1px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Guest-only save confirmation (PrintUnitEditorPageEditable's own
+   savedConfirmation toast) — bottom-centered, auto-dismissing, above the
+   FAB stack's own z-index so it's never hidden behind it. */
+.savedToast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 200;
+  padding: 12px 20px;
+  background: var(--gb-ink-900, #1c1c1c);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: var(--gb-radius-pill);
+  box-shadow: var(--gb-shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.3));
+}
+
+/* ─── FAB pill — same frosted-glass pill as SharedAlbumPage's own
+   .fabStack/.fabBtn: "Back to top" everywhere, plus an Add photos shortcut
+   grouped in beside it on mobile only (see the .tsx — desktop already has
+   one docked in PrintUnitSidebar). Appears once scrolled down
+   (chromeHidden) rather than always shown. ───────────────────────────────── */
+.fabStack {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: var(--gb-radius-pill);
+  border: 2px solid var(--gb-ink-900);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--gb-shadow-sm, 6px 6px 0 #1c1c1c);
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+}
+
+:global([data-theme="dark"]) .fabStack {
+  background: rgba(30, 30, 34, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.fabStack_visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.fabDivider {
+  width: 1px;
+  height: 22px;
+  flex: none;
+  background: rgba(28, 28, 28, 0.12);
+}
+
+:global([data-theme="dark"]) .fabDivider {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.fabBtn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, transform 0.15s ease;
+}
+
+.fabBtn:hover {
+  background: var(--gb-green-100);
+  color: var(--gb-ink-900);
+}
+
+.fabStack_visible .fabBtn:active {
+  transform: scale(0.92);
+}
+
+/* Add photos stands out from Back to top (plain/transparent) as the one
+   entry point that brings new content in — same green-with-border
+   treatment as the collapsed rail's own add-photo icon button. */
+.fabBtn_addPhoto {
+  margin-right: 10px;
+  background: var(--gb-green-500);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: #fff;
+}
+
+.fabBtn_addPhoto:hover {
+  background: var(--gb-green-600);
+  color: #fff;
+}
+
+/* Solo mode (mobile, not yet scrolled — see the .tsx's own doc comment) —
+   this button sits directly fixed-positioned instead of inside .fabStack's
+   own pill, so it needs its own position/shadow instead of inheriting
+   them from that wrapper; margin-right:0 cancels .fabBtn_addPhoto's own
+   spacing (meant for sitting next to the divider/Back-to-top button
+   inside the pill, not needed for a single standalone button). */
+.fabBtnStandalone {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  margin-right: 0;
+  box-shadow: var(--gb-shadow-sm, 6px 6px 0 #1c1c1c);
+}
+
+.fabColumnMobile {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.fabBtnMobile {
+  box-shadow: var(--gb-shadow-sm, 6px 6px 0 #1c1c1c);
+  margin-right: 0 !important;
+}
+
+.fabBtn_scrollTop {
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+}
+
+@media (min-width: 1024px) {
+  .fabStack {
+    right: 24px;
+    bottom: 24px;
+  }
+}
+
+/* ─── Mobile "More options" sheet ─────────────────────────────────────────
+   Copied verbatim from PrintBook/Edit/Editor/BookEditor.module.css's own
+   .optionsSheet* set (no shared ActionSheet primitive exists in this
+   codebase yet) — same drag-to-dismiss bottom sheet as that editor's own
+   "..." menu, just with Add photos/Comments/Share as the row list instead
+   of book-specific actions. */
+.optionsSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 149;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.optionsSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+
+.optionsSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+
+.optionsSheetHandle:active {
+  cursor: grabbing;
+}
+
+.optionsSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.optionsSheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+
+.optionsSheetClose {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  transition: background 150ms ease;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.optionsSheetClose:hover {
+  background: var(--gb-line);
+}
+
+.optionsSheetClose:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.optionsSheetDivider {
+  height: 1px;
+  margin: 10px 0 6px;
+  background: var(--gb-line-strong);
+}
+
+.optionsSheetItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 10px;
+  border: none;
+  background: none;
+  border-radius: var(--gb-radius-sm);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  text-align: left;
+  transition: background 150ms ease;
+}
+
+.optionsSheetItem:hover {
+  background: var(--gb-green-50);
+}
+
+.optionsSheetItemBadge {
+  margin-left: auto;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  border: 2px solid var(--gb-ink-900)
+}
+
+:global([data-theme="dark"]) .optionsSheetItemBadge {
+  color: #262b3b;
+}

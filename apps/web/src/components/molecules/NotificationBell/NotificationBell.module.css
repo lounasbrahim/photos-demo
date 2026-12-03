@@ -1,0 +1,41 @@
+.container {
+  position: relative;
+  display: inline-block;
+}
+
+.iconBtn {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-cream);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  position: relative;
+}
+
+:global([data-theme="dark"]) .iconBtn {
+  background: var(--gb-line);
+}
+
+.iconBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.badge {
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--gb-green-500);
+  border: var(--gb-stroke) solid var(--gb-outline);
+}

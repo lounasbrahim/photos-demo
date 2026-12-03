@@ -1,0 +1,596 @@
+/* ── Full-page wrapper ─────────────────────────────────────── */
+
+.page {
+  display: flex;
+  width: 100%;
+  min-height: 100%;
+  background: var(--gb-warm-white);
+}
+
+/* ── Desktop: left panel ──────────────────────────────────── */
+
+.panel {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .panel {
+    display: flex;
+    flex-direction: column;
+    width: 46%;
+    flex: none;
+    background: repeating-linear-gradient(60deg, rgba(28,28,28,.04) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-60deg, rgba(28,28,28,.04) 0 1px, transparent 1px 26px),
+    var(--gb-mint);
+    border-right: var(--gb-stroke) solid var(--gb-outline);
+    padding: 48px;
+  }
+}
+
+.panelLogo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+}
+
+.panelLogoImg {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex: none;
+}
+
+.panelLogo span {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 32px;
+  color: var(--gb-ink-900);
+  letter-spacing: -0.02em;
+}
+
+.panelTag {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-700);
+  margin-top: 8px;
+}
+
+.panelHero {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+/* Landing-page-style hero scene: open photo book + polaroids + badges */
+.heroScene {
+  position: relative;
+  width: 300px;
+  height: 380px;
+}
+
+.heroArtAura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(251, 227, 160, 0.52) 0%, transparent 72%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.heroPhotoWrap {
+  position: relative;
+  z-index: 3;
+  transform: rotate(-6deg);
+  filter: drop-shadow(6px 12px 22px rgba(28, 28, 28, 0.28));
+  right: 510px;
+}
+
+.heroPhotoImg {
+  width: 302%;
+  height: auto;
+  display: block;
+}
+
+.polaroid {
+  position: absolute;
+  background: #fff;
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: 3px;
+  padding: 6px 6px 22px;
+  box-shadow: var(--gb-shadow-hard);
+  z-index: 2;
+  color: #141414;
+}
+
+.polaroid1 {
+  width: 92px;
+  top: 305px;
+  left: -166px;
+  transform: rotate(-12deg);
+}
+
+.polaroid2 {
+  width: 86px;
+  top: 306px;
+  right: -81px;
+  transform: rotate(10deg);
+}
+
+.polaroid3 {
+  width: 90px;
+  bottom: 310px;
+  left: -20px;
+  transform: rotate(8deg);
+}
+
+.polaroidPhoto {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.polaroidCaption {
+  display: block;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 9px;
+  color: #313131;
+  text-align: center;
+  margin-top: 6px;
+  line-height: 1.3;
+}
+
+.float {
+  position: absolute;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: 16px;
+  box-shadow: var(--gb-shadow-hard);
+  background: #fff;
+  z-index: 5;
+  color: #141414;
+}
+
+.floatBadge {
+  bottom: -50px;
+  right: 164px;
+  transform: rotate(-6deg);
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.floatBadgeIc {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 2px solid var(--gb-outline);
+  background: #FBE3A0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.floatBadgeTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  display: block;
+}
+
+.floatBadgeSub {
+  font-weight: 600;
+  font-size: 10.5px;
+  color: #8A8A8A;
+  display: block;
+}
+
+.floatFlag {
+  top: -70px;
+    right: -78px;
+    transform: rotate(-5deg);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.floatFlagImg {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--gb-outline);
+  flex: none;
+}
+
+.floatFlagLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+}
+
+.panelQuote {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--gb-ink-900);
+}
+
+.panelQuote mark {
+  background: var(--gb-pastel-yellow);
+  border: 2px solid var(--gb-outline);
+  border-radius: 6px;
+  padding: 0 6px;
+  color: inherit;
+}
+
+/* ── Form side ────────────────────────────────────────────── */
+
+.formSide {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+@media (min-width: 768px) {
+  .formSide {
+    padding: 56px 60px;
+    justify-content: flex-start;
+    align-items: center;
+  }
+}
+
+.formInner {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Mobile-only logo */
+.mobileLogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.mobileLogo span {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--gb-ink-900);
+  letter-spacing: -0.02em;
+}
+
+.mobileTagline {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gb-ink-400);
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+@media (min-width: 768px) {
+  .mobileLogo,
+  .mobileTagline {
+    display: none;
+  }
+}
+
+.formTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 28px;
+  color: var(--gb-ink-900);
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.formSub {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-400);
+  margin-bottom: 28px;
+}
+
+/* ── Floating-label field ─────────────────────────────────── */
+
+.field {
+  position: relative;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 17px 16px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.fieldLabel {
+  position: absolute;
+  top: -9px;
+  left: 13px;
+  background: var(--gb-warm-white);
+  padding: 0 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+.fieldIcon {
+  color: var(--gb-ink-400);
+  flex: none;
+}
+
+.input {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--gb-ink-700);
+  width: 100%;
+  background: transparent;
+}
+
+.input::placeholder {
+  color: var(--gb-ink-300);
+}
+
+.passwordToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+}
+
+/* ── Remember me ──────────────────────────────────────────── */
+
+.rememberRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  margin: 2px 0 14px;
+}
+
+.checkboxInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checkbox {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 7px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s, color 0.1s;
+}
+
+.checkboxInput:checked + .checkbox {
+  background: var(--gb-green-500);
+  color: #fff;
+}
+
+:global([data-theme="dark"])  .checkboxInput:checked + .checkbox {
+  color: #1b1f2c;
+}
+
+/* ── Submit button ────────────────────────────────────────── */
+
+.button {
+  width: 100%;
+  margin-top: 6px;
+  padding: 15px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-xl);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+:global([data-theme="dark"]) .button {
+  color:#262b3b;
+}
+
+.button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.button:disabled {
+  background: var(--gb-disabled-bg);
+  color: var(--gb-disabled-fg);
+  border-color: var(--gb-line-strong);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Error message ────────────────────────────────────────── */
+
+.error {
+  font-family: var(--gb-font-body);
+  color: var(--gb-error);
+  font-size: 13px;
+  text-align: center;
+  padding: 8px 12px;
+  background: var(--gb-error-bg);
+  border-radius: var(--gb-radius-sm);
+  margin-bottom: 12px;
+}
+
+/* ── Social login ─────────────────────────────────────────── */
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--gb-ink-400);
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--gb-line-strong);
+}
+
+.socialRow {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.socialBtn {
+  flex: 1;
+  height: 54px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+  color: var(--gb-ink-900);
+  transition: transform 0.1s, box-shadow 0.1s;
+  max-width: 70px;
+}
+
+.socialBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.socialG {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: #4e7da8;
+}
+
+.socialBtnFacebook {
+  background: #3b5998;
+}
+
+.socialF {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: #fff;
+}
+
+/* ── Toggle mode link ─────────────────────────────────────── */
+
+.foot {
+  text-align: center;
+  margin-top: 24px;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gb-ink-400);
+}
+
+.toggleBtn {
+  background: none;
+  border: none;
+  color: var(--gb-green-700);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ── Legal text ───────────────────────────────────────────── */
+
+.legal {
+  text-align: center;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gb-ink-300);
+  margin-top: 18px;
+  line-height: 1.5;
+}
+
+.legal b {
+  color: var(--gb-ink-500);
+  font-weight: 700;
+}
+
+/* ── Pro signup badge ─────────────────────────────────────── */
+
+.proBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  background: var(--gb-pastel-mint);
+  color: var(--gb-green-800);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+:global(:root[data-theme="dark"]) .panel {
+  background:
+    repeating-linear-gradient(60deg, rgba(28,28,28,.04) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-60deg, rgba(28,28,28,.04) 0 1px, transparent 1px 26px),
+    #7eb596;
+}
+
+:global(:root[data-theme="dark"]) .panelLogo span {
+  color: #141414;
+}
+:global(:root[data-theme="dark"]) .panelTag {
+  color: #313131;
+}
+:global(:root[data-theme="dark"]) .panelQuote {
+  color: #141414;
+}
+:global(:root[data-theme="dark"]) .panelQuote mark {
+  background: #FBE3A0;
+}

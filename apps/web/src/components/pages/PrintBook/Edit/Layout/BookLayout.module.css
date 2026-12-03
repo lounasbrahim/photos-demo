@@ -1,0 +1,673 @@
+/* ─── Viewport wrapper (scroll container for preview mode) ─────────────────── */
+
+.spreadsViewport {
+  width: 100%;
+  background-color: var(--gb-cream);
+}
+
+/* In preview mode the viewport scrolls horizontally but hides the scrollbar */
+.spreadsViewport_preview {
+  overflow-x: scroll;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.spreadsViewport_preview::-webkit-scrollbar { display: none; }
+
+/* Each spread wrapped in a flex child for preview-mode measurements */
+.spreadWrapper {
+  display: contents; /* invisible wrapper in normal mode */
+}
+
+:global(.layout_preview) .spreadWrapper {
+  /* Each spread = one full viewport slide */
+  width: 100vw;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+  box-sizing: border-box;
+}
+
+/* On desktop the preview shows the spread slightly zoomed out by default.
+   Applied on the (non-motion) wrapper rather than .layoutSpread so it isn't
+   overridden by framer-motion's layout-animation transform. */
+@media (min-width: 1024px) {
+  :global(.layout_preview) .spreadWrapper {
+    transform: scale(0.6);
+    transform-origin: center center;
+  }
+}
+
+/* ─── Spreads grid ────────────────────────────────────────────────────────── */
+
+.spreads {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 60px 80px;
+  background-color: var(--gb-cream);
+}
+
+:global([data-theme="dark"])  .spreads{
+  background: #2b2f40;
+}
+
+/* The scrubbing shrink effect (BookScroller) is applied per-spread, to
+   PageSpread.module.css's .double/.single — NOT here on the whole grid.
+   Scaling this entire (often several-thousand-pixel-tall) container from a
+   single fixed anchor compresses everything toward that one point, so once
+   scrolled far enough the visually-shrunk content no longer reaches the
+   bottom of the still-full-height scrollable area — the viewport shows
+   blank canvas past that point even though scrollTop hasn't maxed out.
+   Scaling each spread around its own center instead leaves every grid row
+   exactly where (and as tall as) it always was — only the content painted
+   inside each row shrinks — so scrolling always keeps showing (small)
+   pages, never a dead zone, at any scroll position. */
+
+/* Dedicated sort mode class applied directly on .spreads */
+.spreads_sort {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 60px 15px;
+}
+
+.sortMobileMessage {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  /* Sticky to the top of .bookEditor (its own scrolling ancestor — the
+     header lives outside that scroll region entirely, so top:0 here
+     already lands right under it) instead of sitting inline as .spreads'
+     first grid row — it used to scroll away with the pages and butt
+     straight up against the first row with no breathing room. Its own
+     background (matching .spreads') is what keeps scrolled-up pages from
+     showing through while it's pinned there. */
+  :global(.layout_sort) .sortMobileMessage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: var(--gb-neutral-500);
+    text-align: center;
+    width: 100%;
+    top: 0;
+    z-index: 90;
+    background: var(--gb-cream);
+    margin-top: -25px;
+  }
+
+  :global([data-theme="dark"]) :global(.layout_sort) .sortMobileMessage {
+    background: #2b2f40;
+  }
+}
+
+
+@media (max-width: 1024px) {
+  :global(:is(.layout_edit, .layout_editPage, .layout_editSlot, .layout_sort)) .spreads {
+    padding-bottom: 60px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :global(.layout_sort) .spreads {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+:global(.layout_preview) .spreads {
+  display: flex;
+  padding-bottom: 0;
+  gap: 0;
+  cursor: grab;
+  width: max-content;
+}
+:global(.layout_preview) .spreads:active { cursor: grabbing; }
+
+.layoutSpread {
+  position: relative;
+  top: 0;
+  will-change: transform;
+}
+
+:global(.layout_preview) .layoutSpread {
+  width: 100%;
+}
+
+:global(.layout_preview) .layoutSpread_frontCover { margin-right: 0; }
+:global(.layout_preview) .layoutSpread_backCover  { margin-left: 0; }
+:global(.layout_preview) .layoutSpread_cover      { margin-right: 0; margin-left: 0; }
+
+/* ─── Combined cover spread (CoverSpread) ────────────────────────────────
+   Back cover, spine, and front cover rendered together as one wraparound
+   spread, edge to edge — same recipe as CoverEditorScreen's own
+   .previewCoverBlock/.previewSpine (mobile's dedicated cover screen), just
+   full-size and always-visible instead of a scroll-snapped 85%-wide slide
+   for one side at a time. */
+.coverSpreadRow {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  /* One soft ambient shadow around the whole unfolded block (same recipe
+     as CoverEditorScreen's .previewCoverBlock) instead of each cover's own
+     BookPage.module.css box-shadow, which — kept per-side — read as two
+     separate floating cards glued together rather than one continuous
+     printed sheet. */
+  filter: drop-shadow(0 8px 24px rgba(28, 28, 28, 0.16)) drop-shadow(0 2px 6px rgba(28, 28, 28, 0.08));
+}
+
+.coverSpreadRow > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Flatten each cover's own card chrome (border/radius/shadow) — see
+   BookPage.module.css's .page — so back cover, spine, and front cover read
+   edge to edge as one flat sheet, matching CoverEditorScreen's own
+   .previewCanvas_flat. */
+.coverSpreadRow :global(.book-page) {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The spine itself. Width is a fixed on-screen size set inline from
+   Spreads.tsx's CoverSpread — 20px hardcover / 13.85px softcover in this
+   main canvas, not proportional to the physical spine.width mm value;
+   height comes for free from .coverSpreadRow's align-items: stretch.
+   EditorPageLayout's own spine zone, dashed fold guide, and safe-zone
+   clamping are hidden on both covers here (hideSpine) in favour of this
+   single strip, so the title reads as one centred spine instead of two
+   off-centre halves.
+   Default here is the hardcover look: raised above the flattened covers
+   (z-index) with a shadow on *both* edges — the same fold-crease/raised-
+   ridge look as a real hardcover spine's gutter (matches front backs.png).
+   .coverSpine_soft (below) dials that back for softcover, whose
+   perfect-bound spine is glued flat against the pages, not a rigid raised
+   ridge. */
+.coverSpine {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  container-type: size;
+  box-shadow:
+    /* Cast onto the neighbouring covers on each side — the "raised ridge"
+       half of the look. */
+    -3px 0 5px -3px rgba(28, 28, 28, 0.11),
+    3px 0 5px -3px rgba(28, 28, 28, 0.11),
+    /* Crease definition within the spine's own bounds. */
+    inset 4px 0 6px -4px rgba(28, 28, 28, 0.14),
+    inset -4px 0 6px -4px rgba(28, 28, 28, 0.14);
+  transition: background-color 0.25s ease;
+}
+
+/* The spine's own title — same text as the front cover's cream-margin
+   primary line (a real book's spine still carries the title for shelf ID),
+   small and centred, independent of that bigger cream-margin display. */
+.coverSpineSimpleText {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  writing-mode: vertical-rl;
+  transform: translate(-50%, -50%) rotate(180deg);
+  /* font-family/font-weight deliberately NOT set here — this class lands
+     directly on PrintBookText's own outer div, and a declaration made
+     directly on an element always beats one inherited from an ancestor, so
+     hardcoding either here would silently defeat the dynamic fontFamily/
+     fontWeight the parent wrapper sets from page.fontFamily/fontWeight
+     (Spreads.tsx). Left to inherit instead. */
+  font-size: 2.215cqh;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  max-height: 88%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Softcover: no raised-ridge cast onto the covers (it isn't rigid enough to
+   shadow its neighbours) — just a faint crease marking the glued fold. */
+.coverSpine_soft {
+  box-shadow:
+    /* Very light cast onto the neighbouring covers — just enough to read
+       as a seam, nowhere near hardcover's raised-ridge shadow. */
+    -2px 0 3px -2px rgba(28, 28, 28, 0.06),
+    2px 0 3px -2px rgba(28, 28, 28, 0.06),
+    inset 2px 0 3px -2px rgba(28, 28, 28, 0.12),
+    inset -2px 0 3px -2px rgba(28, 28, 28, 0.12);
+}
+
+/* ─── Cover's cream-band overlay (coverPolaroid4 only) ───────────────────
+   Wraps BookPage (front and back) so the band/text overlay below can
+   position against the cover's own box, unaffected by PageLabel's caption
+   sitting below it. */
+.coverCanvas {
+  position: relative;
+  width: 100%;
+  /* Explicit aspect-ratio set inline from Spreads.tsx (matches BookPage's
+     own — not square for every format, e.g. 21x27 vs 21x21) gives this
+     element a size independent of its BookPage child, which is what makes
+     it safe to use as a `container-type: size` query container below
+     without collapsing to zero height. */
+  container-type: size;
+}
+
+/* A normal horizontal row, rotated as a whole — simpler and more
+   predictable than writing-mode:vertical-rl (which rotates individual
+   glyphs and has its own quirks). rotate(-90deg): the pre-rotation RIGHT
+   edge ends up on top, and normal left-to-right text reads bottom-to-top —
+   both matching what was asked, with no extra flip needed. Its own solid
+   cream background (set inline from Spreads.tsx, matching the spine's own
+   colour) rather than relying on the texture image having a cream margin
+   baked in — the background texture is now the same plain repeating
+   flower2 pattern on both front and back, with this band painted on top. */
+.coverCreamTextRotator {
+  position: absolute;
+  top: 50%;
+  left: 8.05%;
+  /* 100cqh, not 100% — this needs to equal .coverCanvas's actual HEIGHT
+     (post-rotation this axis becomes the band's visual height), not its
+     width, so non-square formats (21x27) don't leave a gap top/bottom. */
+  width: 100.05cqh;
+  height: 20%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  container-type: size;
+  z-index: 1;
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+/* Back cover's own copy of the same band — same size/position rule
+   (mirrored to the back's own spine-adjacent edge, which is the RIGHT side
+   per EditorPageLayout's own front/back spine-clamp convention), just
+   without any text content, purely decorative continuity across the
+   spine. */
+.coverCreamBand {
+  position: absolute;
+  top: 50%;
+  right: 8.05%;
+  /* 100cqh — see .coverCreamTextRotator's own comment. */
+  width: 100.05cqh;
+  height: 20%;
+  transform: translate(50%, -50%) rotate(-90deg);
+  z-index: 1;
+}
+
+/* Left in the pre-rotation row (→ bottom after rotate(-90deg)). */
+.coverCreamTextSecondary {
+  flex: 0 0 40%;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  overflow: hidden;
+}
+
+/* Right in the pre-rotation row (→ top after rotate(-90deg)). */
+.coverCreamTextPrimary {
+  flex: 0 0 60%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.coverCreamText {
+  /* The zone (.coverCreamTextRotator) is rotated for *layout* (which zone
+     lands on top/bottom) — empirically that alone read top-to-bottom, the
+     opposite of what was asked, so this extra 180° flips the character
+     order back to bottom-to-top without moving the zone itself (rotating
+     in place, around its own centred position). */
+  transform: rotate(0deg);
+  /* font-family/font-weight intentionally not set here either — same
+     reasoning as .coverSpineSimpleText above, inherits from the rotator
+     wrapper's dynamic style instead. */
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ~70px @ 96dpi (18.52mm) against the rotator's own pre-rotation height
+   (36mm-equivalent) — cqh rather than a literal px, so it scales with
+   canvas zoom instead of overflowing/vanishing at different render sizes
+   the way an unscaled fixed size did on the (much narrower) spine. */
+.coverCreamTextPrimary .coverCreamText {
+  font-size: 51.4cqh;
+}
+
+.coverCreamTextSecondary .coverCreamText {
+  font-size: 22cqh;
+}
+
+:global(.layout_sort) .layoutSpread {
+  pointer-events: auto;
+  cursor: grab;
+  /* Allow vertical scrolling but prevent horizontal swipe conflicts and allow long-press drag */
+  touch-action: pan-y;
+}
+:global(.layout_sort) .layoutSpread:active {
+  cursor: grabbing;
+}
+.layoutSpread > * { opacity: 1; transition: opacity 0.25s ease; }
+
+.layoutSpread_dragging::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2.5px dashed var(--gb-green-500);
+  background: rgba(127, 180, 150, 0.15);
+  border-radius: var(--gb-radius-md);
+}
+.layoutSpread_dragging > * { opacity: 0; }
+
+:global(.layout_sort) .spreads:not(:global(.is-animating)) .layoutSpread_nonSortable {
+  opacity: 0.5;
+}
+
+/* The one page "More options → Move" (mobile per-page editor) was invoked
+   from — same dashed-outline language as .layoutSpread_dragging's own
+   drop-target ring, so it reads as part of the same Sort-mode vocabulary,
+   just marking a single page instead of a whole spread. Pulses gently so
+   it stays noticeable while scrolling past it looking for a destination. */
+.page_moveHighlighted {
+  position: relative;
+  z-index: 3;
+  border-radius: var(--gb-radius-sm);
+  animation: pageMoveHighlightPulse 1.6s ease-in-out infinite;
+}
+.page_moveHighlighted::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2.5px dashed var(--gb-green-500);
+  border-radius: var(--gb-radius-md);
+  pointer-events: none;
+}
+@keyframes pageMoveHighlightPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+
+/* ─── Spine Logic ─────────────────────────────────────────────────────────── */
+
+.page_left {
+  position: relative;
+  z-index: 1;
+}
+
+/* Perfect alignment: remove right border and only add bottom shadow */
+.page_left :global(.book-page) {
+  border-right: none;
+  box-shadow: 0 2px 4px rgba(28, 28, 28, 0.12), 0 20px 40px -14px rgba(28, 28, 28, 0.35);
+}
+
+:global([data-theme="dark"]) .page_left :global(.book-page) {
+  border: none;
+  border-right: 1px solid rgba(28, 28, 28, 0.12);
+}
+
+.page_right {
+  position: relative;
+  z-index: 2; /* Right page is on top to show its left border as the spine */
+}
+
+/* Perfect alignment: left border becomes the shared 2px spine */
+.page_right :global(.book-page) {
+  box-shadow: 0 2px 4px rgba(28, 28, 28, 0.12), 0 20px 40px -14px rgba(28, 28, 28, 0.35);
+}
+
+:global([data-theme="dark"]) .page_right :global(.book-page) {
+  border: none;
+  border-left: 1px solid rgba(28, 28, 28, 0.12);
+}
+
+/* Gutter shadow: a real open book's binding casts a soft shadow onto both
+   facing pages near the crease, not just a hairline border between them —
+   widened from a flat 1px divider into a fading gradient on each side. */
+.page_left::after {
+  content: "";
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 28px;
+  background: linear-gradient(to left, rgb(204 204 204 / 6%), rgb(15 15 15 / 0%) 100%);
+  pointer-events: none;
+  z-index: 11;
+}
+
+.page_right::after {
+  content: "";
+  position: absolute;
+  bottom: 0; 
+  width: 28px;
+  background: linear-gradient(to right, rgb(155 155 155 / 6%), rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 11;
+}
+
+.previewControls {
+  position: fixed;
+  top: calc(50% + var(--photo-top-bar-height, 64px) / 2);
+  left: 16px;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.previewBtn {
+  pointer-events: all;
+  width: 48px;
+  height: 48px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-green-500);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.previewBtn:hover:not(:disabled) { background: var(--gb-cream); }
+.previewBtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.previewBtn:disabled { opacity: 0.3; cursor: not-allowed; box-shadow: none; border-color: var(--gb-line-strong); }
+
+.previewControls_shared {
+  top: 50%;
+  left: 20px;
+  right: 20px;
+}
+
+.previewControls_nextOnly {
+  justify-content: flex-end;
+}
+
+.previewControls_prevOnly {
+  justify-content: flex-start;
+}
+
+/* ─── Preview comments button ────────────────────────────────────────────── */
+
+/* Floating top-right circle — was shared with a standalone PreviewCloseButton
+   (removed: PrintBookView's own header already shows a Close button in
+   preview mode, on every width, so that floating one was a redundant
+   second Close), kept here as PreviewCommentsButton's own base look since
+   nothing else in this module defines that shape.
+   `position: fixed` means this doesn't get global.css's own
+   `body { padding-top: var(--safe-top) }` (fixed elements aren't in
+   flow) — without adding it here too, this floats too high on native and
+   overlaps the header's own Continue button instead of sitting below it.
+   .scrubberWrap's matching top offset (below) needs the same addition to
+   stay aligned with this button, per its own comment. */
+.previewCloseBtn {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--photo-top-bar-height, 64px) + var(--book-share-chrome-height, 0px) + 16px);
+  right: 16px;
+  z-index: calc(var(--photo-z-index-header, 100) + 1);
+  width: 40px;
+  height: 40px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+.previewCloseBtn:hover { background: var(--gb-cream); }
+.previewCloseBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* Comments access for a locked book's forced preview mode (see
+   PreviewCommentsButton's own doc) — desktop hidden since PrintBookView's
+   own header already has a Comments button there. */
+.previewCommentsBtn {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .previewCommentsBtn {
+    display: none;
+  }
+}
+
+.previewCommentsBadge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  border: 2px solid var(--gb-white);
+}
+
+:global([data-theme="dark"]) .previewCommentsBadge {
+  color: #262b3b;
+}
+
+/* ─── Preview mode toggle (Défilement / Livre) ──────────────────────────── */
+
+/* Always a bare flex child of the shared .previewBottomBar card now (see
+   that class' own doc just below) — no standalone position/chrome of its
+   own at any width any more. flex:none keeps it at its own natural
+   (already-compact-below-480px, see .viewModeBtn's own media query) size
+   instead of stretching, so .scrubberWrap is what shrinks to fit whatever
+   room is left on a narrow screen. */
+.viewModeToggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+/* Divider only when the scrubber is also present (BookFlipView.tsx's own
+   PageScrubber briefly disappears mid-flip, see its `flip` doc) — a lone
+   toggle with nothing beside it to divide from doesn't need one. */
+.viewModeToggle:not(:only-child) {
+  padding-left: 14px;
+  border-left: var(--gb-stroke) solid var(--gb-line-strong);
+}
+
+/* Shared card merging the page scrubber + this toggle side by side into
+   one designed cluster at every width — genuinely global (unscoped), not a
+   CSS-modules-local class: BookFlipView.module.css also needs to reach it
+   from its own separate module scope (to strip .scrubberWrap's own
+   position/chrome once nested inside it), which a locally-scoped class
+   here couldn't be referenced from at all. Capped to the viewport width
+   (minus a margin) so it never overflows a narrow phone screen —
+   .scrubberWrap's own flex:1/min-width:0 is what actually shrinks to make
+   room there, not this. */
+:global(.previewBottomBar) {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  /* .scrubberWrap (flex:1) fills all remaining space whenever it's
+     mounted, so this has no effect then — but BookFlipView.tsx's own
+     PageScrubber unmounts for the duration of each page flip (see its
+     `flip` doc), leaving .viewModeToggle (flex:none) as the sole child.
+     Without this, that child falls back to sitting at the flex-start
+     edge instead of staying where the scrubber used to push it, visibly
+     jumping left on every flip and back right once it remounts. */
+  justify-content: flex-end;
+  gap: 14px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 8px 8px 8px 20px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.viewModeBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: var(--gb-radius-pill);
+  background: transparent;
+  color: var(--gb-ink-900);
+  font-family: var(--gb-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.viewModeBtn:hover { background: var(--gb-cream); }
+
+.viewModeBtn_active,
+.viewModeBtn_active:hover {
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+  border: 2px solid var(--gb-ink-900)
+}
+
+@media (max-width: 480px) {
+  .viewModeBtn span {
+    display: none;
+  }
+  .viewModeBtn {
+    padding: 10px;
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+  }
+}

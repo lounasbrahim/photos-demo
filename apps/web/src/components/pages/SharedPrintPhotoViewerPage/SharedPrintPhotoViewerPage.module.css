@@ -1,0 +1,121 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  background: #141414;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+
+.counter {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-white);
+}
+
+.closeBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-pastel-pink);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease, background 150ms ease;
+}
+
+.closeBtn:hover {
+  background: #f4c9d8;
+}
+
+.closeBtn:active {
+  transform: scale(0.92);
+}
+
+.photoContainer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 40px;
+}
+
+/* PrintFrameVisual's own root fills width:100%/height:100% of whatever
+   already-sized box it's given (see its own doc comment) — this is that
+   box. Its actual pixel width/height come from an inline style
+   (SharedPrintPhotoViewerPage.tsx's own fitFrame(), a ResizeObserver-
+   measured "contain within .photoContainer" computation), not CSS
+   aspect-ratio/max-width/max-height: those don't reliably size a *non-
+   replaced* element the way they do a plain <img> (a bare div has no
+   intrinsic size of its own to clamp — see fitFrame's own comment for why
+   that silently collapsed this to zero size). position:relative is the
+   containing block PrintFrameVisual's own absolutely-positioned children
+   (the photo, polaroid mat, caption row) resolve against. */
+.bigFrame {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  background: #000;
+}
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 52px;
+  height: 52px;
+  border-radius: var(--gb-radius-pill);
+  background: transparent;
+  border: none;
+  color: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 150ms ease;
+  z-index: 10;
+}
+
+.navBtn:hover {
+  background: var(--gb-ink-700);
+  color: white;
+  transform: translateY(-50%) scale(1.06);
+  border: 2px solid var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm, 6px 6px 0 var(--gb-ink-900));
+}
+
+.navBtn:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.prevBtn {
+  left: 24px;
+}
+
+.nextBtn {
+  right: 24px;
+}
+
+@media (max-width: 768px) {
+  .photoContainer {
+    padding: 20px;
+  }
+
+  .navBtn {
+    display: none;
+  }
+}

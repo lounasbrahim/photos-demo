@@ -1,0 +1,243 @@
+.root {
+  min-height: 100vh;
+  background: var(--gb-cream);
+}
+
+/* Sits above PrintUnitEditorPageEditable's own chrome (see the .tsx's own
+   comment) — a soft, dismissible heads-up, not a blocking modal, since
+   server-side locking is the real guard regardless of whether this is seen. */
+.remoteUpdateBanner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--gb-ink-900, #1c1c1c);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--gb-radius-pill);
+  max-width: calc(100vw - 32px);
+}
+
+.remoteUpdateBanner button {
+  flex: none;
+  background: var(--gb-green-600);
+  border: none;
+  border-radius: var(--gb-radius-pill);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.header {
+  padding: 20px 24px 12px;
+  text-align: center;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--gb-ink-900);
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  color: var(--gb-ink-500);
+}
+
+/* Wraps the card's own Link (navigates to the big single-print viewer) and
+   PhotoFeedbackBadges (overlay layout — absolutely positioned corner
+   badges, see its own .overlay CSS) — position:relative here is what makes
+   this the containing block those badges resolve against, same as
+   SharedAlbumPage's own .photoCard. */
+.cardTile {
+  position: relative;
+}
+
+.cardLink {
+  display: block;
+  width: 100%;
+}
+
+/* Passed as PhotoFeedbackBadges' own opt-in className (see its doc comment
+   on that prop) — merged onto each *bare* heart/comment icon (transparent
+   background, plain white glyph), not the row as a whole. A polaroid
+   print's white/cream caption mat sits directly under this overlay's
+   bottom-right corner, so without this a bare icon renders all but
+   invisible against it. Just a background color: .heartBtn/.iconBtn
+   already size/round themselves (28x28, pill radius). */
+.badgesBackdrop {
+  /* !important: this and .heartBtn/.iconBtn's own transparent base both
+     have single-class specificity, so which one wins depends on which CSS
+     module happens to bundle later — not something to leave to chance for
+     an override whose entire job is beating that base value. */
+  background: rgba(20, 20, 20, 0.45) !important;
+}
+
+/* PrintFrameVisual's own root fills width:100%/height:100% of whatever
+   already-sized box it's given — see PrintUnitLockedView.module.css's own
+   .lockedFrameSizer (identical role, just duplicated here since this page
+   doesn't share that CSS module): aspect-ratio (set inline, per-card
+   cardRatio) gives it a real height to fill, position:relative gives
+   PrintFrameVisual's own absolutely-positioned children something to
+   resolve against. */
+.frameSizer {
+  position: relative;
+  width: 100%;
+}
+
+.errorRoot {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-cream);
+  padding: 24px;
+}
+
+/* Password gate — its own small card inside .errorRoot's centered
+   full-height wrapper, rather than EmptyPage's illustration/title recipe
+   (that one's for a dead-end state; this one is recoverable, so it needs
+   an actual form, not just a message). */
+.passwordGate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 32px 24px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg, var(--gb-radius-md));
+  box-shadow: var(--gb-shadow-sm);
+  text-align: center;
+}
+
+.passwordGateTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+  margin: 0;
+}
+
+.passwordGateHint {
+  color: var(--gb-ink-500);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+/* Same floating-label field as the login form (HomePage.module.css's own
+   .field/.fieldLabel/.fieldIcon/.input/.passwordToggle) — copied here
+   rather than shared since CSS Modules scope per file. The label's cutout
+   background matches .passwordGate's own background (var(--gb-white)) so
+   it visually notches through the field's top border onto the card
+   surface behind it. */
+.passwordField {
+  position: relative;
+  width: 100%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 13px 14px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.passwordFieldLabel {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  background: var(--gb-white);
+  padding: 0 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+.passwordFieldIcon {
+  color: var(--gb-ink-400);
+  flex: none;
+}
+
+.passwordFieldInput {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-700);
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.passwordFieldInput::placeholder {
+  color: var(--gb-ink-300);
+}
+
+.passwordFieldToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+}
+
+.passwordGateError {
+  color: #922b21;
+  font-size: 12.5px;
+  margin: 0;
+}
+
+.passwordGateSubmit {
+  width: 100%;
+  padding: 10px 20px;
+  margin-top: 4px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.passwordGateSubmit:hover {
+  background: var(--gb-green-600);
+}
+
+.errorMessage {
+  margin-top: -10px;
+  margin-bottom: 0;
+  color: var(--gb-ink-500);
+  max-width: 320px;
+  line-height: 1.5;
+  text-align: center;
+}

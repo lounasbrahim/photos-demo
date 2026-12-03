@@ -1,0 +1,209 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: transparent;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 340px;
+  max-height: 480px;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold, 2.5px) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow);
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Mobile sheet ────────────────────────────────────────────────────
+   Below 480px, NotificationBell renders the sheet markup further down
+   this file instead of .dropdown — a real slide-up transition + blurred
+   backdrop, same recipe as the app's other mobile sheets (ShareBookModal,
+   AlbumPage's "more options", ...), rather than the old CSS-only
+   repositioning with no transition or blur at all. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold, 2.5px) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: var(--gb-radius-lg);
+  border-top-right-radius: var(--gb-radius-lg);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* Same framer-motion touch-action fix as the app's other mobile sheets —
+     see CreateClientProductModal.module.css for the full explanation. */
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+  flex: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+  margin: 0;
+}
+
+.markReadBtn {
+  font-family: var(--gb-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gb-green-600);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--gb-radius-sm);
+  transition: background 0.2s;
+}
+
+.markReadBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.item {
+  display: flex;
+  padding: 16px 20px;
+  gap: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid var(--gb-line);
+  align-items: flex-start;
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.item:hover {
+  background: var(--gb-cream);
+}
+
+.iconWrapper {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--gb-ink-900);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.itemTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  line-height: 1.2;
+}
+
+.unreadDot {
+  width: 8px;
+  height: 8px;
+  background: var(--gb-green-500);
+  border: 1.5px solid var(--gb-outline);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.itemDescription {
+  font-family: var(--gb-font-body);
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  line-height: 1.4;
+  margin: 0 0 4px 0;
+}
+
+.itemDate {
+  font-family: var(--gb-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gb-ink-300);
+}
+
+.chevron {
+  color: var(--gb-ink-300);
+  margin-top: 4px;
+}
+
+.viewAllBtn {
+  padding: 14px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  background: var(--gb-white);
+  border: none;
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.viewAllBtn:hover {
+  background: var(--gb-green-50);
+  color: var(--gb-green-700);
+}

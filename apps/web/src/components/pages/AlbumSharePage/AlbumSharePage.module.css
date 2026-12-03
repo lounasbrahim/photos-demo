@@ -1,0 +1,181 @@
+.container {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 24px var(--text-padding);
+  box-sizing: border-box;
+}
+
+.heading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ds-color-blue-grey-700, #1a2a4a);
+}
+
+.subtitle {
+  color: #666;
+  margin: 0 0 28px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.permissionsSection {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24px;
+}
+
+/* Matches the design system's switch (.wtoggle/.wtoggle__knob in
+   design/Design System/app/web/hikayabook-web.css, used by the "Nouveau
+   client" modal) — 52x30 pill track, 22x22 bordered knob sliding between
+   left:2px and left:24px. This page keeps its own blue accent for "on"
+   (matching createBtn/renewBtn elsewhere here) rather than the design
+   system's green, which is specific to the gb-token pages. */
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+/* Clickable — same toggle as the switch it sits beside, see this class'
+   own onClick at each call site — not just a passive caption for it. */
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+
+.wtoggle {
+  flex: none;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid #ccc;
+  background: var(--ds-color-brand-blue-blast, #0034cc);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wtoggle[data-checked="false"] {
+  background: #e6e6e6;
+}
+
+.wtoggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--ds-color-blue-50, #f0f4ff);
+}
+
+.wtoggleKnob {
+  position: absolute;
+  top: 2px;
+  left: 24px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 1px solid #ccc;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: left 0.15s;
+}
+
+.wtoggle[data-checked="false"] .wtoggleKnob {
+  left: 2px;
+}
+
+.createBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--ds-color-brand-blue-blast, #0034cc);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+.createBtn:hover:not(:disabled) {
+  background: var(--ds-color-blue-700, #0029a3);
+}
+
+.createBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.linkSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.linkBox {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.linkInput {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  background: var(--ds-color-blue-50, #f0f4ff);
+  color: #333;
+  outline: none;
+  min-width: 0;
+}
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.copyBtn:hover {
+  background: #f5f5f5;
+}
+
+.renewBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s;
+}
+
+.renewBtn:hover:not(:disabled) {
+  color: var(--ds-color-brand-blue-blast, #0034cc);
+}
+
+.renewBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

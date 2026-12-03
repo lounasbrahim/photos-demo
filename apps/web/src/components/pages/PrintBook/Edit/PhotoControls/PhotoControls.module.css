@@ -1,0 +1,55 @@
+@media (max-width: 1023px) {
+  .controls_mobile {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    margin: 0; border: none; padding: 0;
+    background: transparent;
+  }
+}
+
+@media (min-width: 1024px) {
+  .controls_desktop {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    padding: 8px;
+    transition: opacity 0.25s 250ms;
+    /* This section covers the whole slot (inset: 0), so without this, its
+       own onClick's stopPropagation (this file's own .tsx) swallowed every
+       click anywhere on a filled slot — not just on its buttons — even
+       fully invisible (opacity: 0 alone doesn't stop hit-testing). That hid
+       clicks reaching PrintBookPhoto's own onClick entirely for any slot
+       that already has a photo (selectedSlot's border/delete button,
+       page-selection, etc. never fired). .btn below still re-enables
+       pointer-events on hover so the buttons themselves keep working, and
+       clicking one still bubbles up through this section to hit its own
+       stopPropagation — pointer-events: none only affects hit-testing on
+       this element's own box, not events already landing on a child. */
+    pointer-events: none;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: var(--gb-stroke) solid var(--gb-outline);
+    border-radius: var(--gb-radius-pill);
+    background: var(--gb-white);
+    color: var(--gb-ink-700);
+    cursor: pointer;
+    pointer-events: none;
+    box-shadow: var(--gb-shadow-sm);
+    transition: background 0.15s;
+  }
+
+  .btn:hover { background: var(--gb-green-50); }
+}

@@ -1,0 +1,938 @@
+/* flex-shrink: 0 — #root (the app's top-level scaffold) is itself a fixed
+   100vh flex column, so without this, this being one of its flex items
+   left it fair game to get squeezed down to fit that 100vh box (flex-
+   shrink defaults to 1), instead of growing past one viewport and letting
+   the page scroll normally. That squeeze was invisible before .hero grew
+   to a full 100vh (it just quietly ate a little of everything's height);
+   at 100vh it made .hero collapse all the way down to its own min-height
+   floor. */
+.container {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Empty-album fallback (title/permission text/EmptyPage) — plainly inset,
+   full width, no centered reading column (that "narrow" treatment is gone;
+   the action bar below the hero carries this text for every album that
+   actually has photos). Its own top padding replaces .container's removed
+   one (the hero needs to sit flush against the page's true top edge, but
+   this text-only fallback still needs breathing room above it). */
+.emptyState {
+  width: 100%;
+  padding: 32px var(--text-padding) 0;
+}
+
+/* Separates the title/subtitle from the gallery below — full page
+   width, no left/right padding (.container itself has no max-width). */
+.headerDivider {
+  width: 100%;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  margin-bottom: 8px;
+}
+
+.errorRoot {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Password gate — its own small card inside .errorRoot's centered
+   full-height wrapper, rather than EmptyPage's illustration/title recipe
+   (that one's for a dead-end state; this one is recoverable, so it needs
+   an actual form, not just a message). Same recipe as
+   SharedPrintPage.module.css's own copy. */
+.passwordGate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 32px 24px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg, var(--gb-radius-md));
+  box-shadow: var(--gb-shadow-sm);
+  text-align: center;
+}
+
+.passwordGateTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+  margin: 0;
+}
+
+.passwordGateHint {
+  color: var(--gb-ink-500);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+/* Same floating-label field as the login form (HomePage.module.css's own
+   .field/.fieldLabel/.fieldIcon/.input/.passwordToggle) — copied here
+   rather than shared since CSS Modules scope per file. The label's cutout
+   background matches .passwordGate's own background (var(--gb-white)) so
+   it visually notches through the field's top border onto the card
+   surface behind it. */
+.passwordField {
+  position: relative;
+  width: 100%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 13px 14px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.passwordFieldLabel {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  background: var(--gb-white);
+  padding: 0 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+.passwordFieldIcon {
+  color: var(--gb-ink-400);
+  flex: none;
+}
+
+.passwordFieldInput {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-700);
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.passwordFieldInput::placeholder {
+  color: var(--gb-ink-300);
+}
+
+.passwordFieldToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+}
+
+.passwordGateError {
+  color: #922b21;
+  font-size: 12.5px;
+  margin: 0;
+}
+
+.passwordGateSubmit {
+  width: 100%;
+  padding: 10px 20px;
+  margin-top: 4px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.passwordGateSubmit:hover {
+  background: var(--gb-green-600);
+}
+
+.errorMessage {
+  text-align: center;
+  color: var(--gb-ink-500);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ─── Cover hero ─────────────────────────────────────────────────
+   Full-bleed cover photo with the title/date overlaid, like a
+   photographer-portfolio gallery's cover screen. Edge-to-edge — no
+   max-width, no radius/border — a true full-bleed cover, not a card.
+   Full 100vh on desktop — there's no action bar under it anymore (upload/
+   remove live in the fixed FAB stack instead, see .fabStack below), so
+   nothing needs the old ~93px reserved underneath it. Mobile keeps a
+   shorter vh/px cap instead — see the media query below. */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 560px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .hero {
+    height: min(85vh, 700px);
+    min-height: 420px;
+  }
+
+  .heroStudio {
+    bottom: 28px;
+  }
+}
+
+/* Separate, oversized layer eased/translated on scroll (see the rAF loop
+   in the component) — the cover scrolls slower than the page around it
+   instead of at the same 1:1 rate. -15%/130% gives it enough buffer
+   above/below .hero's own edges that the max translate (capped at 15% of
+   .hero's height once fully scrolled past) never reveals empty space at
+   the bottom. Its own overflow:hidden clips .heroImageZoom's scale
+   animation below, so the zoom never bleeds past .heroImage's buffer
+   either. */
+.heroImage {
+  position: absolute;
+  top: -15%;
+  left: 0;
+  right: 0;
+  height: 130%;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* Slow, subtle continuous zoom — plays once on load, independent of
+   scroll (a separate element/transform from .heroImage's own scroll-
+   driven translate above, so the two don't fight over the same CSS
+   property). Reads as a living, considered cover rather than a static
+   photo, the way a lot of modern portfolio/wedding sites treat their
+   hero image. */
+.heroImageZoom {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  transform-origin: center;
+  animation: heroZoom 20s ease-out forwards;
+  will-change: transform;
+}
+
+@keyframes heroZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroImageZoom {
+    animation: none;
+  }
+}
+
+/* Warm, low-contrast wash rather than a flat black gradient — reads like
+   candlelight instead of a corporate "darken for text legibility" overlay.
+   Slightly lifted at the very top too (a thin veil, not just the bottom
+   third) so the kicker line above the title stays readable over a bright
+   sky/dress without needing its own text-shadow to do all the work. A
+   second, radial layer vignettes the corners — same warm tone — so the eye
+   settles on the centered text instead of the frame edges. */
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 85% at 50% 42%, rgba(20, 12, 8, 0) 50%, rgba(15, 9, 6, 0.4) 100%),
+    linear-gradient(
+      180deg,
+      rgba(35, 24, 18, 0.22) 0%,
+      rgba(35, 24, 18, 0.06) 30%,
+      rgba(35, 24, 18, 0.1) 55%,
+      rgba(28, 18, 14, 0.58) 100%
+    );
+}
+
+/* Faint film-grain texture over the whole cover — a photography-editorial
+   touch (real texture, not a perfectly smooth digital gradient) that reads
+   as warmer and more considered than a flat photo + overlay. Low opacity,
+   blended so it only breaks up flat areas rather than muddying the photo. */
+.heroGrain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Thin inset border + delicate corner brackets — the "viewfinder"/
+   invitation-card frame around the whole cover. Desktop only: on a phone's
+   already-tight hero it would just eat into the text's own breathing room. */
+.heroFrame {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .heroFrame {
+    display: block;
+    position: absolute;
+    inset: 28px;
+    z-index: 1;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+  }
+}
+
+.heroFrameCorner {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.heroFrameCorner_tl {
+  top: -1px;
+  left: -1px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.heroFrameCorner_tr {
+  top: -1px;
+  right: -1px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.heroFrameCorner_bl {
+  bottom: -1px;
+  left: -1px;
+  border-right: none;
+  border-top: none;
+}
+
+.heroFrameCorner_br {
+  bottom: -1px;
+  right: -1px;
+  border-left: none;
+  border-top: none;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 24px;
+  max-width: 760px;
+}
+
+/* Fade-up entrance, staggered per element — the cover reveals itself like
+   an invitation being opened rather than snapping in with the rest of the
+   page. Each element's own animation-delay (below) sequences the reveal:
+   kicker, then title, then divider, then count, then the button. */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroKicker,
+  .heroTitle,
+  .heroDivider,
+  .heroPhotoCount,
+  .heroCta {
+    animation: none !important;
+  }
+}
+
+/* Small tracked eyebrow above the title — the quiet "invitation card"
+   convention (a tiny label above the honoree names) rather than jumping
+   straight into a big headline. Flanked by short hairlines (its own
+   ::before/::after, laid out via the inline-flex row) instead of standing
+   alone. */
+.heroKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 0 0 18px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.05s;
+}
+
+.heroKicker::before,
+.heroKicker::after {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* The cover's centerpiece — an italic serif rather than the app's own bold
+   uppercase sans (that reads as a dashboard header, not an invitation).
+   Cormorant Garamond is the classic wedding-stationery serif: light,
+   high-contrast strokes, elegant at large display sizes. Mixed case (no
+   uppercase transform) so it reads like a name/heading being written out,
+   not a shouted label. */
+.heroTitle {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: clamp(36px, 7vw, 76px);
+  line-height: 1.15;
+  letter-spacing: 0.3px;
+  color: #fff;
+  margin: 0;
+  text-shadow: 0 4px 28px rgba(20, 10, 5, 0.45);
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.16s;
+}
+
+/* Thin rule + diamond — the small flourish that separates the title from
+   the practical "N photos" line below it, borrowed from invitation-card
+   dividers rather than a plain margin gap. */
+.heroDivider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0 16px;
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.32s;
+}
+
+.heroDividerLine {
+  width: 44px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.heroDividerDot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: rgba(255, 255, 255, 0.85);
+  transform: rotate(45deg);
+}
+
+/* Photo count — sits directly under the title, above the "View gallery"
+   button. Smaller and lighter than the title so it reads as a subtitle,
+   not competing with it. Same serif family as the title (not the body
+   sans) so it still reads as part of the invitation, just quieter. */
+.heroPhotoCount {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0 0 32px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.42s;
+}
+
+/* Studio/photographer credit — who shared this gallery, anchored to the
+   cover's bottom edge. Italic serif instead of the old bold tracked sans,
+   so it reads as a soft signature line rather than a badge/label, flanked
+   by the same short hairlines as the kicker above the title so the cover
+   reads as a matched top/bottom pair. */
+.heroStudio {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  color: #fff;
+  opacity: 0.85;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.6s;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .heroStudio {
+    animation: none;
+  }
+}
+
+/* Hairline pill instead of the old sharp-cornered box — softer, closer to
+   an invitation's "RSVP" button than a dashboard action. Lifts slightly on
+   hover, on top of the existing fill/border transition, for a touch more
+   tactility than a flat color swap alone. */
+.heroCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: var(--gb-radius-pill);
+  background: transparent;
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.52s;
+}
+
+.heroCta:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ─── Empty-album title/subtitle ──────────────────────────────── */
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--gb-ink-900);
+  margin: 0 0 6px;
+}
+
+.subtitle {
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  color: var(--gb-ink-500);
+  margin: 0;
+}
+
+/* ─── Empty ──────────────────────────────────────────────────── */
+
+.empty {
+  flex: 1;
+}
+
+/* ─── Photo grid ─────────────────────────────────────────────── */
+
+/* Justified-gallery rows (see justifiedLayout.ts) for the client-facing
+   gallery — a wedding-album-style layout where each row's photos are sized
+   by their own aspect ratio and the row is scaled to fill the container's
+   width exactly: a landscape shot reads wide (often alone in its row),
+   several portrait/square shots share a row. A photo's on-screen size
+   tracks its real orientation instead of being capped by a fixed column
+   width — unlike a CSS multi-column masonry, where a landscape photo in a
+   narrow column renders small and short regardless of its own resolution.
+   (The pro's own AlbumPage grid intentionally stays a uniform CSS grid —
+   there, predictable reading/upload order matters more than this visual
+   effect.) Row/photo sizes are computed in JS (CSS can't know how many
+   photos of these exact ratios fit a row), so width/height come from
+   inline styles; this stylesheet only supplies the constant parts.
+*/
+.grid {
+  width: 100%;
+  /* Deliberately no max-width — this is the one part of the page meant to
+     break out to the full page width instead of following .narrow. */
+  padding: 0 8px;
+  margin-top: 8px;
+}
+
+.row {
+  display: flex;
+}
+
+.photoLink {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.photoCard {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: var(--gb-cream);
+}
+
+.photoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photoPlaceholder {
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-green-100);
+  color: var(--gb-ink-400);
+}
+
+/* ─── Gallery footer ─────────────────────────────────────────────
+   Closing mark under the grid, echoing the hero's own divider/signature
+   motifs (thin lines + diamond, italic serif) so the gallery reads as
+   deliberately finished rather than just running out of photos. The large
+   bottom padding is doing double duty: it's also the clear space the fixed
+   .fabStack pill needs so it never sits on top of the last row — see the
+   component comment. */
+.galleryFooter {
+  width: 100%;
+  padding: 56px var(--text-padding) 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.galleryFooterDivider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.galleryFooterLine {
+  width: 44px;
+  height: 1px;
+  background: var(--gb-line-strong);
+}
+
+.galleryFooterDot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: var(--gb-ink-400);
+  transform: rotate(45deg);
+}
+
+.galleryFooterText {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 21px;
+  letter-spacing: 0.3px;
+  color: var(--gb-ink-700);
+  margin: 0;
+}
+
+.galleryFooterCredit {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gb-ink-400);
+  margin: 0;
+}
+
+.galleryFooterBackTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 9px 18px;
+  border: 1px solid var(--gb-line-strong);
+  border-radius: var(--gb-radius-pill);
+  background: none;
+  color: var(--gb-ink-500);
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.galleryFooterBackTop:hover {
+  color: var(--gb-ink-900);
+  border-color: var(--gb-ink-400);
+  background: var(--gb-cream);
+}
+
+@media (max-width: 768px) {
+  .galleryFooter {
+    padding-top: 40px;
+    padding-bottom: 100px;
+  }
+}
+
+/* ─── Remove-mode photo selection ───────────────────────────────
+   Click-to-toggle selection, same mechanic as the book editor's own
+   RemovablePhotoCell (BookSidebar.tsx) — a red tint over the thumbnail
+   plus a filled check badge once selected, no checkboxes. ───────────── */
+.photoSelectBtn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.photoSelectBtn_selected {
+  box-shadow: inset 0 0 0 3px var(--gb-error, #c0392b);
+}
+
+.redLayer {
+  position: absolute;
+  inset: 0;
+  background: rgba(217, 83, 79, 0.35);
+  pointer-events: none;
+}
+
+.checkBadge,
+.checkBadge_on {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.checkBadge {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.checkBadge_on {
+  background: var(--gb-error, #c0392b);
+  border-color: var(--gb-error, #c0392b);
+  color: #fff;
+}
+
+
+/* ─── Floating scroll/upload buttons ──────────────────────────
+   A single frosted-glass pill floating clear of the corner (not docked
+   flush against it) — quiet icon buttons living inside one soft-shadowed
+   capsule instead of each being its own hard-bordered, hard-shadowed
+   circle like the rest of the app's neo-brutalist buttons. Matches the
+   cover's own quieter, invitation-card register (hairlines, soft shadows)
+   rather than the dashboard chrome underneath it. Appears once scrolled
+   past a comfortable amount — see the scroll-threshold effect in the
+   component — so uploading or getting back to the top doesn't require
+   scrolling all the way back up first. */
+.fabStack {
+  position: fixed;
+  right: 8px;
+  bottom: 8px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: var(--gb-radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 2px solid var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm, 6px 6px 0 #1C1C1C);
+}
+
+:global([data-theme="dark"]) .fabStack {
+  background: rgba(30, 30, 34, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Thin separator between the primary action cluster (upload/remove) and
+   the scroll-to-top button — a quiet way to group them without a second
+   pill or a heavier divider. */
+.fabDivider {
+  width: 1px;
+  height: 22px;
+  flex: none;
+  margin: 0 4px;
+  background: rgba(28, 28, 28, 0.12);
+}
+
+:global([data-theme="dark"]) .fabDivider {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.fabBtn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, transform 0.15s ease;
+}
+
+.fabBtn:hover {
+  background: var(--gb-green-100);
+  color: var(--gb-ink-900);
+}
+
+.fabBtn:active {
+  transform: scale(0.92);
+}
+
+.fabBtn_primary {
+  background: var(--gb-green-500);
+  color: #fff;
+  border: 2px solid var(--gb-ink-900);
+}
+
+.fabBtn_primary:hover {
+  background: var(--gb-green-600);
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white
+   icon above loses all contrast against it there. */
+:global([data-theme="dark"]) .fabBtn_primary {
+  color: #262b3b;
+}
+
+.fabBtn_danger {
+  background: var(--gb-error, #c0392b);
+  color: #fff;
+  border: 2px solid var(--gb-ink-900);
+}
+
+.fabBtn_danger:hover:not(:disabled) {
+  background: var(--gb-error-dark, #a5321f);
+}
+
+.fabBtn_danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* "N selected" pill while actively picking photos to remove — plain text
+   sitting directly inside the glass capsule (no border/shadow of its own)
+   next to the confirm/cancel pair. */
+.fabSelectedCount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  height: 44px;
+  color: var(--gb-ink-700);
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* ─── Full-page drag & drop overlay ───────────────────────────
+   Same recipe as PhotoSelectionModal's "Choose your photos" dialog (the
+   book editor's add-photo modal) — position:fixed here (not absolute)
+   since this covers the whole scrollable page, not a bounded modal box. */
+.dropOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(107, 163, 131, 0.65);
+  text-shadow: 1px 1px #9e9696;
+  backdrop-filter: blur(1px);
+  pointer-events: none;
+}
+
+.dropText {
+  margin: 0;
+  padding: 10px 22px;
+  color: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 42px;
+}
+
+.dropCorner {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--gb-cream);
+}
+
+.dropCorner_tl {
+  top: 16px;
+  left: 16px;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 8px 0 0 0;
+}
+
+.dropCorner_tr {
+  top: 16px;
+  right: 16px;
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 8px 0 0;
+}
+
+.dropCorner_bl {
+  bottom: 16px;
+  left: 16px;
+  border-right: none;
+  border-top: none;
+  border-radius: 0 0 0 8px;
+}
+
+.dropCorner_br {
+  bottom: 16px;
+  right: 16px;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 8px 0;
+}

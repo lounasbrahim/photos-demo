@@ -1,0 +1,1 @@
+ALTER TABLE "print_infos" DROP COLUMN "curated_photo_ids";

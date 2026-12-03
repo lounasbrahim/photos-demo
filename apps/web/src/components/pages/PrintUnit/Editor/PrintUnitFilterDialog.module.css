@@ -1,0 +1,609 @@
+/* Port of BookEditorFilterDialog.module.css — full-screen dark editor,
+   not a small centred modal. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── App bar ─────────────────────────────────────────────────────────────── */
+
+.appBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--photo-top-bar-height, 64px);
+  background: #000;
+  padding: 0 0.8rem;
+  border-bottom: 1px solid #444;
+  flex-shrink: 0;
+}
+
+.appBarBack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: none;
+  border: none;
+  border-radius: var(--gb-radius-pill);
+  color: var(--gb-ink-300);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.appBarBack:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.appBarValidate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-pastel-mint);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.appBarValidate:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.appBarTitle {
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* ─── Layout ──────────────────────────────────────────────────────────────── */
+
+.filterContainer {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ─── Desktop sidebar ─────────────────────────────────────────────────────── */
+
+.filterSidebar {
+  width: 375px;
+  flex-shrink: 0;
+  background: #000;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: 15px;
+}
+
+/* Thin dark scrollbar instead of the browser default (light on this dark
+   panel otherwise) — same recipe as the book editor's own
+   BookEditorFilterDialog.filterSidebar this dialog is a port of. */
+.filterSidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.filterSidebar::-webkit-scrollbar-track {
+  background: #1c1c1e;
+}
+.filterSidebar::-webkit-scrollbar-thumb {
+  background: #555;
+}
+
+/* ─── Icon rail — same look as PrintUnitSidebar's own collapsed rail
+   (.collapsedRail/.collapsedIconBtn), dark-themed to match this dialog's
+   own full-screen black editor instead of that one's cream/light panel.
+   Picks Filters vs Settings; .filterSidebar next to it just shows whatever
+   that picks, with no tab strip of its own anymore. ───────────────────── */
+
+.iconRail {
+  width: 72px;
+  flex-shrink: 0;
+  background: #000;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
+}
+
+.iconRailBtn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gb-ink-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.iconRailBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.iconRailBtn_active {
+  /* Flat background removed — .iconRailHighlight (a shared framer-motion
+     layoutId, see the .tsx) slides between buttons instead of it snapping
+     straight to mint, same recipe as NavBar's own .sideItemHighlight. */
+  color: var(--gb-ink-900);
+}
+
+.iconRailHighlight {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-pastel-mint);
+  z-index: 0;
+}
+
+.iconRailBtnIcon {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Preset thumbnails ───────────────────────────────────────────────────── */
+
+/* 2 columns (was a 103px-fixed flex-wrap, 3 per row) — bigger cells so
+   the filter itself actually reads on the thumbnail instead of a small
+   preset icon. A grid instead of another fixed pixel size: each cell
+   fills its column evenly regardless of the sidebar's own width, so
+   there's nothing further to retune for this to stay correct. */
+.thumbnailList {
+  list-style: none;
+  padding: 1rem;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.thumbnail {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border: var(--gb-stroke) solid var(--gb-ink-700);
+  cursor: pointer;
+  display: block;
+  border-radius: var(--gb-radius-xs);
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.thumbnail_selected {
+  border: var(--gb-stroke-bold) solid var(--gb-pastel-mint);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.thumbnailRadio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.thumbnailImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumbnailPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: #2c2c2e;
+}
+
+.thumbnailLabel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  padding: 3px 4px;
+  text-transform: capitalize;
+}
+
+.thumbnailCheck {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gb-pastel-mint);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-ink-900);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Settings (custom sliders) ───────────────────────────────────────────── */
+
+
+.settingsTitle {
+  display: block;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  text-transform: capitalize;
+}
+
+.rangeContainer {
+  margin-bottom: 28px;
+}
+
+.rangeLabelWrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.rangeInput {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  height: 4px;
+  border-radius: var(--gb-radius-pill);
+  background: #47484e;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.rangeInput::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  -webkit-appearance: none;
+  cursor: ew-resize;
+  background: var(--gb-pastel-mint);
+  border: var(--gb-stroke) solid #232323;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.rangeInput::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  cursor: ew-resize;
+  background: var(--gb-pastel-mint);
+  border: var(--gb-stroke) solid var(--gb-warm-white);
+}
+
+/* Mobile settings panel only (desktop sidebar keeps label-above-slider) —
+   label sits beside the slider instead of its own row, more compact for
+   the shorter bottom-area layout. */
+.mobileSettings .rangeContainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mobileSettings .rangeLabelWrapper {
+  flex-shrink: 0;
+  width: 78px;
+  margin-bottom: 0;
+}
+
+.mobileSettings .settingsTitle {
+  margin-bottom: 0;
+}
+
+.mobileSettings .rangeInput {
+  flex: 1;
+  margin-top: 0;
+}
+
+/* ─── Photo preview ───────────────────────────────────────────────────────── */
+
+.filterSection {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* Anchors .navBtn below — needs to be *this* element specifically, not
+     .filterContainer (its own parent, already position:relative): that
+     one spans the full dialog width including the 375px dark sidebar on
+     desktop, so left/right:16px against it would land the prev button
+     inside the sidebar instead of next to the actual preview. */
+  position: relative;
+}
+
+/* ─── Prev/next photo nav — identical recipe to PrintUnitCropDialog's own
+   .navBtn/.prevBtn/.nextBtn, so the same gesture (walk the grid without
+   closing the dialog) looks the same in both places. ───────────────────── */
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.navBtn:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.prevBtn {
+  left: 16px;
+}
+
+.nextBtn {
+  right: 16px;
+}
+
+.canvasContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* width/height:100% + max-width/max-height:80% (rather than max-* alone)
+     gives this a concrete box — needed so .cropPreviewBox's own
+     height:100% below has something real to size against instead of
+     shrinking to its (still-unsized) content. */
+  width: 100%;
+  height: 100%;
+  max-width: 80%;
+  max-height: 80%;
+}
+
+/* Wraps just the photo (.cropPreviewBox or the plain <img> fallback) for
+   the prev/next slide (see PrintUnitFilterDialog.tsx) — re-centres its
+   child exactly like .canvasContainer already does, so inserting this
+   between the two doesn't change any sizing, only adds the slide. */
+.photoSlideWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fits a box of the print's own aspect ratio (cardRatio) inside
+   .canvasContainer, same "height:100%, width from aspect-ratio, clamped
+   by max-width" recipe as object-fit:contain would give a replaced
+   element — .imageFilterRender's own fallback below already gets that for
+   free from object-fit, but a background-image div doesn't. */
+.cropPreviewBox {
+  position: relative;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+/* Same crop-preview recipe as .cropPreviewBox, but "cover"-fit into a
+   *square* thumbnail slot instead of a canvas that's already the card's
+   own shape — width/height (100% vs a computed %) are set inline per
+   thumbnail (PrintUnitFilterDialog.tsx), since which side needs to be the
+   100%-filled one depends on whether this print's own cardRatio is
+   portrait or landscape; a single fixed rule (like .cropPreviewBox's own
+   height:100%/width:auto) only covers one of those two cases, leaving
+   letterboxed gaps on the other. Centered + overflow:hidden so whichever
+   side comes out wider than the square slot gets clipped symmetrically,
+   same as a plain object-fit:cover would for an un-cropped photo. */
+.thumbnailCropBox {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+
+
+.imageFilterRender {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* ─── Mobile — iOS Photos-style filters screen ──────────────────────────────
+   Full-bleed preview with a floating name badge, then a bottom area that
+   swaps between the filmstrip (Filters tab) and the slider list (Settings
+   tab), topped off by a Cancel / icon-switcher / Done toolbar. Port of
+   filters.png's layout rather than the old tabbed bottom sheet. ─────────── */
+
+.filterNameBadge {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 6px 14px;
+  border-radius: var(--gb-radius-xs);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mobileBottomArea {
+  background: #000;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.filmstripWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.filmstripDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  margin-bottom: 10px;
+}
+
+/* Holds the scrolling strip plus the fixed frame that sits on top of it —
+   sized to the frame's own footprint so the frame has something to be
+   centred against regardless of the (shorter, unscaled) item height. */
+.filmstripTrack {
+  position: relative;
+  width: 100%;
+  height: 86px;
+}
+
+.filmstripFrame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 86px;
+  height: 86px;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.filmstrip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-inline: calc(50% - 43px);
+}
+.filmstrip::-webkit-scrollbar {
+  display: none;
+}
+
+/* Every thumbnail stays the same size regardless of selection — only the
+   fixed .filmstripFrame above moves (visually stays put, strip scrolls
+   under it) to mark whichever one is selected. */
+.filmstripItem {
+  position: relative;
+  flex-shrink: 0;
+  width: 86px;
+  height: 86px;
+  display: block;
+  cursor: pointer;
+  scroll-snap-align: center;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mobileSettings {
+  padding: 2px 20px 4px;
+}
+
+.bottomToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+}
+
+.toolbarCancel {
+  background: none;
+  border: none;
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.toolbarDone {
+  background: none;
+  border: none;
+  color: var(--gb-pastel-mint);
+  font-family: var(--gb-font-body);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toolbarIcons {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.toolbarIconBtn {
+  background: none;
+  border: none;
+  color: var(--gb-ink-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.toolbarIconBtn_active {
+  color: var(--gb-pastel-mint);
+}
+
+/* On mobile, the preview takes up the space above the bottom area */
+@media (max-width: 1023px) {
+  .filterSection {
+    flex: 1;
+    padding: 20px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .filterContainer {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,765 @@
+.container {
+  width: 100%;
+  padding: 20px 0 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header/toolbar/empty-state — kept to a comfortable, centered width; only
+   the gallery itself (.grid below) breaks out to the full page width. */
+.narrow {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Only applied while rendering the empty state (see AlbumPage.tsx) — flex:1
+   here (matching .container's own flex column) is what lets .empty's own
+   flex:1 fill the remaining viewport height. Applied unconditionally before,
+   .narrow stayed flex:1 even once photos existed and it had nothing left to
+   render, which pushed .grid (its full-width sibling right after it) all
+   the way down to the bottom of the viewport instead of right below the
+   header — reproduced with a 2-photo album, tall viewport. */
+.narrow_empty {
+  flex: 1;
+}
+
+/* ─── Header ─────────────────────────────────────────────────── */
+
+/* Full-width outer wrapper so the border-bottom spans the actual page
+   edges (not just .narrow's capped/padded width) — same "full-width
+   sibling, padded inner content" split used by the gallery grid below,
+   rather than the 100vw/calc trick (which can trigger a stray horizontal
+   scrollbar depending on the scrollbar gutter). */
+.headerOuter {
+  width: 100%;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.header {
+  margin: 0 auto;
+  padding: 0 var(--text-padding) 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease;
+}
+
+.backBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.titleWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--gb-ink-800);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Same "Shared" pill as AlbumCard's own .sharedTag (the albums list), just
+   inline next to the title here instead of absolutely positioned over a
+   cover thumbnail — flex:none so it never shrinks/wraps, .title's own
+   min-width:0 is what gives way (ellipsis) if the two don't both fit.
+   Desktop only — the title row is too tight for it on mobile (back button +
+   title + share/menu icons already), so it moves down next to .photoCount
+   instead there (.sharedBadgeMobile below). */
+.sharedBadge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  color: var(--gb-ink-900);
+}
+
+@media (max-width: 767px) {
+  .sharedBadge {
+    display: none;
+  }
+}
+
+/* Mobile's version of .sharedBadge — icon-only (no visible "Shared" text,
+   see the .tsx), riding along in the photo count line instead of the title
+   row. Hidden on desktop, where .sharedBadge above is the one actually
+   shown. */
+.sharedBadgeMobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sharedBadgeMobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--gb-radius-pill);
+    border: var(--gb-stroke) solid var(--gb-outline);
+    background: var(--gb-pastel-pink);
+    color: var(--gb-ink-900);
+  }
+}
+
+.photoCount {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin: 2px 0 0;
+}
+
+/* Smaller on mobile — the back button + share/menu icons already take up a
+   good chunk of the narrow header row, so a smaller title leaves more of
+   an album's actual name visible before it has to ellipsis. */
+@media (max-width: 767px) {
+  .title {
+    font-size: 17px;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Groups the header's action buttons into clusters — "make something with
+   these photos" (book/print) | "manage this album" (view/share/upload) |
+   "more" (⋮) — instead of one flat row of six same-weight buttons. */
+.actionsDivider {
+  width: 1px;
+  height: 24px;
+  flex-shrink: 0;
+  background: var(--gb-line-strong);
+  margin: 0 2px;
+}
+
+.desktopOnly {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .desktopOnly {
+    display: inline-flex !important;
+  }
+
+  .mobileOnly {
+    display: none !important;
+  }
+}
+
+/* ─── Action buttons (Upload) ─────────────────────────────────── */
+
+/* Same button, placed under the "No photos yet" empty state itself — the
+   header's Upload button is out of view/context once a pro has scrolled
+   or is just looking at the empty state, so it gets its own call to action
+   right there instead of only living in the header. */
+.emptyUploadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 10px 18px;
+  background: var(--gb-green-500);
+  color: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--gb-shadow-sm);
+  transition:
+    transform 100ms ease,
+    box-shadow 100ms ease;
+}
+
+.emptyUploadBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* ─── Share button ────────────────────────────────────────────
+   Its own icon button next to "more options" instead of buried inside
+   that dropdown — sharing is common enough to deserve one tap, and this
+   sits at the same size/shape as .menuBtn so the two read as a pair. */
+.shareBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 41px;
+  height: 41px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition:
+    background 150ms ease,
+    transform 100ms ease;
+}
+
+.shareBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.shareBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* Header icon-button tooltip (view toggle/Sort/Share/Upload) — portaled
+   to <body>, positioned via inline style from the trigger button's own
+   rect (see AlbumPage.tsx's showHeaderTooltip). Verbatim copy of
+   PrintUnitEditorPage's own .headerTooltipBubble, kept as the same
+   implementation across all three headers for consistency. */
+.headerTooltipBubble {
+  z-index: 2500;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+  pointer-events: none;
+}
+
+:global([data-theme="dark"]) .headerTooltipBubble {
+  background: #141414;
+  color: #fff;
+}
+
+/* Desktop header upload button — same size/shape as .shareBtn, but green
+   to stand out as the primary action of this row, matching the FAB
+   upload button's color (.fabBtn_primary below). */
+.shareBtn_primary {
+  background: var(--gb-green-500);
+  border-color: var(--gb-outline);
+  color: #fff;
+}
+
+:global([data-theme="dark"]) .shareBtn_primary{
+  color: #262b3b;
+}
+
+.shareBtn_primary:hover {
+  background: var(--gb-green-600);
+}
+
+/* ─── Actions menu ───────────────────────────────────────────── */
+
+.menuWrapper {
+  position: relative;
+}
+
+.menuBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 41px;
+  height: 41px;
+  background: var(--gb-cream);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition:
+    background 150ms ease,
+    transform 100ms ease;
+}
+
+.menuBtn:hover {
+  background: #f7d67d; /* Slightly darker yellow for hover */
+}
+
+.menuBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.menuOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+
+/* Desktop "Sort by date" dropdown — portaled to <body> and positioned via
+   sortMenuBtnRef's own getBoundingClientRect (see AlbumPage's own
+   sortMenuPosition), so unlike .menu above (plain position:absolute
+   anchored to .menuWrapper) this needs no positioning of its own beyond
+   the inline top/left the component already sets. */
+.sortMenuWrap {
+  position: relative;
+}
+
+.sortMenu {
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  box-shadow: var(--gb-shadow);
+}
+
+.sortMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--gb-radius-sm);
+  background: transparent;
+  color: var(--gb-ink-700);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sortMenuItem svg {
+  flex-shrink: 0;
+  color: var(--gb-ink-500);
+}
+
+.sortMenuItem:hover {
+  background: var(--gb-green-50);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  list-style: none;
+  padding: 6px;
+  margin: 0;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  box-shadow: var(--gb-shadow);
+  min-width: 190px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: none;
+  border-radius: var(--gb-radius-sm);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 100ms ease;
+}
+
+.menuItem:hover {
+  background: var(--gb-green-50);
+}
+
+.menuItem_danger {
+  color: var(--gb-error);
+}
+
+.menuItem_danger:hover {
+  background: var(--gb-error-bg);
+}
+
+.menuItem_disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ─── "More options" mobile sheet ────────────────────────────────────────
+   Same recipe as ShareBookModal/CreateClientProductModal's mobile sheets —
+   a full bottom panel instead of the small anchored dropdown above, which
+   read as position-glitchy/cramped at phone widths. */
+.closeBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.closeBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  max-height: 85vh;
+  overflow-y: auto;
+  /* Same framer-motion touch-action fix as the other mobile sheets — see
+     CreateClientProductModal.module.css for the full explanation. */
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobileSheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+}
+
+.mobileSheetDivider {
+  height: 1px;
+  margin: 14px 0 16px;
+  background: var(--gb-line-strong);
+}
+
+.mobileMenu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* ─── Empty ──────────────────────────────────────────────────── */
+
+.empty {
+  flex: 1;
+}
+
+/* ─── Photo grid ─────────────────────────────────────────────── */
+
+/* Justified-gallery rows (see justifiedLayout.ts), matching the
+   client-facing shared gallery (SharedAlbumPage) exactly — each row's
+   photos are sized by their own aspect ratio and the row is scaled to fill
+   the container's width, so a landscape shot reads wide (often alone in
+   its row) while several portrait/square shots share a row. Deliberately
+   full-width (no max-width), breaking out of .narrow above. Row/photo
+   sizes are computed in JS (CSS can't know how many photos of these exact
+   ratios fit a row), so width/height come from inline styles; this
+   stylesheet only supplies the constant parts. */
+.grid {
+  width: 100%;
+  padding: 0 8px;
+  margin-top: 8px;
+}
+
+/* This page hides the bottom mobile nav entirely (MainLayout's own
+   isAlbumDetail), so this no longer needs the 90px nav-clearance reserved
+   elsewhere in the app for exactly that (see MainLayout.module.css's
+   .mobilePage) — just the same plain breathing room .fabStack's own
+   (non-mobile) bottom offset already uses. */
+@media (max-width: 767px) {
+  .grid {
+    padding-bottom: 24px;
+  }
+}
+
+.row {
+  display: flex;
+}
+
+.photoCard {
+  position: relative;
+  flex: none;
+  display: block;
+  /* Not hidden — the corner-rounding job moved to .photoImg/
+     .photoPlaceholder themselves (see their own comment) so this can stay
+     visible instead, letting PhotoFeedbackBadges' own hover tooltip (a
+     child of this card) render past the tile's own edge instead of
+     getting clipped by it. */
+  overflow: visible;
+  background: var(--gb-cream);
+  border-radius: 8px;
+}
+
+.photoCard:focus-visible {
+  outline: 3px solid var(--gb-green-500);
+  outline-offset: -3px;
+}
+
+/* Dense, uniform thumbnail grid — the alternate view toggled by the header's
+   view-toggle button (.shareBtn), same compact 3-column look as the print
+   book editor's own "My photos" sidebar panel uses for its collapsed
+   mobile carousel (Sidebar/panels/Panels.module.css's .photosCarousel/
+   .photoCell), as opposed to .row's default justified/portfolio-style
+   layout above. */
+.compactGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .compactGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .compactGrid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.compactCell {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  /* See .photoCard's identical comment — not hidden, so the star tooltip
+     isn't clipped by this tile's own bounds. */
+  overflow: visible;
+  background: var(--gb-cream);
+  border-radius: 8px;
+}
+
+.compactCell:focus-visible {
+  outline: 3px solid var(--gb-green-500);
+  outline-offset: -3px;
+}
+
+.photoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* Was clipped to the card's own rounded corners via the card's
+     overflow:hidden — moved here directly now that the card itself is
+     overflow:visible (see .photoCard/.compactCell's own comment). */
+  border-radius: 8px;
+}
+
+.photoPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: var(--gb-green-100);
+  border-radius: 8px;
+}
+
+/* ─── Floating scroll/upload buttons ──────────────────────────
+   Appear once scrolled past the header/toolbar (see the .container ref +
+   useScroll in the component) so uploading or getting back to the top
+   doesn't require scrolling all the way back up first. */
+.fabStack {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* No mobile-specific bottom offset anymore — this page hides the bottom nav
+   entirely (MainLayout's own isAlbumDetail), so .fabStack's own base
+   (non-mobile) bottom:24px above already clears everything on mobile too;
+   the 100px reserved here before was nav clearance that's now moot, and
+   left the stack floating with a large dead gap under it once the nav was
+   hidden but this offset wasn't updated to match. */
+
+.fabBtn {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.fabBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.fabBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.fabBtn_primary {
+  background: var(--gb-green-500);
+  border-color: var(--gb-outline);
+  color: #fff;
+}
+
+:global([data-theme="dark"])  .fabBtn_primary {
+  color:#262b3b;
+}
+
+.fabBtn_primary:hover {
+  background: var(--gb-green-600);
+}
+
+/* ─── Full-page drag & drop overlay ───────────────────────────
+   Same recipe as PhotoSelectionModal's "Choose your photos" dialog (the
+   book editor's add-photo modal) — position:fixed here (not absolute)
+   since this covers the whole scrollable page, not a bounded modal box. */
+.dropOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(107, 163, 131, 0.35);
+  backdrop-filter: blur(1px);
+  pointer-events: none;
+}
+
+.dropText {
+  margin: 0;
+  padding: 10px 22px;
+  color: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.dropCorner {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--gb-cream);
+}
+
+.dropCorner_tl {
+  top: 16px;
+  left: 16px;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 8px 0 0 0;
+}
+
+.dropCorner_tr {
+  top: 16px;
+  right: 16px;
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 8px 0 0;
+}
+
+.dropCorner_bl {
+  bottom: 16px;
+  left: 16px;
+  border-right: none;
+  border-top: none;
+  border-radius: 0 0 0 8px;
+}
+
+.dropCorner_br {
+  bottom: 16px;
+  right: 16px;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 8px 0;
+}

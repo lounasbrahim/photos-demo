@@ -1,0 +1,190 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold, 2.5px) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-lg, 6px 6px 0 #1C1C1C);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalEnter {
+  from { transform: scale(0.9) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.modalHeader {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modalHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.titleIcon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--gb-pastel-blue);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+.closeBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.body {
+  padding: 10px 24px 28px;
+}
+
+.modalTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--gb-ink-900);
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modalSub {
+  font-family: var(--gb-font-body);
+  font-size: 15px;
+  color: var(--gb-ink-500);
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+/* Floating-label field — same recipe as NewAlbumModal's own "Album name"
+   field: the label sits half-over the top border, cut out by matching this
+   modal's own background (.modal below), rather than sitting as a separate
+   block above the input. */
+.field {
+  position: relative;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 17px 16px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--gb-shadow-hard-sm);
+  margin-bottom: 24px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.field:focus-within {
+  box-shadow: 0 0 0 4px var(--gb-pastel-yellow), var(--gb-shadow-hard-sm);
+  transform: translate(-1px, -1px);
+}
+
+.fieldLabel {
+  position: absolute;
+  top: -9px;
+  left: 13px;
+  background: var(--gb-white);
+  padding: 0 6px;
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+.input {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+  width: 100%;
+  background: transparent;
+}
+
+.input::placeholder {
+  color: var(--gb-ink-300);
+  font-weight: 600;
+}
+
+.primaryBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #1C1C1C;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+}
+
+:global([data-theme="dark"])  .primaryBtn {
+  color: #262b3b;
+}
+
+.primaryBtn:hover {
+  background: var(--gb-green-600);
+}
+
+.primaryBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

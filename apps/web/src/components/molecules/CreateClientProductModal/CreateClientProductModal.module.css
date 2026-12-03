@@ -1,0 +1,426 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  /* Every modal in the app uses 2000 — a toast must always render above it. */
+  z-index: 2000;
+  background: rgba(20, 20, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  background: var(--gb-warm-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-xl);
+  box-shadow: var(--gb-shadow-lg);
+  overflow: hidden;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--gb-ink-900);
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  margin: 8px 24px 0;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gb-ink-400);
+  line-height: 1.4;
+}
+
+.closeBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+:global([data-theme="dark"]) .closeBtn {
+  background: var(--gb-line);
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+:global([data-theme="dark"]) .closeBtn:hover {
+  background: var(--gb-line-strong);
+}
+
+.closeBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.body {
+  padding: 20px 24px 24px;
+}
+
+.clientSection {
+  margin-bottom: 0;
+}
+
+.productSection {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.sectionTitle {
+  margin: 0 0 4px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.sectionHint {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  line-height: 1.4;
+}
+
+.loading,
+.creating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 24px;
+  color: var(--gb-ink-500);
+}
+
+.emptyHint {
+  padding: 24px;
+  text-align: center;
+  color: var(--gb-ink-500);
+  font-size: 14px;
+  background-color: #fff;
+  border-radius: 43px;
+  border: 2px solid #232323;
+  margin: 15px;
+}
+
+/* Same treatment as ProProjectsPage's own identical hint (.createHint a) —
+   a <button> here (not <Link>) to match this file's own convention of
+   plain navigate() calls elsewhere (goToEditor, etc.) rather than mixing
+   in react-router Link for just this one case. */
+.emptyHintLink {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--gb-green-700);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.emptyHintLink:hover {
+  text-decoration: underline;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.fieldLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+}
+
+.select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  font-family: var(--gb-font-body);
+  font-size: 14px;
+  background: var(--gb-white);
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .productGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.productCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, border-color 150ms;
+}
+
+.productCard:hover:not(:disabled) {
+  border-color: var(--gb-green-500);
+  box-shadow: var(--gb-shadow-hard);
+  transform: translate(-1px, -1px);
+}
+
+.productCard:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.productCard:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.productIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-blue);
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+:global([data-theme="dark"])  .productIcon svg{
+  color: white;
+}
+
+.productTitle {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.productDesc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gb-ink-500);
+  line-height: 1.4;
+}
+
+.comingSoon {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gb-ink-400);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ─── Mobile bottom sheet ───────────────────────────────────────────────────
+   Same recipe as ShareBookModal's mobile sheet — every modal should read as
+   part of the same family of mobile panels instead of a centered popup. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  max-height: 85vh;
+  overflow-y: auto;
+  /* framer-motion's `drag="y"` prop sets an inline touch-action on this
+     element restricting the vertical axis to JS (for the drag gesture) —
+     that applies regardless of dragListener={false}, so it still blocks
+     native vertical touch handling for everything inside (this sheet's own
+     scroll, and worse, a focused input's browser-driven scroll-into-view
+     when the mobile keyboard opens), which read as the sheet misbehaving/
+     closing when interacting with the client field. `!important` because
+     framer-motion sets its version as an inline style. */
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobileSheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+}
+
+.mobileSheetDivider {
+  height: 1px;
+  margin: 14px 0 16px;
+  background: var(--gb-line-strong);
+}
+
+/* .body/.loading/.emptyHint each carry their own horizontal padding for the
+   desktop centered modal — .mobileSheet already provides that spacing via
+   its own padding, so undo theirs here to avoid doubling up. */
+.mobileSheet .body,
+.mobileSheet .loading,
+.mobileSheet .emptyHint {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* ─── "What's next" step (shown after a project is created) ────────────── */
+
+.nextStepActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nextStepAction {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, border-color 150ms;
+}
+
+.nextStepAction:hover {
+  border-color: var(--gb-green-500);
+  box-shadow: var(--gb-shadow-hard);
+  transform: translate(-1px, -1px);
+}
+
+.nextStepAction:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.nextStepIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-blue);
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.nextStepText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nextStepTitle {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.nextStepDesc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gb-ink-500);
+  line-height: 1.4;
+}
+
+.nextStepSkip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 10px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-400);
+}
+
+.nextStepSkip:hover {
+  color: var(--gb-ink-700);
+}

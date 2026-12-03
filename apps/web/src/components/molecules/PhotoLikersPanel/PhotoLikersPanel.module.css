@@ -1,0 +1,180 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.panel {
+  width: min(360px, 100%);
+  max-height: min(480px, calc(100vh - 40px));
+  background: #fff;
+  border: var(--gb-stroke-bold, 2.5px) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-lg, 6px 6px 0 #1c1c1c);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: var(--gb-stroke) solid #f5f5f5;
+  flex: none;
+}
+
+/* ─── Mobile bottom sheet ──────────────────────────────────────
+   Same recipe as PhotoCommentsPanel's own mobile sheet — a draggable
+   panel sliding up from the bottom instead of the centered .backdrop/
+   .panel pair above (only rendered when isMobile). */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 0 0;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* framer-motion's drag="y" sets an inline touch-action restricting the
+     vertical axis to JS — same !important override as ShareAlbumModal's
+     identical comment explains (its own version sets this inline). */
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+  flex: none;
+}
+
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 14px;
+  border-bottom: var(--gb-stroke) solid #f5f5f5;
+  flex: none;
+}
+
+.headerTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.headerTitle svg {
+  color: var(--gb-error, #d9534f);
+}
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.emptyHint {
+  font-size: 13px;
+  color: var(--gb-ink-400);
+  text-align: center;
+  padding: 16px 0;
+}
+
+.liker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 10.5px;
+  color: var(--gb-ink-900);
+}
+
+.likerBody {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.likerName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--gb-ink-900);
+}
+
+.likerDate {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 10.5px;
+  color: var(--gb-ink-400);
+}

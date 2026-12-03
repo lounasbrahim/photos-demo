@@ -1,0 +1,508 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-cream);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.content {
+  flex: 1;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sectionLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-700);
+  margin: 0 0 12px;
+}
+
+@media (max-width: 559px) {
+  .sectionLabel {
+    display: none;
+  }
+}
+
+.formatGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 560px) {
+  .formatGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .formatGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Paper finish step — deliberately mirrors the book editor's own
+   PaperFinishDialog card design exactly (PaperFinishDialog.module.css's
+   .cards/.card/.cardPreview/.selectedBadge/.cardBody/.footer/.validateBtn),
+   down to the pixel values, rather than reusing .formatGrid/.formatCard
+   above (that one's built for an open-ended list of print formats — 3
+   columns, a wide mockup preview, price shown directly on the card, commit
+   on click). This is a fixed 2-option choice with a select-then-validate
+   flow instead, same as the book editor's own. */
+/* Shared centering for both .sectionLabel (the "Paper finish" title) and
+   .finishCards below it — used to live on .finishCards alone, which kept
+   the title (flush against .content's own left edge, no centering of
+   its own) noticeably to the left of wherever the cards actually
+   started once .content itself was wider than 640px. */
+.finishSection {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.finishCards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 560px) {
+  .finishCards {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+}
+
+.finishCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 0;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+
+.finishCard:hover {
+  transform: scale(1.005);
+}
+
+.finishCard:active {
+  transition: none;
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+@media (min-width: 560px) {
+  .finishCard {
+    flex: 1 1;
+    width: auto;
+    min-width: 0;
+    max-width: 380px;
+  }
+}
+
+.finishCard_selected {
+  border-color: var(--gb-green-500);
+  box-shadow: 3px var(--gb-green-100);
+}
+
+.finishPreviewFrame {
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  background: var(--gb-cream);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  overflow: hidden;
+}
+
+.finishSelectedBadge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-sm);
+}
+:global([data-theme="dark"]) .finishSelectedBadge {
+  color: #262b3b;
+}
+
+.finishCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  padding: 12px 14px 14px;
+}
+
+.finishCardName {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.finishCardDesc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--gb-ink-500);
+  flex: 1;
+}
+
+.finishCardPrice {
+  margin-top: 4px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-green-700);
+}
+
+/* ─── Mobile format/finish steps (< 1024px, gated in the .tsx via
+   useMedia rather than a media query here — see PrintBookProductPicker's
+   identical pattern, which this mirrors exactly) ──────────────────────── */
+.mobilePreview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-cream);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  overflow: hidden;
+}
+
+/* Format mockups (FORMAT_IMAGES) are all the same 3:2 landscape composition
+   (ruler + cm labels beside the demo photo) regardless of the print's own
+   shape — matching the frame's aspect-ratio to that (instead of the default
+   square used for the finish step's own square preview photos) keeps the
+   ruler/labels fully visible instead of getting cropped off the sides by
+   object-fit: cover. */
+.mobilePreview_format {
+  aspect-ratio: 3 / 2;
+}
+
+.mobilePreviewImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mobileOptionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Format step only — same horizontal scroll-snap carousel as
+   PrintUnitProductEditDialog's own "Modifier le format" mobile sheet
+   (.optionsScrollWrap/.optionsScrollArea there), reused here instead of
+   the plain vertical .mobileOptionList above: 7 formats stacked as full-
+   width rows would push the fixed Continue bar well below the fold, where
+   a compact horizontal strip fits comfortably under the shared preview. */
+.mobileFormatScrollWrap {
+  position: relative;
+  margin-top: 14px;
+}
+
+/* Bleeds past .content's own 20px padding so the *scroll track* itself
+   reaches the true left/right screen edges — same "extreme to extreme"
+   recipe as PrintUnitProductEditDialog's own .optionsScrollWrap. Only
+   .mobileFormatScrollArea's own padding below is left to give the cards a
+   resting start/end gutter; nothing else in this wrapper adds any. */
+@media (max-width: 1023px) {
+  .mobileFormatScrollWrap {
+    margin-left: -20px;
+    margin-right: -20px;
+    width: calc(100% + 40px);
+  }
+}
+
+.mobileFormatScrollArea {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-columns: 185px;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  gap: 8px 10px;
+  padding: 4px 16px 90px;
+  scroll-padding-left: 16px;
+}
+
+.mobileFormatScrollArea::-webkit-scrollbar {
+  display: none;
+}
+
+.mobileOptionCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm, 3px 3px 0 #1C1C1C);
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+
+/* Carousel cards need a fixed width to scroll-snap against, unlike the
+   full-width rows of the plain vertical .mobileOptionList. */
+.mobileFormatScrollArea .mobileOptionCard {
+  width: 185px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.mobileOptionCard:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mobileOptionCard_active {
+  background: var(--gb-green-100);
+  box-shadow: none;
+}
+
+.mobileOptionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mobileOptionLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+}
+
+.mobileOptionHint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gb-ink-500);
+}
+
+.mobileOptionPrice {
+  margin-top: 2px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-green-700);
+}
+
+.mobileOptionCheck {
+  flex-shrink: 0;
+  margin-top: 2px;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-white);
+  color: var(--gb-white);
+}
+
+.mobileOptionCheck_on {
+  background: var(--gb-green-500);
+  border-color: var(--gb-ink-900);
+}
+
+.mobileValidateBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: var(--gb-white);
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+}
+
+.mobileOptionListWithFixedBtn {
+  padding-bottom: 90px;
+}
+
+.mobileValidateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 13px 28px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.mobileValidateBtn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mobileValidateBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+:global([data-theme="dark"]) .mobileValidateBtn {
+  color: #262b3b;
+}
+
+.formatCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: var(--gb-radius-lg);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: var(--gb-shadow-hard-sm);
+  overflow: hidden;
+  /* Same "transform only" animation as the book picker's own formatCard —
+     see its own comment on why box-shadow isn't transitioned. */
+  transition: border-color 150ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.formatCard:hover {
+  box-shadow: var(--gb-shadow-hard);
+  transform: scale(1.015);
+}
+
+.formatCard:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Landscape frame (not portrait/square) — matches the real mockup photos
+   themselves (each one is a wide composition: ruler + cm labels beside a
+   landscape demo photo on a cream backdrop), and fixed via aspect-ratio
+   rather than a flat px height so it scales cleanly with the card's own
+   width across the responsive grid (2 or 3 columns, now that .content
+   spans the full page width instead of being capped). */
+.formatPreviewFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 10 / 6;
+  flex-shrink: 0;
+  background: var(--gb-cream);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  overflow: hidden;
+}
+
+/* Each format's own pre-made mockup (see FORMAT_IMAGES in the .tsx) — the
+   ruler/cm labels are already baked into the image itself, so this is
+   just a plain photo, not a computed swatch. `transform: scale(...)` is
+   set inline per-card (see formatScale in the .tsx) — every mockup is
+   its own independent image at the same base frame size, so nothing
+   about the images alone conveys that a 20×30 print is actually much
+   bigger than a 10×15 one; shrinking the smaller formats down is what
+   makes that size difference show up in the grid itself. Frame's own
+   cream background (matching the mockup's own backdrop) shows through
+   the gap once scaled down. */
+.formatPreview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: center;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-coral);
+  color: var(--gb-pastel-coral-ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--gb-font-display);
+  box-shadow: var(--gb-shadow-hard-sm);
+  z-index: 1;
+}
+
+:global([data-theme="dark"]) .badge {
+  color: #262b3b;
+}
+
+.formatBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  padding: 14px 16px 16px;
+}
+
+.formatName {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--gb-ink-900);
+}
+
+.formatMeta {
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  line-height: 1.45;
+}
+
+.formatPrice {
+  margin-top: auto;
+  padding-top: 4px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gb-ink-800);
+}
+
+.formatPricePrefix {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-right: 4px;
+}

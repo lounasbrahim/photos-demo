@@ -1,0 +1,177 @@
+/* Bottom sheet — same recipe as BookEditorToolbar's own Options sheet
+   (Comments/Share), duplicated rather than shared since that one lives in
+   a desktop-oriented component this per-page screen doesn't otherwise
+   depend on. */
+.sheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 249;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 250;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+
+.sheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.sheetHandle:active {
+  cursor: grabbing;
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.sheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.sheetClose {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms, transform 100ms ease, box-shadow 100ms ease;
+}
+.sheetClose:hover { background: var(--gb-line); }
+.sheetClose:active { transform: translate(1px, 1px); box-shadow: none; }
+
+.sheetDivider {
+  height: 1px;
+  margin: 10px 0 6px;
+  background: var(--gb-line-strong);
+}
+
+.sheetItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 10px;
+  border: none;
+  background: none;
+  border-radius: var(--gb-radius-sm);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease;
+}
+.sheetItem:hover { background: var(--gb-green-50); }
+
+/* Delete reads as destructive in this menu the same way it does everywhere
+   else in the editor (DeletePagesOverlay's own deleteBtn, BookEditorToolbar's
+   desktop Delete button) — a plain neutral row here would be the odd one out. */
+.sheetItem_danger { color: var(--gb-error); }
+.sheetItem_danger:hover { background: var(--gb-error-bg); }
+
+/* ─── Clear confirm — same bottom-sheet chrome as the Page options sheet
+   above (.sheet/.sheetOverlay/.sheetHandle), just this dialog's own
+   header/body content underneath. ─── */
+.warningModalHeader {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.warningModalClose {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-500);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.warningModalClose:hover { background: var(--gb-line); }
+.warningModalBody { padding: 0 20px 20px; text-align: left; }
+.warningModalTitle {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--gb-ink-900);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.warningModalSub {
+  margin: 0 0 20px;
+  font-family: var(--gb-font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--gb-ink-500);
+}
+.warningModalActions { display: flex; flex-direction: column; gap: 10px; }
+.warningModalOk {
+  width: 100%;
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-error);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--gb-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.warningModalOk:active { transform: translate(2px, 2px); box-shadow: none; }
+.warningModalCancel {
+  width: 100%;
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  font-family: var(--gb-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.warningModalCancel:active { transform: translate(2px, 2px); box-shadow: none; }

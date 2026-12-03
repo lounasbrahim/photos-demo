@@ -1,0 +1,88 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 299;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 300;
+  background: var(--gb-white);
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--gb-line-strong);
+  margin: 10px auto 4px;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.handle:active {
+  cursor: grabbing;
+}
+
+.photoPreview {
+  width: 100%;
+  max-height: 50vh;
+  overflow: hidden;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.previewImg {
+  width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+  display: block;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;  gap: 4px;
+}
+
+.toolbarBtn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--gb-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+
+.toolbarBtn:hover { background: var(--gb-green-50); }
+
+
+:global([data-theme="dark"]) .toolbarBtn svg, :global([data-theme="dark"]) .toolbarBtn span {
+  color: #e5e3e3;
+}

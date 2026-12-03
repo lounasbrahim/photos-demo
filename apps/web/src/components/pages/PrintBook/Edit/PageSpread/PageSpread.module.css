@@ -1,0 +1,31 @@
+.single {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 0.5fr;
+  justify-content: center;
+  transition: transform 0.2s ease-out;
+}
+
+.double {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  position: relative;
+  z-index: 1;
+  transition: transform 0.2s ease-out;
+}
+
+/* BookScroller's side scrubber shrink effect — applied per-spread (not on
+   the whole .spreads grid, see BookLayout.module.css) so each grid row
+   keeps its own original size; only the content painted inside it shrinks,
+   centered. That keeps the canvas's real scrollHeight completely untouched
+   by scrubbing, and — since a "center"-anchored scale never moves an
+   element's own center point — BookScroller can read each page's rendered
+   center via plain getBoundingClientRect() with no correction needed, even
+   mid-drag. */
+:global(.is-scrubbing) .single,
+:global(.is-scrubbing) .double {
+  transform: scale(var(--book-scrub-scale, 0.95));
+  transform-origin: center center;
+}

@@ -1,0 +1,377 @@
+/* Horizontal centering only — kept on its own static wrapper so framer-
+   motion's own `transform` (the show/hide slide on .toolbar below, an inline
+   style) never clobbers this translateX. `left`'s 0.4s transition still
+   lives here since that's this wrapper's own animated property (sidebar
+   width changing the centering point on desktop). */
+.toolbarWrapper {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--photo-z-index-toolbar, 100);
+  transition: left 0.4s ease;
+}
+
+@media (min-width: 1024px) {
+  .toolbarWrapper {
+    bottom: 16px;
+    /* Center relative to the workspace (viewport - sidebar) */
+    left: calc(50% + var(--sidebar-size, 360px) / 2);
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg) var(--gb-radius-lg) 0 0;
+  box-shadow: var(--gb-shadow-hard);
+  padding: 8px 16px;
+  transition: box-shadow 0.1s;
+}
+
+@media (min-width: 1024px) {
+  .toolbar {
+    border-radius: var(--gb-radius-lg);
+  }
+}
+
+
+.toolbarItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  border-radius: var(--gb-radius-sm);
+  cursor: pointer;
+  color: var(--gb-ink-500);
+  font-family: var(--gb-font-body);
+  transition: background 0.15s, color 0.15s;
+}
+
+@media (max-width: 1023px) {
+  .toolbarItem {
+    padding: 8px 12px;
+  }
+}
+
+.toolbarItem:hover { background: var(--gb-green-50); color: var(--gb-green-500); }
+
+.toolbarLabel { font-size: 11px; font-weight: 600; }
+
+/* Anchors .toolbarItemBadge to the icon itself, not the whole (much wider,
+   due to its own label below) .toolbarItem button — a badge positioned off
+   that button's own corner would sit far to the right of the icon instead
+   of visually attached to it. */
+.toolbarIconWrap {
+  position: relative;
+  display: flex;
+}
+
+/* Comment count on the mobile "..." Options trigger (see its own call
+   site's doc) — same corner-badge recipe as PrintBook.module.css's own
+   headerCommentBadge (desktop's Comments header button) and this file's
+   own optionsSheetItemBadge (the Comments row inside the sheet this
+   button opens), just scaled down slightly to fit next to an 18px icon. */
+.toolbarItemBadge {
+  position: absolute;
+  top: -6px;
+  right: -16px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 9px;
+  line-height: 15px;
+  text-align: center;
+  border: 2px solid var(--gb-ink-900);
+}
+
+:global([data-theme="dark"]) .toolbarItemBadge {
+  color: #262b3b;
+}
+
+/* Small vertical rule setting "Options" apart from the page/book structure
+   tools (Fill/Sort/Delete/Preview) — same idea as the reference app's
+   toolbar divider ahead of its own "Options" item. */
+.toolbarDivider {
+  width: 1px;
+  align-self: stretch;
+  margin: 6px 2px;
+  background: var(--gb-line-strong);
+  flex: none;
+}
+
+
+/* "Options" bottom sheet — lists actions that don't fit as their own
+   toolbar icon (Comments, Share); slides up over the canvas like the
+   Layout/Background/Text panels do. */
+.optionsSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 149;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.optionsSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+
+.optionsSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.optionsSheetHandle:active {
+  cursor: grabbing;
+}
+
+.optionsSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.optionsSheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.optionsSheetClose {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms, transform 100ms ease, box-shadow 100ms ease;
+}
+
+.optionsSheetClose:hover {
+  background: var(--gb-line);
+}
+
+.optionsSheetClose:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.optionsSheetDivider {
+  height: 1px;
+  margin: 5px 0 5px;
+  background: var(--gb-line-strong);
+}
+
+.optionsSheetItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 10px;
+  border: none;
+  background: none;
+  border-radius: var(--gb-radius-sm);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease;
+}
+
+/* Comment count (see BookEditorUIContext's commentCount doc — both the
+   pro and a share-link guest get this) — pushed to the row's trailing
+   edge via margin-left: auto, same recipe as PrintBook.module.css's own
+   headerCommentBadge for the desktop header counterpart. */
+.optionsSheetItemBadge {
+  margin-left: auto;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  border: 2px solid var(--gb-ink-900);
+}
+
+:global([data-theme="dark"]) .optionsSheetItemBadge {
+  color: #262b3b;
+}
+
+.optionsSheetItem:hover {
+  background: var(--gb-green-50);
+}
+
+/* Confirm dialog */
+.confirmOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* Warning modal — left-aligned header/body layout, matching
+   ConfirmDeleteModal's structure for visual consistency. */
+.warningModal {
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-hard-lg);
+  max-width: 400px;
+  width: 100%;
+  overflow: hidden;
+  padding: 10px;
+}
+.warningModalHeader {
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.warningModalHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.warningIcon {
+  width: 40px;
+  height: 40px;
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  flex-shrink: 0;
+}
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — --gb-ink-900
+   (the icon's own color) is light there too, so it needs a dark override
+   to stay visible. */
+:global([data-theme="dark"]) .warningIcon {
+  color: #262b3b;
+}
+.warningModalBody { padding: 10px 10px 10px; text-align: left; }
+.warningModalTitle {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--gb-ink-900);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.warningModalSub {
+  margin: 0 0 20px;
+  font-family: var(--gb-font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--gb-ink-500);
+}
+.warningModalOk {
+  width: 100%;
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-error);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--gb-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.warningModalOk:active { transform: translate(2px, 2px); box-shadow: none; }
+/* Lighter, less-alarming red for the smaller-blast-radius choice in a
+   multi-way destructive prompt (Clear's "This page" next to "All pages") —
+   same shape as .warningModalOk, just a softer tone so the two don't read
+   as equally severe. */
+.warningModalOk_soft { background: #d94f4fd4; }
+/* Secondary (Cancel) action alongside .warningModalOk — same pill/full-width
+   shape, neutral colors instead of the destructive red. */
+.warningModalCancel {
+  width: 100%;
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  font-family: var(--gb-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.warningModalCancel:active { transform: translate(2px, 2px); box-shadow: none; }
+/* Stacks .warningModalOk/.warningModalCancel with consistent spacing when a
+   dialog offers more than the header's own implicit "OK" — e.g. Clear's
+   This-page/All-pages/Cancel three-way choice. */
+.warningModalActions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.warningModalClose {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-500);
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: 100%;
+  border: 2px solid black;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+.warningModalClose:hover { background: var(--gb-line); }

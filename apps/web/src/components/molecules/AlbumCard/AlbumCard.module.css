@@ -1,0 +1,179 @@
+/* ── Album card (white card with cover + meta below) ──────── */
+
+.album {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--gb-shadow);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  text-decoration: none;
+}
+
+.album:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-lg);
+}
+
+/* ── Cover image area — AlbumCoverMosaic fills this instead of a single
+   flat cover photo, but the frame around it is unchanged. ───────────── */
+
+.cover {
+  position: relative;
+  flex: none;
+  aspect-ratio: 4 / 5;
+  border-bottom: var(--gb-stroke) solid #efefef;
+  background-color: var(--gb-cream);
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+@media (min-width: 768px) {
+  .cover {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Independent of any status this app might add later — same "own badge,
+   not folded into the subtitle text" approach as ProProjectsPage's
+   .shareBadge for client projects. */
+.sharedTag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+/* ── Meta section ─────────────────────────────────────────── */
+
+.meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 14px;
+}
+
+.title {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: 17px;
+  }
+}
+
+.sub {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-top: 3px;
+}
+
+/* ── New album card (dashed border) ───────────────────────── */
+
+.newAlbum {
+  /* button reset */
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  padding: 0;
+  /* card styles */
+  display: flex;
+  flex-direction: column;
+  border: var(--gb-stroke-bold) dashed var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  overflow: hidden;
+  cursor: pointer;
+  color: var(--gb-ink-900);
+  transition: background 150ms, transform 0.1s, box-shadow 0.1s;
+}
+
+.newAlbum:hover {
+  background: var(--gb-green-50);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow);
+}
+
+/* Mirrors .cover so both cards line up to the same height */
+.newAlbumCover {
+  flex: none;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: var(--gb-stroke) dashed var(--gb-outline);
+}
+
+@media (min-width: 768px) {
+  .newAlbumCover {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.newAlbumPlus {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-pastel-mint);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-sm);
+  color: var(--gb-ink-900);
+}
+
+:global([data-theme="dark"])  .newAlbumPlus {
+  background: #36ff64;
+  color: #262b3b;
+}
+
+/* Mirrors .meta so both cards line up to the same height */
+.newAlbumMeta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 14px;
+}
+
+.newAlbumLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+@media (min-width: 768px) {
+  .newAlbumLabel {
+    font-size: 17px;
+  }
+}

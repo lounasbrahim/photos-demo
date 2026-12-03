@@ -1,0 +1,406 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-cream);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.content {
+  flex: 1;
+  padding: 20px;
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+/* Selecting a card immediately advances to the next step (or creates the
+   book) — no confirm footer. Re-keying this pane on `step` change replays
+   the animation so switching steps reads as a transition, not a jump-cut. */
+.stepPane {
+  animation: stepPaneIn 220ms ease;
+}
+
+@keyframes stepPaneIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sectionLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-700);
+  margin: 0 0 12px;
+}
+
+/* "Format" heading is redundant on mobile — the page title already says
+   "Choose a format" right above, and screen space is tight. Desktop/tablet
+   keep it since there's more room and it reads as a section label there. */
+@media (max-width: 559px) {
+  .sectionLabel {
+    display: none;
+  }
+}
+
+.draftBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.draftText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gb-ink-600);
+}
+
+.draftActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.secondaryBtn {
+  padding: 10px 16px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  font-family: var(--gb-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.secondaryBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.formatGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 560px) {
+  .formatGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.formatCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: var(--gb-radius-lg);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: var(--gb-shadow-hard-sm);
+  overflow: hidden;
+  /* transform is the only animated property — it's compositor-only (cheap).
+     box-shadow is left un-transitioned on purpose: animating it forces a
+     paint every frame, which fights the transform for frame budget and is
+     what actually read as "not smooth" — it swaps instantly instead. */
+  transition: border-color 150ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.formatCard:hover {
+  box-shadow: var(--gb-shadow-hard);
+  transform: scale(1.015);
+}
+
+.formatPreviewFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  flex-shrink: 0;
+  background: var(--gb-cream);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  overflow: hidden;
+  height: 320px;
+}
+
+/* Single-column grid on mobile means each card is full-width — a 320px-tall
+   preview eats most of the viewport on short phones, pushing the second
+   format option far enough down that it can look like it doesn't exist.
+   Shrink the preview so both cards read as a scrollable list at a glance. */
+@media (max-width: 559px) {
+  .formatPreviewFrame {
+    height: 250px;
+  }
+}
+
+.formatPreview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-coral);
+  color: var(--gb-pastel-coral-ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--gb-font-display);
+  box-shadow: var(--gb-shadow-hard-sm);
+  z-index: 1;
+}
+
+:global([data-theme="dark"])  .badge {
+  color: #262b3b;
+} 
+
+.formatBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  padding: 14px 16px 16px;
+}
+
+.formatName {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--gb-ink-900);
+}
+
+.formatMeta {
+  font-size: 13px;
+  color: var(--gb-ink-500);
+  line-height: 1.45;
+}
+
+.formatMetaSep {
+  white-space: nowrap;
+}
+
+.formatPrice {
+  margin-top: auto;
+  padding-top: 4px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gb-ink-800);
+}
+
+/* ─── Mobile format/cover steps ──────────────────────────────────────────
+   Same "one shared preview + radiogroup + Validate" pattern as
+   PaperFinishDialog's own mobile sheet (copied rather than imported — that
+   component's styles are scoped to its own CSS module, and this isn't a
+   modal/sheet the way that one is, just this page's own step content) —
+   crossfades to match whichever option is selected below instead of a full
+   card per option, which is what actually fits a phone-width screen. */
+.mobilePreview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-cream);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  overflow: hidden;
+}
+
+.mobilePreviewImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mobileOptionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.mobileOptionCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm, 3px 3px 0 #1C1C1C);
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+
+.mobileOptionCard:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mobileOptionCard_active {
+  background: var(--gb-green-100);
+  box-shadow: none;
+}
+
+.mobileOptionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mobileOptionLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+}
+
+.mobileOptionHint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gb-ink-500);
+}
+
+.mobileOptionPrice {
+  margin-top: 2px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-green-700);
+}
+
+.mobileOptionCheck {
+  flex-shrink: 0;
+  margin-top: 2px;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-white);
+  color: var(--gb-white);
+}
+
+.mobileOptionCheck_on {
+  background: var(--gb-green-500);
+  border-color: var(--gb-ink-900);
+}
+
+/* Fixed to the viewport bottom rather than sitting inline after the option
+   list — the list can run past one screen (esp. with hints+price on every
+   row), which used to leave Validate scrolled out of view below the fold
+   until the user found their own way down to it. .mobileValidateBar is the
+   bar itself (bg + top border + safe-area padding); .mobileValidateBtn is
+   just the pill button inside it, unchanged visually from before. */
+.mobileValidateBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: var(--gb-white);
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+}
+
+/* So the last option card doesn't end up hidden behind the fixed bar. */
+.mobileOptionListWithFixedBtn {
+  padding-bottom: 90px;
+}
+
+.mobileValidateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 13px 28px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.mobileValidateBtn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mobileValidateBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* --gb-green-500 is a vivid neon green in dark mode — literal white text
+   loses all contrast against it there. */
+:global([data-theme="dark"]) .mobileValidateBtn {
+  color: #262b3b;
+}
+
+.primaryBtn {
+  flex: 1;
+  max-width: 280px;
+  padding: 14px 24px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* --gb-green-500 is a vivid neon green in dark mode — literal white text
+   loses all contrast against it there. */
+:global([data-theme="dark"]) .primaryBtn {
+  color: #262b3b;
+}

@@ -1,0 +1,717 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.content {
+  padding: 0 22px 32px;
+  height: 100%;
+}
+
+/* Clears the fixed mobile bottom nav (MainLayout's .bottomNavContainer) so
+   it doesn't sit on top of the last project card — same 90px reserved
+   elsewhere in the app for exactly this (see AlbumPage.module.css's .grid,
+   MainLayout.module.css's .mobilePage). `height: 100%` also has to go here:
+   with the global border-box reset, it pins .content's *total* box to its
+   scrollable parent's fixed height, so padding-bottom above just ate into
+   the visible content area instead of adding real scroll room — auto lets
+   the box grow with its content again (see DashboardPage.module.css's
+   identical fix for the full explanation). */
+@media (max-width: 1023px) {
+  .content {
+    height: auto;
+    padding-bottom: 120px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .content {
+    padding: 20px 32px 40px;
+  }
+}
+
+.createBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white text
+   above loses all contrast against it there. */
+:global([data-theme="dark"]) .createBtn {
+  color: #262b3b;
+}
+
+.createBtn:hover:not(:disabled) {
+  background: var(--gb-green-400);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.createBtn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.createBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.createHintBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+.createHintText {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+}
+
+.createHintLink {
+  color: var(--gb-ink-900);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — .createHintText/
+   Link's own ink-900 (near-white there) loses all contrast against it,
+   same fix as .sidePromo's identical note elsewhere in the app.
+   .createHintClose isn't included here — it sits on its own white/cream
+   chip (see below), not directly against the yellow, so its usual
+   ink-700/gb-white already contrast fine without an override. */
+:global([data-theme="dark"]) .createHintText,
+:global([data-theme="dark"]) .createHintLink {
+  color: #262b3b;
+}
+
+/* Same bordered/shadowed chrome as every other close button in the app
+   (ConfirmDeleteModal's own .closeBtn, etc.) instead of a bare transparent
+   icon — this app's buttons are consistently bordered+shadowed, a plain
+   ghost icon read as out of place here. */
+.createHintClose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease;
+}
+
+.createHintClose:hover {
+  background: var(--gb-cream);
+}
+
+/* Same chip pattern as OrdersPage.module.css — status filtering reads the
+   same way across the app instead of introducing a second, native-<select>
+   look here. Chips scroll horizontally in one row rather than wrapping to
+   several lines (that's what OrdersPage does, and what made this too tall
+   on mobile before — 3 stacked chip rows plus a search box). */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 1024px) {
+  .filters {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.statusChips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .statusChips {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.statusChips::-webkit-scrollbar {
+  display: none;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-600);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+  box-shadow: var(--gb-shadow-sm);
+  white-space: nowrap;
+  margin-bottom: 2px;
+}
+
+.filterChip:hover {
+  background: var(--gb-cream);
+}
+
+.filterChip_on {
+  border-color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+  color: var(--gb-ink-900);
+  font-weight: 800;
+  background: var(--gb-cream);
+}
+
+/* Reuses ClientSearchSelect — the same searchable client picker as "New
+   client project" — instead of a plain <select>, so filtering by client
+   reads/behaves identically in both places. Own row below the scrollable
+   chip row on mobile (full width); same row as the chips, capped width,
+   on desktop. */
+.clientFilter {
+  width: 100%;
+  flex: none;
+}
+
+@media (min-width: 1024px) {
+  .clientFilter {
+    width: 280px;
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--gb-radius-lg);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: box-shadow 0.12s, transform 0.1s;
+  position: relative;
+  z-index: 1;
+}
+
+/* Without a raised z-index, a non-last card's open dropdown gets covered by
+   the next card in the list (siblings stack in DOM order otherwise), so
+   clicks on its menu items silently land on the card underneath instead. */
+.card_menuOpen {
+  z-index: 30;
+}
+
+.card:hover {
+  box-shadow: var(--gb-shadow-hard);
+  transform: translateY(-1px);
+}
+
+/* Full-card tap target, both breakpoints. Sits under the action buttons
+   (z-index 0 vs their z-index 1) so those stay independently clickable
+   instead of being swallowed by this overlay. */
+.cardLink {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.cardCover {
+  width: 76px;
+  height: 76px;
+  flex: none;
+  position: relative;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  overflow: hidden;
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardProductType {
+  margin: 4px 0 0;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gb-green-800);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Same badge as the orders pages (OrderDetailPage/OrdersPage) — same base
+   look + per-status modifier classes, so project status reads consistently
+   with order status across the app. */
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 4px 11px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  background: var(--gb-pastel-mint);
+}
+
+/* Independent of status — a project can be shared at any status, so this
+   sits alongside .statusBadge rather than replacing it. */
+.shareBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  margin-left: 6px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  background: var(--gb-pastel-pink);
+}
+
+.badge_creating   { background: var(--gb-pastel-yellow); }
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — .statusBadge's own
+   ink-900 text (near-white in dark mode) loses all contrast against it there. */
+:global([data-theme="dark"]) .statusBadge.badge_creating { color: #262b3b; }
+.badge_confirmed  { background: var(--gb-pastel-blue); }
+.badge_processing { background: var(--gb-pastel-blue); }
+.badge_submitted  { background: var(--gb-pastel-blue); }
+.badge_printing   { background: var(--gb-pastel-yellow); }
+.badge_shipped    { background: var(--gb-pastel-blue); }
+.badge_delivered  { background: var(--gb-pastel-mint); }
+.badge_failed     { background: var(--gb-pastel-coral); }
+.badge_cancelled  { background: var(--gb-line); }
+
+:global([data-theme="dark"]) .badge_creating  {
+  color : #262b3b;
+}
+
+.menuWrapper {
+  position: relative;
+  flex: none;
+}
+
+.menuBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.menuBtn:hover {
+  background: var(--gb-cream);
+}
+
+.menuBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.menuBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  list-style: none;
+  padding: 6px;
+  margin: 0;
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  box-shadow: var(--gb-shadow);
+  min-width: 160px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  border-radius: var(--gb-radius-sm);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 100ms ease;
+}
+
+.menuItem:hover {
+  background: var(--gb-green-50);
+}
+
+.menuItem_danger {
+  color: var(--gb-error, #c0392b);
+}
+
+.menuItem_danger:hover {
+  background: var(--gb-error-bg, #fdecea);
+}
+
+/* Comment-count pill, right-aligned in the "Comments" row (margin-left:auto
+   pushes it past the label within .menuItem's own flex row) — only shown
+   once there's actually at least one (see ProProjectsPage.tsx). */
+.menuItemBadge {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-pastel-mint);
+  color: var(--gb-ink-900);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 11px;
+  border: 2px solid var(--gb-ink-900)
+}
+
+/* Desktop: rename/delete shown inline, no dropdown. Mobile: collapsed into
+   the "more options" dropdown instead — not enough row width for both. */
+.desktopActions {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  position: relative;
+  z-index: 1;
+}
+
+.mobileActions {
+  display: flex;
+  flex: none;
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  .desktopActions {
+    display: flex;
+  }
+
+  .mobileActions {
+    display: none;
+  }
+}
+
+/* Groups the card's own action buttons apart from the "..." catch-all menu
+   — same recipe as AlbumPage's header dividers. */
+.actionsDivider {
+  width: 1px;
+  height: 20px;
+  flex-shrink: 0;
+  background: var(--gb-line-strong);
+  margin: 0 2px;
+}
+
+.iconBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+/* Photo-count corner badge — "View album" only (project.photoCount), same
+   small-pill-on-a-button recipe used elsewhere in the app. */
+.iconBtnBadge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+  border-radius: var(--gb-radius-pill);
+  border: 1.5px solid var(--gb-ink-900);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 9.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Small dark label bubble on hover/focus — same recipe used throughout the
+   app (MainLayout's sidebar collapse button, NavBar's nav items,
+   PhotoFeedbackBadges). Opens upward, the default direction — this card
+   grid sits in a normal scrolling page (not a fixed full-bleed overlay
+   flush to the viewport edge), so there's no equivalent risk of the bubble
+   rendering above the visible viewport the way those needed to guard
+   against. */
+.tooltipTrigger::after,
+.tooltipTrigger::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 60ms ease, transform 60ms ease;
+  z-index: 20;
+}
+
+.tooltipTrigger::after {
+  content: attr(data-tooltip);
+  transform: translate(-50%, 2px);
+  margin-bottom: 8px;
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+:global([data-theme="dark"]) .tooltipTrigger::after {
+  background:  #141414;
+  color: #fff;
+}
+
+.tooltipTrigger::before {
+  content: "";
+  transform: translate(-50%, 2px);
+  margin-bottom: 3px;
+  border: 5px solid transparent;
+  border-top-color: var(--gb-ink-900, #141414);
+}
+
+.tooltipTrigger:hover::after,
+.tooltipTrigger:hover::before,
+.tooltipTrigger:focus-visible::after,
+.tooltipTrigger:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.iconBtn:hover {
+  background: var(--gb-cream);
+}
+
+.iconBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.iconBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.iconBtn_danger {
+  color: var(--gb-error, #d9534f);
+}
+
+.iconBtn_danger:hover {
+  background: var(--gb-error-bg, #fdecea);
+}
+
+.emptyHint {
+  font-size: 14px;
+  color: var(--gb-ink-400);
+  max-width: 320px;
+  margin-top: 4px;
+}
+
+/* ─── "Project actions" mobile sheet ─────────────────────────────────────
+   Same recipe as AlbumPage's "more options" sheet — a full bottom panel
+   instead of the small anchored dropdown, which read as cramped/position-
+   glitchy at phone widths. */
+.closeBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.closeBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  max-height: 85vh;
+  overflow-y: auto;
+  /* Same framer-motion touch-action fix as the other mobile sheets — see
+     CreateClientProductModal.module.css for the full explanation. */
+  touch-action: pan-y !important;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobileSheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+}
+
+.mobileSheetDivider {
+  height: 1px;
+  margin: 14px 0 16px;
+  background: var(--gb-line-strong);
+}
+
+.mobileMenu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}

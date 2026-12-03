@@ -1,0 +1,62 @@
+{
+  "title": "My Orders",
+  "empty": "No orders yet",
+  "no_product": "No product",
+  "drafts_title": "Draft Orders",
+  "no_drafts": "No draft orders",
+  "browse_albums": "Browse Albums",
+  "order": "Order",
+  "draft_page": {
+    "header": {
+      "title": "Brouillons",
+      "subtitle": "{{count}} livre{{suffix}} en cours"
+    },
+    "empty": {
+      "title": "Aucun brouillon"
+    },
+    "new_creation": "New creation",
+    "continue": "Continuer",
+    "continue_editing": "Continuer l'édition",
+    "all_drafts": "Tous les brouillons",
+    "duplicate_aria": "Dupliquer le brouillon",
+    "delete_aria": "Supprimer le brouillon",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer",
+    "more_options_aria": "Plus d'options",
+    "modified_at": "Modifié {{time}}",
+    "percent_done": "{{pct}}% terminé",
+    "resume_title": "Reprendre « {{title}} »",
+    "resume_pages_left": "Il vous reste {{count}} pages à compléter",
+    "resume_continue_order": "Continuez votre commande",
+    "fallback_title_book": "Nouveau livre",
+    "fallback_title_prints": "Nouveaux tirages",
+    "type_book": "Livre photo",
+    "type_prints": "Tirages photo",
+    "delete_modal": {
+      "title": "Supprimer ce brouillon ?",
+      "description": "Cette action est irréversible. Le brouillon sera définitivement supprimé.",
+      "confirm": "Supprimer"
+    },
+    "time_ago": {
+      "minutes": "il y a {{count}} min",
+      "hours": "il y a {{count}} h",
+      "days": "il y a {{count}} j",
+      "weeks": "il y a {{count}} sem"
+    }
+  },
+  "detail_page": {
+    "not_found": "Order not found",
+    "back_aria": "Back to orders",
+    "title": "Order Details",
+    "order_id": "Order #{{id}}",
+    "fallback_product_name": "Print order",
+    "credits": "{{count}} credits",
+    "delivery_address_title": "Delivery address",
+    "tracking": {
+      "title": "Tracking",
+      "in_production": "In production",
+      "handed_to_carrier": "Handed to carrier",
+      "estimated_delivery": "Livraison estimée"
+    }
+  }
+}

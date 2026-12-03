@@ -1,0 +1,93 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.expanded {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.visible {
+  opacity: 1;
+}
+
+/* ─── Icon badge ──────────────────────────────────────────────────────────
+   Ported from design/Design System/app/section-loader.css's .hb-sload__ic
+   (+ ::before ring, + .hb-sload__ic--cycle icon cross-fade) — same tokens,
+   same keyframes, just renamed into this module's own scope and with the
+   label/dot-row/brand mark from that file left out (see SectionLoader.tsx).
+   No ::after dot ring anymore — that design's own current version dropped
+   it (only ::before's own spinning ring remains). */
+.badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  position: relative;
+  animation: sectionLoaderPop 1.6s ease-in-out infinite;
+}
+
+.badge::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 4px solid transparent;
+  border-top-color: var(--gb-green-500);
+  border-right-color: var(--gb-green-500);
+  border-bottom-color: var(--gb-cream-border);
+  border-left-color: var(--gb-cream-border);
+  animation: sectionLoaderSpin 1.1s linear infinite;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: sectionLoaderCycle 3.6s ease-in-out infinite;
+}
+
+.iconA { animation-delay: 0s; }
+.iconB { animation-delay: 1.2s; }
+.iconC { animation-delay: 2.4s; }
+
+@keyframes sectionLoaderCycle {
+  0%, 3% { opacity: 0; transform: translate(-50%, -50%) scale(.7); }
+  11%, 22% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  30%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.7); }
+}
+
+@keyframes sectionLoaderSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sectionLoaderPop {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.08) rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .badge::before,
+  .icon {
+    animation: none;
+  }
+  .iconA { opacity: 1; }
+  .iconB, .iconC { display: none; }
+}

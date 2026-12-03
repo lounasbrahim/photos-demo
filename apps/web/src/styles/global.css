@@ -1,0 +1,376 @@
+/* Base app UI fonts (--gb-font-display/--gb-font-body below), plus Cormorant
+   Garamond/Playfair Display — used outside the book editor too, by
+   SharedAlbumPage's own styling. The other ~46 decorative families used
+   only by the book editor's cover/text styling (bookCommons/fonts.ts's
+   COVER_FONTS) used to live in this same @import — meaning every page of
+   the app fetched all of them on cold boot, whether or not the user ever
+   opened the book editor. Those are now loaded on demand instead, only once
+   the editor actually mounts — see PrintBook/hooks/useLoadCoverFonts.ts. */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Mulish:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap');
+
+/* Cassandre RM — a licensed local family (not on Google Fonts), used by
+   coverPolaroid4's cover title/spine. See bookCommons/fonts.ts's
+   COVER_FONTS entries for the "cassandre-rm-titling"/"cassandre-rm-medium"
+   ids that reference these family names. */
+@font-face {
+  font-family: 'Cassandre RM Titling';
+  src: url('../assets/Fonts/Cassandre-RM-Titling.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cassandre RM Medium';
+  src: url('../assets/Fonts/Cassandre-RM-Medium.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ── Brand green ────────────────────────────────────────── */
+  --gb-green-50:  #F1F8F3;
+  --gb-green-100: #DCEEE2;
+  --gb-green-200: #BFE0CB;
+  --gb-green-300: #9ECEAF;
+  --gb-green-400: #84B89A;
+  --gb-green-500: #7FB496;   /* PRIMARY */
+  --gb-green-600: #6BA383;
+  --gb-green-700: #527C64;
+
+  /* ── Surfaces ───────────────────────────────────────────── */
+  --gb-warm-white: #FFFDF8;
+  --gb-cream:        #FCF6ED;
+  --gb-cream-border: #ECE2CE;
+  --gb-white:        #FFFFFF;
+
+  /* ── Pastel accents ─────────────────────────────────────── */
+  --gb-pastel-mint:       #9FD8B4;
+  --gb-pastel-blue:       #B7D3EC;
+  --gb-pastel-pink:       #F7C9D2;
+  --gb-pastel-yellow:     #FBE3A0;
+  --gb-pastel-coral:      #F6B0A2;
+  --gb-pastel-coral-ink:  #C45A45;
+  --gb-mint:              #B6E6C8;
+
+  /* ── Neo-brutalist outline ──────────────────────────────── */
+  --gb-outline:     #1C1C1C;
+  --gb-stroke:      2px;
+  --gb-stroke-bold: 2.5px;
+
+  /* ── Shadows (hard offset, zero blur) ───────────────────── */
+  --gb-shadow-sm:      2px 2px 0 #1C1C1C;
+  --gb-shadow:         3px 3px 0 #1C1C1C;
+  --gb-shadow-lg:      5px 5px 0 #1C1C1C;
+  --gb-shadow-hard-sm: 2px 2px 0 #1C1C1C;
+  --gb-shadow-hard:    3px 3px 0 #1C1C1C;
+  --gb-shadow-hard-lg: 5px 5px 0 #1C1C1C;
+
+  /* ── Ink / Neutrals ─────────────────────────────────────── */
+  --gb-ink-900:  #141414;
+  --gb-ink-800:  #1C1C1C;
+  --gb-ink-700:  #313131;
+  --gb-ink-500:  #5C5C5C;
+  --gb-ink-400:  #8A8A8A;
+  --gb-ink-300:  #B6B6B6;
+  --gb-line:     #E6E6E6;
+  --gb-line-strong: #D7D7D7;
+
+  /* ── Semantic ───────────────────────────────────────────── */
+  --gb-success: #4FA873;  --gb-success-bg: #E6F4EC;
+  --gb-warning: #E6A23C;  --gb-warning-bg: #FBF1DF;
+  --gb-error:   #D9534F;  --gb-error-bg:   #FBEAEA;
+  --gb-disabled-fg: #B6B6B6;
+  --gb-disabled-bg: #F1F1F1;
+
+  /* ── Typography ─────────────────────────────────────────── */
+  --gb-font-display: 'Poppins', system-ui, sans-serif;
+  --gb-font-body:    'Mulish',  system-ui, sans-serif;
+
+  /* ── Radius ─────────────────────────────────────────────── */
+  --gb-radius-xs:  8px;
+  --gb-radius-sm:  12px;
+  --gb-radius-md:  16px;
+  --gb-radius-lg:  22px;
+  --gb-radius-xl:  28px;
+  --gb-radius-pill: 999px;
+
+  /* ── Short aliases (match design-spec token names) ─────── */
+  --green-400: var(--gb-green-400);
+  --green-500: var(--gb-green-500);
+  --green-600: var(--gb-green-600);
+  --green-700: var(--gb-green-700);
+  --font-display: var(--gb-font-display);
+  --font-body: var(--gb-font-body);
+  --shadow-sm: var(--gb-shadow-sm);
+  --shadow: var(--gb-shadow);
+  --shadow-lg: var(--gb-shadow-lg);
+  --outline: var(--gb-outline);
+  --stroke: var(--gb-stroke);
+  --stroke-bold: var(--gb-stroke-bold);
+  --r-xs: var(--gb-radius-xs);
+  --r-sm: var(--gb-radius-sm);
+  --r-md: var(--gb-radius-md);
+  --r-lg: var(--gb-radius-lg);
+  --r-xl: var(--gb-radius-xl);
+  --r-pill: var(--gb-radius-pill);
+  --ink-900: var(--gb-ink-900);
+  --ink-700: var(--gb-ink-700);
+  --ink-500: var(--gb-ink-500);
+  --ink-400: var(--gb-ink-400);
+  --ink-300: var(--gb-ink-300);
+  --line: var(--gb-line);
+  --line-strong: var(--gb-line-strong);
+  --pastel-mint: var(--gb-pastel-mint);
+  --pastel-blue: var(--gb-pastel-blue);
+  --pastel-pink: var(--gb-pastel-pink);
+  --pastel-yellow: var(--gb-pastel-yellow);
+  --pastel-coral: var(--gb-pastel-coral);
+  --pastel-coral-ink: var(--gb-pastel-coral-ink);
+  --cream: var(--gb-cream);
+  --warm-white: var(--gb-warm-white);
+
+  /* ── Layout (kept for compatibility) ────────────────────── */
+  --photo-top-bar-height: 64px;
+  --photo-nav-bar-height: 0px;
+  --photo-app-bar-height: var(--photo-top-bar-height);
+  --text-padding:   16px;
+  --text-max-width: 640px;
+  --photo-z-index-header:  100;
+  --photo-z-index-toolbar: 100;
+  --body-margin-right: 0px;
+
+  /* Print book editor's side scrubber (BookScroller) — how far each spread
+     shrinks (PageSpread.module.css) while the scrubber is held. */
+  --book-scrub-scale: 0.85;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --photo-top-bar-height: 56px;
+    --photo-nav-bar-height: 80px; /* pill nav height + padding */
+  }
+}
+
+/* ── Dark mode ────────────────────────────────────────────
+   Navy canvas + warm cream cards, echoing the reference palette.
+   Toggle via data-theme="dark" on <html> */
+:root[data-theme="dark"] {
+  --gb-green-50:  #112C17;
+  --gb-green-100: #0B2211;
+  --gb-green-200: #143D1E;
+  --gb-green-300: #1A5B29;
+  --gb-green-400: #20973C;
+  --gb-green-500: #36ff64;
+  --gb-green-600: #77F895;
+  --gb-green-700: #AFF4BF;
+
+  --gb-warm-white: #1B1F2C;
+  --gb-cream:      #2B3040;
+  --gb-cream-border: #3A4054;
+  --gb-white:      #262B3B;
+
+  --gb-pastel-mint:       #36ff64;
+  --gb-pastel-blue:       #309aff;
+  --gb-pastel-pink:       #ff6393;
+  --gb-pastel-yellow:     #ffff36;
+  --gb-pastel-coral:      #ff6364;
+  --gb-pastel-coral-ink:  #F0A48D;
+  --gb-mint:              #171B27;
+  --gb-mint-soft:         #1E2432;
+
+  --gb-outline:     #000000;
+  --gb-shadow-color: #000000;
+
+  --gb-shadow-sm:      2px 2px 0 var(--gb-shadow-color);
+  --gb-shadow:         3px 3px 0 var(--gb-shadow-color);
+  --gb-shadow-lg:      5px 5px 0 var(--gb-shadow-color);
+  --gb-shadow-hard-sm: 2px 2px 0 var(--gb-shadow-color);
+  --gb-shadow-hard:    3px 3px 0 var(--gb-shadow-color);
+  --gb-shadow-hard-lg: 5px 5px 0 var(--gb-shadow-color);
+
+  --gb-ink-900:  #FFF;
+  --gb-ink-800:  #FFF;
+  --gb-ink-700:  #F5F5F5;
+  --gb-ink-500:  #9CA0AE;
+  --gb-ink-400:  #dadada;
+  --gb-ink-300:  #565D6E;
+  --gb-line:     #2B3040;
+  --gb-line-strong: #3A4054;
+
+  --gb-success: #6FCB96;  --gb-success-bg: #17301F;
+  --gb-warning: #E8B65A;  --gb-warning-bg: #362C10;
+  --gb-error:   #E8776F;  --gb-error-bg:   #35191A;
+  --gb-disabled-fg: #565D6E;
+  --gb-disabled-bg: #262B3B;
+}
+
+/* cream surfaces (chips, fields) keep dark ink text for contrast against the navy canvas */
+:root[data-theme="dark"] .gb-search,
+:root[data-theme="dark"] .gb-tag,
+:root[data-theme="dark"] .gb-chip-idle {
+  color: #1C1C1C;
+}
+
+/* ── Force-light scope ────────────────────────────────────
+   The book/print editor is a WYSIWYG canvas for a physical,
+   printed-on-white-paper product — like a document editor's
+   page, it stays true-to-print regardless of the app's theme.
+   Re-declares every token back to its light value so components
+   nested here render identically whether data-theme is dark or
+   not, without hunting down every token usage inside the editor. */
+.gb-force-light {
+  --gb-green-50:  #F1F8F3;
+  --gb-green-100: #DCEEE2;
+  --gb-green-200: #BFE0CB;
+  --gb-green-300: #9ECEAF;
+  --gb-green-400: #84B89A;
+  --gb-green-500: #7FB496;
+  --gb-green-600: #6BA383;
+  --gb-green-700: #527C64;
+
+  --gb-warm-white: #FFFDF8;
+  --gb-cream:        #FCF6ED;
+  --gb-cream-border: #ECE2CE;
+  --gb-white:        #FFFFFF;
+
+  --gb-pastel-mint:       #9FD8B4;
+  --gb-pastel-blue:       #B7D3EC;
+  --gb-pastel-pink:       #F7C9D2;
+  --gb-pastel-yellow:     #FBE3A0;
+  --gb-pastel-coral:      #F6B0A2;
+  --gb-pastel-coral-ink:  #C45A45;
+  --gb-mint:              #B6E6C8;
+
+  --gb-outline:     #1C1C1C;
+
+  --gb-shadow-sm:      2px 2px 0 #1C1C1C;
+  --gb-shadow:         3px 3px 0 #1C1C1C;
+  --gb-shadow-lg:      5px 5px 0 #1C1C1C;
+  --gb-shadow-hard-sm: 2px 2px 0 #1C1C1C;
+  --gb-shadow-hard:    3px 3px 0 #1C1C1C;
+  --gb-shadow-hard-lg: 5px 5px 0 #1C1C1C;
+
+  --gb-ink-900:  #141414;
+  --gb-ink-800:  #1C1C1C;
+  --gb-ink-700:  #313131;
+  --gb-ink-500:  #5C5C5C;
+  --gb-ink-400:  #8A8A8A;
+  --gb-ink-300:  #B6B6B6;
+  --gb-line:     #E6E6E6;
+  --gb-line-strong: #D7D7D7;
+
+  --gb-success: #4FA873;  --gb-success-bg: #E6F4EC;
+  --gb-warning: #E6A23C;  --gb-warning-bg: #FBF1DF;
+  --gb-error:   #D9534F;  --gb-error-bg:   #FBEAEA;
+  --gb-disabled-fg: #B6B6B6;
+  --gb-disabled-bg: #F1F1F1;
+
+  background: var(--gb-warm-white);
+  color: var(--gb-ink-700);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--gb-font-body);
+  background: var(--gb-warm-white);
+  color: var(--gb-ink-700);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Android 15+ forces the status bar transparent with no way to colour it
+   natively — this exposes the safe-area inset so body's own background
+   shows through the status bar strip. Needs viewport-fit=cover in
+   index.html's viewport meta or env() always reports 0. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  padding-top: var(--safe-top);
+}
+
+/* Every full-screen overlay (position: fixed; top: 0) must also push its
+   first visible row down by the status-bar height — otherwise the panel
+   header slides behind the status bar. The overlay background itself
+   extends under the bar (desired: status bar picks up the panel's colour),
+   but the header *content* must clear it.
+   We target the first direct child of any fixed element whose top is 0 via
+   a global utility class .safe-top-padding applied in the CSS modules. */
+.safe-top-padding {
+  padding-top: var(--safe-top);
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@keyframes lucide-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.lucide-spin {
+  animation: lucide-spin 1s linear infinite;
+}
+
+/* ── View Transitions (Theme Toggle) ────────────────────────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Going to LIGHT mode: Dark (old) shrinks, Light (new) is underneath */
+:root:not([data-theme="dark"])::view-transition-old(root) {
+  z-index: 2;
+  clip-path: circle(150% at var(--click-x, 50%) var(--click-y, 50%));
+  animation: theme-wipe-out 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+:root:not([data-theme="dark"])::view-transition-new(root) {
+  z-index: 1;
+  clip-path: none;
+  animation: none;
+}
+
+/* Going to DARK mode: Dark (new) expands, Light (old) is underneath */
+[data-theme="dark"]::view-transition-old(root) {
+  z-index: 1;
+  clip-path: none;
+  animation: none;
+}
+[data-theme="dark"]::view-transition-new(root) {
+  z-index: 2;
+  clip-path: circle(0% at var(--click-x, 50%) var(--click-y, 50%));
+  animation: theme-wipe 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes theme-wipe {
+  to {
+    clip-path: circle(150% at var(--click-x, 50%) var(--click-y, 50%));
+  }
+}
+@keyframes theme-wipe-out {
+  to {
+    clip-path: circle(0% at var(--click-x, 50%) var(--click-y, 50%));
+  }
+}

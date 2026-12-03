@@ -1,0 +1,455 @@
+/* Same header/button/panel styling as the rest of the book editor
+   (PrintBook.module.css's .pageHeader/.headerBack/.headerContinue) —
+   this screen is a full-screen flow, not a separate visual style. */
+
+/* `position: fixed` means this doesn't get global.css's own
+   `body { padding-top: var(--safe-top) }` (fixed elements aren't in
+   flow) — without this, .header (a normal-flow child) renders behind the
+   status bar. .panelWrap is pinned clear of the status bar independently,
+   via its own `top: var(--safe-top)` — see that class' own doc for why
+   this padding-top alone doesn't also cover it. */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--gb-cream);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), filter 0.3s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.modalHandleBar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 12px;
+  padding-bottom: 6px;
+  background: var(--gb-white);
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.modalHandleBar:active {
+  cursor: grabbing;
+}
+
+.modalHandle {
+  width: 36px;
+  height: 4px;
+  background: rgba(28, 28, 28, 0.2);
+  border-radius: 2px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--photo-top-bar-height, 64px);
+  padding: 0 20px;
+  flex-shrink: 0;
+  background: var(--gb-white);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+}
+
+/* Remove/Replace/Filter/Crop: just the back button floating over the
+   preview, not a real header bar — no title (see the .title conditional in
+   CoverEditorScreen.tsx) and no background/border-bottom pretending this
+   is its own separate page. flex-end (not the default start) puts its lone
+   child — .backButton — on the right, matching designCarouselClose's own
+   position in the Design carousel's row below. */
+.header_bare {
+  background: none;
+  border-bottom: none;
+  justify-content: flex-end;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  color: var(--gb-ink-900);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease, background 150ms ease;
+  /* Visually after .title (which keeps its default order: 0 and its own
+     flex: 1 fills the remaining row) regardless of DOM order — same
+     right-side "leave this screen" position as designCarouselClose, without
+     changing this button's tab/reading order away from being first. */
+  order: 1;
+}
+.backButton:hover { background: var(--gb-green-50); }
+.backButton:active { transform: scale(0.97); box-shadow: none; }
+
+.title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.validateButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: var(--gb-white);
+  padding: 8px 16px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  font-family: var(--gb-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease, background 150ms ease;
+}
+.validateButton:hover { background: var(--gb-green-600); }
+.validateButton:active { transform: scale(0.97); box-shadow: none; }
+
+/* Grows to fill whatever's left between the header and the panel below
+   (which is sized to its own content, not stretched — see .panelWrap) and
+   centres the cover vertically in that space, rather than leaving it
+   pinned to the top with a slab of dead space underneath it. */
+.previewScroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  padding: 12px 0 24px;
+}
+.previewScroll::-webkit-scrollbar { display: none; }
+
+
+:global([data-theme="dark"])  .previewScroll{
+  background: #2b3040;
+}
+
+/* Encompasses back cover + spine + front cover as one continuous block with a unified box shadow */
+.previewCoverBlock {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 100%;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.16)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.08));
+}
+
+/* No gap between the two slides — front and back sit edge to edge, with the
+   dedicated .previewSpine strip (see below) between them, so the three read
+   as one continuous unfolded cover instead of two separate slides with
+   daylight between them. */
+.previewSlide {
+  flex: 0 0 85%;
+  scroll-snap-align: center;
+  display: flex;
+  align-items: center;
+}
+
+/* Explicit modifiers rather than :first-child/:last-child — .previewSpine
+   is now a real DOM sibling in between, so back is no longer literally the
+   first child once it's rendered. */
+.previewSlide_back {
+  justify-content: flex-end;
+}
+.previewSlide_front {
+  justify-content: flex-start;
+}
+
+/* Scrolling still picks which side the panel below edits (unchanged) —
+   only the old dimming is gone, so the inactive side no longer visually
+   breaks the unified spine while it's still tap-to-switch (see
+   previewSwitchTarget) rather than directly editable. */
+.previewSlide_inactive {
+  cursor: pointer;
+}
+
+/* The peeking/inactive cover is tap-to-switch (see previewSwitchTarget)
+   rather than directly editable — its actual content (photo/text slots)
+   is disabled so a tap there can't, say, open the photo picker for a slot
+   that isn't active yet; previewSwitchTarget explicitly opts back in to
+   catch the tap instead of relying on it falling through on its own. */
+.previewSlide_inactive .previewCanvas {
+  pointer-events: none;
+}
+
+.previewCanvas {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  /* Same requirement as desktop's .coverCanvas (BookLayout.module.css) —
+     coverPolaroid4's cream-band overlay (CoverPolaroid4FrontBand/
+     CoverPolaroid4BackBand) sizes itself in cqh relative to this element's
+     own rendered height, which needs container-type:size to resolve. Safe
+     here since aspect-ratio (set inline) already gives this a size
+     independent of its children. */
+  container-type: size;
+}
+
+/* Both sides go borderless/flat (no border, no radius, no shadow) — with
+   no gap between them either (see .previewSlide), that's what makes them
+   read as one continuous unfolded cover (back → spine → front) rather than
+   two separate bordered cards glued together, matching how the assembled
+   PDF cover page itself looks. */
+.previewCanvas_flat {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The spine itself — a real strip between the two slides (sized in JS to
+   the true spineWidth-of-coverWidth ratio, see CoverEditorScreen.tsx),
+   rather than each cover's own EditorPageLayout drawing its own spine zone
+   (that approach could only ever centre the title within its own half of
+   the strip, never across the whole thing — see the "trop à droite"
+   feedback). EditorPageLayout's own spine zone, dashed fold guide, AND
+   safe-zone clamping are all hidden on both sides here (hideSpine) in
+   favour of this — front/back use their full own width right up to the
+   seam, same as they would as genuinely separate panels. */
+.previewSpine {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  container-type: size;
+  /* Same "raised ridge" look as the main book editor's own .coverSpine
+     (BookLayout.module.css) — a dashed border here instead read as a
+     completely different, flatter treatment than what the same spine looks
+     like everywhere else in the editor. Cast onto the neighbouring covers
+     on each side, plus a crease within the spine's own bounds. */
+  box-shadow:
+    -3px 0 5px -3px rgba(28, 28, 28, 0.11),
+    3px 0 5px -3px rgba(28, 28, 28, 0.11),
+    inset 4px 0 6px -4px rgba(28, 28, 28, 0.14),
+    inset -4px 0 6px -4px rgba(28, 28, 28, 0.14);
+  /* Same duration/easing as EditorPageLayout's own .layout — front cover,
+     spine, and back cover are three separate elements, but read as one
+     continuous unfolded cover, so a background colour change has to fade
+     on all three in lockstep; without this the spine (a wholly separate
+     div from the two EditorPageLayout instances either side of it) used
+     to just snap instantly while front/back faded, reading as a stutter
+     right in the middle of the cover. */
+  transition: background-color 0.25s ease;
+}
+
+/* Softcover's perfect-bound spine is glued flat against the pages, not a
+   rigid raised ridge — same lighter crease-only shadow as .coverSpine_soft. */
+.previewSpine_soft {
+  box-shadow:
+    -2px 0 3px -2px rgba(28, 28, 28, 0.06),
+    2px 0 3px -2px rgba(28, 28, 28, 0.06),
+    inset 2px 0 3px -2px rgba(28, 28, 28, 0.12),
+    inset -2px 0 3px -2px rgba(28, 28, 28, 0.12);
+}
+
+.previewSpineText {
+  /* Absolutely positioned + translate(-50%,-50%) instead of the previous
+     flex align-items/justify-content:center — that centred whatever box
+     the browser computed for this item, and for nowrap text under
+     writing-mode:vertical-rl, flex's own min-width:auto computation (even
+     with an explicit min-width:0 override) still wasn't producing a box
+     matching the actually-rendered glyphs, so the *visible* text kept
+     reading as off-centre. translate(-50%,-50%) centres this element's own
+     rendered box directly at .previewSpine's exact centre point, with no
+     flex sizing/alignment algorithm involved at all. */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  writing-mode: vertical-rl;
+  transform: translate(-50%, -50%) rotate(180deg);
+  /* Same formula as EditorPageLayout's own .spineZoneText — matches the
+     *actual printed* spine size (book-renderer's Spine.tsx `@media print`
+     font-size, 14pt ≈ 4.94mm, as a % of the 223mm cover height), not its
+     own on-screen cqw value, which is a smaller, separate preview-only
+     approximation. See that file for the derivation and for why there's no
+     letter-spacing. */
+  font-family: "Ubuntu", sans-serif;
+  font-size: 2.215cqh;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  max-height: 88%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.previewSwitchTarget {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: auto;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Small carousel-style page indicator (back/front order matches their
+   left/right position in .previewScroll) — the scroll position is the only
+   thing driving which side is active, and with the two covers now glued
+   together with no dimming (see .previewSlide_inactive), there was nothing
+   left on screen actually saying which one currently is. Doubles as a tap
+   shortcut to switch sides via the same switchSide used everywhere else. */
+.previewDots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-bottom: 10px;
+}
+
+.previewDot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: pointer;
+  transition: width 150ms ease, background 150ms ease;
+}
+
+.previewDot_active {
+  width: 20px;
+  background: var(--gb-green-500);
+}
+
+/* Always position: absolute, always the full screen height (below the
+   status bar) — collapsed and expanded are both just a
+   `transform: translateY(...)` of this same box (see the .tsx's own
+   animate={{y}}), not two different CSS mechanisms. Earlier versions kept
+   this as a normal flex sibling below previewScroll, animating its
+   `height` between a small (collapsed) and 100% (expanded) value: that
+   meant switching CSS position (static → absolute) partway through the
+   animation to avoid crushing previewScroll (see the panelWrap_expanded
+   this replaced), which is a discontinuous, unanimatable property change —
+   the height tween and the position swap never agreed on where the
+   sheet's edges actually were, which is what read as "not smooth".
+   Anchoring here permanently instead removes that discontinuity entirely:
+   previewScroll never shares flex space with this at any point, collapsed
+   or expanded alike, and the *only* thing that ever changes is the
+   translateY, which is genuinely, continuously animatable.
+   `top: var(--safe-top)` (not `height: 100%`) on purpose — a percentage
+   height resolves against .screen's own border-box (still the full fixed
+   viewport regardless of its padding-top, since that padding only shifts
+   normal-flow content, not .screen's own box), so height:100% here
+   actually still reached all the way to the true y:0, behind the status
+   bar, once translateY animated this to 0 (expanded) — .screen's own
+   padding-top never actually constrained it. Pinning both top and bottom
+   explicitly does. */
+.panelWrap {
+  position: absolute;
+  top: var(--safe-top);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+  z-index: 5;
+}
+
+/* The actual scrollable body below panelGrabHandle (PageEditorScreen/
+   CoverEditorScreen's own panelContentRef) — panelWrap itself no longer
+   scrolls (it's always exactly 100% tall now), so this is what needs
+   overflow-y instead. overscroll-behavior-y: contain stops a pull-down at
+   scrollTop 0 from escaping to trigger Chrome's own pull-to-refresh
+   (reloading the whole page) — the .tsx's own handleContentPointerDown
+   turns that same gesture into "collapse the panel" instead.
+
+   Deliberately NOT flex:1 here by default — this exact element is what
+   panelContentRef's ResizeObserver measures to compute the collapsed peek
+   height (collapsedY, see the .tsx). flex:1 would make it stretch to fill
+   panelWrap's entire height regardless of how little its own children
+   actually need, which is exactly what made the "collapsed" panel render
+   as a near-full-screen sheet with a huge blank area underneath the tabs —
+   collapsedY came out ~0 because the *measured* height was always however
+   tall the flex container let it be, never the content's own natural
+   height. flex:1 (below) only applies once actually expanded, where
+   filling the available height and scrolling the full grid is exactly what's wanted. */
+.panelScroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.panelWrap .panelScroll > div{
+  padding-bottom: 25px;
+}
+
+/* Spine / coverPolaroid4 secondary-line text editor (SpineTextTabRow +
+   its PanelText below, see CoverEditorScreen.tsx) — the extra 25px above
+   is meant for panelPadded's own content elsewhere, not this row, so it's
+   cancelled back out here specifically (three classes beats the two above,
+   no !important needed) rather than for every .panelScroll child. */
+.panelWrap .panelScroll > .spineTextPanel {
+  padding-bottom: 0;
+}
+
+.panelScroll_expanded {
+  flex: 1;
+}
+
+/* Swipe-up/down-to-expand/collapse handle, top of panelWrap — same visual
+   bar as ShareBookModal's own .mobileSheetHandle, but with a much taller
+   actual touch target around it (28px vs. the bar's own 4px): a real
+   finger swipe rarely lands exactly on a 4px-tall strip, and missing it
+   entirely meant the gesture just silently did nothing. The bar itself
+   (::before) stays visually thin; the padded box around it is what
+   actually receives the pointerdown. */
+.panelGrabHandle {
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.panelGrabHandle::before {
+  content: "";
+  width: 56px;
+  height: 5px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  margin-top: 5px;
+}
+.panelGrabHandle:active {
+  cursor: grabbing;
+}
+
+
+/* panelWrap itself has no padding any more — its own tab row (Layout/
+   Background/Text, or the photo-options one) needs to reach edge to edge
+   for its border-bottom to span the full width, exactly like
+   TextEditorScreen's .tabBar/.tabContent. Actual content (PanelLayouts,
+   PhotoOptionsPanel, ...) gets this padding instead, applied around just
+   itself. */
+.panelPadded {
+  padding: 16px;
+}
+

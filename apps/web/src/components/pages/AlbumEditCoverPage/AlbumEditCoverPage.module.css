@@ -1,0 +1,174 @@
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px var(--text-padding) 40px;
+  box-sizing: border-box;
+}
+
+/* ─── Header ─────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms ease;
+  text-decoration: none;
+}
+
+.backBtn:hover {
+  background: var(--gb-green-50);
+}
+
+.title {
+  flex: 1;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--gb-ink-800);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ─── Grid ────────────────────────────────────────────────────────────────── */
+
+.empty {
+  text-align: center;
+  padding: 80px 20px;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  color: var(--gb-ink-400);
+  font-size: 15px;
+  background: var(--gb-cream);
+  border: var(--gb-stroke) dashed var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+}
+
+/* Same column breakpoints/gap as AlbumPage's own compact ("thumbnail")
+   grid — this picker's tiles should read as the same size the pro just
+   saw them at there, not a picker-specific size. */
+.grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.photoCard {
+  position: relative;
+  aspect-ratio: 1;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  background: var(--gb-green-50);
+  transition: transform 0.1s, box-shadow 0.1s, border-color 0.2s;
+  width: 100%;
+}
+
+.photoCard:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.photoCard.current {
+  border-color: var(--gb-green-500);
+  border-width: var(--gb-stroke-bold);
+  box-shadow: 0 0 0 4px var(--gb-pastel-yellow);
+}
+
+.photoCard:disabled {
+  cursor: wait;
+}
+
+.photoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photoPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: var(--gb-green-100);
+}
+
+/* ─── Overlays ────────────────────────────────────────────────────────────── */
+
+.selectOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(127, 180, 150, 0.4);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.photoCard:hover:not(.current) .selectOverlay,
+.photoCard:focus-visible:not(.current) .selectOverlay {
+  opacity: 1;
+}
+
+.selectIcon {
+  color: var(--gb-white);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.currentBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--gb-green-500);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-sm);
+}

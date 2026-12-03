@@ -1,0 +1,379 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  /* Same black as PrintUnitFilterDialog's own .overlay — the two dialogs
+     are reached from each other (onOpenFilter) and should read as one
+     continuous full-screen editor, not two different shades. */
+  background: #000;
+  z-index: 2100;
+  display: flex;
+  flex-direction: column;
+}
+
+.cropArea {
+  flex: 1;
+  position: relative;
+}
+
+/* Wraps just <Cropper> for the prev/next slide (see PrintUnitCropDialog.tsx)
+   — fills .cropArea exactly like Cropper's own root would on its own, so
+   Cropper still measures a full-size container regardless of this
+   wrapper's translateX. */
+.cropImageWrap {
+  position: absolute;
+  inset: 0;
+}
+
+.cropAreaBorder {
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.navBtn:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.prevBtn {
+  left: 16px;
+}
+
+.nextBtn {
+  right: 16px;
+}
+
+/* Desktop only (see the .tsx's isMobile guard) — the original floating
+   close/apply buttons, restored alongside .actionsRow below (mobile's own
+   equivalent) rather than replaced by it. */
+.closeBtn {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gb-radius-pill);
+  border: none;
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.validateBtn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-mint);
+  color: var(--gb-ink-900);
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow);
+}
+
+.validateBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.validateBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bottomControls {
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* Cancel/Done — identical recipe to PrintUnitFilterDialog's own
+   .toolbarCancel/.toolbarDone, replacing the old floating X/checkmark
+   buttons that used to sit on top of the crop area. */
+.actionsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 20px 14px;
+}
+
+.actionsCancel {
+  background: none;
+  border: none;
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.actionsDone {
+  background: none;
+  border: none;
+  color: var(--gb-pastel-mint);
+  font-family: var(--gb-font-body);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actionsDone:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.controlsRow {
+  position: relative;
+  padding: 14px 16px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Desktop has no .actionsRow below this (see the .tsx's isMobile guard) —
+   restores the balanced bottom spacing .bottomControls originally had on
+   its own before that row existed. */
+@media (min-width: 1024px) {
+  .controlsRow {
+    padding-bottom: 14px;
+  }
+}
+
+/* ─── Quality meter — moved off the photo itself and into the bottom bar
+   (was a floating card over .cropArea) so nothing about the print stays
+   hidden behind it. Pinned to the bar's own far left (position:absolute,
+   vertically centred against .bottomControls) rather than sitting in
+   flow next to .controlsPill, which stays centred on its own regardless.
+   The progress meter is the strip's own background now (a hard-edged
+   two-tone gradient split at --fill-percent, set inline per render — see
+   PrintUnitCropDialog.tsx) instead of a separate bar element: pastel-mint/
+   pastel-yellow up to the fill point, plain white past it — the actual
+   design system's own pairing (design/Design System/Gedebook Design
+   System.html's .gb-alert/.gb-badge: success pairs with pastel mint,
+   warning with pastel yellow, not a separate "-bg" token), not the
+   apps/web-local --gb-success-bg/--gb-warning-bg pair used before this.
+   Icon and text both stay ink-700 throughout (uncoloured, exactly like
+   .gb-alert's own icon+text) — the tier reads from the fill colour and
+   the icon shape alone, not a colour-coded icon. */
+
+.qualityStrip {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  color: var(--gb-ink-700);
+  transition: background 200ms ease;
+}
+
+.qualityStrip_degraded {
+  background: linear-gradient(to right, var(--gb-pastel-yellow) var(--fill-percent), var(--gb-white) var(--fill-percent));
+}
+
+.qualityStrip_acceptable,
+.qualityStrip_optimal {
+  background: linear-gradient(to right, var(--gb-pastel-mint) var(--fill-percent), var(--gb-white) var(--fill-percent));
+}
+
+.qualityStripIcon {
+  flex: none;
+  color: var(--gb-ink-700);
+}
+
+.qualityStripText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.qualityStripLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-700);
+  white-space: nowrap;
+}
+
+/* Desktop only — keeps the strip compact on mobile, same width it already
+   had before this line existed. */
+.qualityStripSubtitle {
+  display: none;
+  font-family: var(--gb-font-body);
+  font-size: 10.5px;
+  color: var(--gb-ink-700);
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .qualityStripSubtitle {
+    display: block;
+  }
+}
+
+/* ─── Mobile — bottomControls has no room for the strip there, so it moves
+   onto the crop area itself instead: a small icon-only badge pinned to
+   its bottom-right corner, expanding into the same .qualityStrip look on
+   tap (.qualityStripMobile only overrides its positioning — left/bottom/
+   transform — everything else, tier colour included, is shared with the
+   desktop version). ─────────────────────────────────────────────────── */
+
+.qualityIconBtn {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+}
+
+.qualityStripMobile {
+  position: absolute;
+  /* .qualityStrip's own top:50% has to be explicitly cancelled here, not
+     just overridden by bottom — top+bottom both set (with height:auto)
+     is over-constrained, and top wins, silently ignoring bottom. */
+  top: auto;
+  bottom: 16px;
+  left: auto;
+  right: 16px;
+  transform: none;
+  z-index: 3;
+  max-width: calc(100% - 32px);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  max-height: 55px;
+}
+
+/* Always visible (unlike .qualityStripSubtitle, which only shows on
+   desktop) — this only ever renders inside the mobile expanded state. */
+.qualityIconBtnSubtitle {
+  font-family: var(--gb-font-body);
+  font-size: 10.5px;
+  color: var(--gb-ink-700);
+}
+
+/* ─── Controls pill — zoom out/slider/zoom in, then a divider, then
+   rotate left/right. One rounded bar instead of separate floating
+   buttons. --gb-ink-700 against .bottomControls' own --gb-ink-900 for a
+   subtle two-tone layer, same dark-token pairing as the rest of the
+   design system rather than an off-palette navy. ──────────────────────── */
+
+.controlsPill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--gb-radius-pill);
+}
+
+.controlIconBtn {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.controlIconBtn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.controlIconBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.controlIconBtn_active {
+  background: var(--gb-green-500);
+  color: var(--gb-ink-900);
+}
+
+.controlIconBtn_danger:hover {
+  background: var(--gb-error);
+  color: var(--gb-white);
+}
+
+.zoomSlider {
+  width: 140px;
+  height: 4px;
+  margin: 0 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: var(--gb-radius-pill);
+  outline: none;
+  cursor: pointer;
+}
+
+.zoomSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gb-white);
+  cursor: pointer;
+}
+
+.zoomSlider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: var(--gb-white);
+  cursor: pointer;
+}
+
+.controlsDivider {
+  width: 1px;
+  height: 22px;
+  flex: none;
+  background: rgba(255, 255, 255, 0.3);
+}

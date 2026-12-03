@@ -1,0 +1,279 @@
+/* Exact port of v1's EditorPageLayout.module.css */
+
+.layout {
+  /* size (not inline-size) so cqh is available for spine text sizing */
+  container-type: size;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  overflow: hidden;
+  transition: background-color 0.25s ease;
+}
+
+.backgroundTexture {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.slot {
+  position: absolute;
+  overflow: hidden;
+  /* circle mask applied via .slot_circle below */
+}
+
+/* Selected-slot delete button (EditorPageLayout.tsx's own selectedSlot,
+   BookEditorUIContext) — rendered once at this .layout level rather than
+   inside its own .slot (which clips to the slot's mask shape via its own
+   overflow:hidden and would cut off a badge straddling the corner like
+   this). top/left here are the slot's own top-left corner (set inline,
+   matching its percentage-based position); the transform then nudges it
+   the requested amount up and to the left so it sits on the corner rather
+   than flush inside it. */
+.deleteSlotButton {
+  position: absolute;
+  transform: translate(-10px, -12px);
+  z-index: 20;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+/* "1photo3"'s slot fills the whole page, so the default corner straddle
+   above would put half the button past the page edge — pull it inward
+   instead, same offset magnitude but pointing into the slot. */
+.deleteSlotButton_inset {
+  transform: translate(10px, 12px);
+}
+
+/* Mobile has its own "Delete slot" entry in the PhotoOptionsPanel toolbar
+   (Remove/Replace/Filter/Crop/Delete slot, see PageEditorScreen.tsx/
+   CoverEditorScreen.tsx's onDeleteSlot) — this floating X badge on the slot
+   itself would just be a second, redundant way to do the exact same thing. */
+@media (max-width: 1023px) {
+  .deleteSlotButton {
+    display: none;
+  }
+}
+
+.slot_circle {
+  border-radius: 50%;
+}
+
+.slot_rounded {
+  border-radius: 8%;
+}
+
+.slot_heart {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20fill='white'%20d='M50%2030%20C35%205%200%2015%200%2037.5%20C0%2060%2025%2080%2050%2095%20C75%2080%20100%2060%20100%2037.5%20C100%2015%2065%205%2050%2030%20Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20fill='white'%20d='M50%2030%20C35%205%200%2015%200%2037.5%20C0%2060%2025%2080%2050%2095%20C75%2080%20100%2060%20100%2037.5%20C100%2015%2065%205%2050%2030%20Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.text {
+  position: absolute;
+  font-family: "Ubuntu", sans-serif;
+  transform: translateY(-50%);
+}
+
+/* "coverPhotoCenterText" — the title sits on top of a full-bleed photo.
+   Give it a readable backdrop. The title isn't editable inline here (no
+   click-to-edit) — it's edited via the "Edit page > Text" sidebar panel —
+   so it never intercepts clicks meant for the photo below. */
+.text_centerOverlay {
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  z-index: 1;
+  padding: var(--overlay-padding, 1.6cqw) 0;
+  background: var(--overlay-bg, rgba(255, 255, 255, 0.8));
+}
+
+.text_centerOverlay > * {
+  pointer-events: none;
+  width: 100%;
+  max-width: var(--text-content-width, 100%);
+  padding: 0 var(--overlay-padding, 1.6cqw);
+}
+
+/* Text background box for non-overlay layouts — transparent by default,
+   becomes a coloured highlight box behind the text once the user picks a
+   colour in "Edit page > Text > Background". The background box itself
+   can be dragged wider/narrower than the layout's own text slot (Edit >
+   Text > Background's width slider, --text-content-width's own source) —
+   same as .text_centerOverlay already does — but the actual text content
+   below never should: display:flex + justify-content:center centers the
+   (possibly narrower) child within it, exactly like .text_centerOverlay's
+   own recipe, instead of the child just stretching to fill/left-aligning
+   in whatever this box's own width happens to be. */
+.text_overlay {
+  box-sizing: border-box;
+  padding: var(--overlay-padding, 0);
+  background: var(--overlay-bg, transparent);
+  display: flex;
+  justify-content: center;
+}
+
+.text_overlay > * {
+  width: 100%;
+  max-width: var(--text-content-width, 100%);
+}
+
+/* The crop/filter/remove controls are centered over the photo, in the same
+   spot as the title. On hover/focus, raise the photo slot above the title
+   so the controls (and the dimmed photo backdrop behind them) sit in front
+   of it. */
+@media (min-width: 1024px) {
+  .slot_aboveTextOnHover {
+    z-index: 0;
+  }
+
+  .slot_aboveTextOnHover:is(:hover, :focus-within) {
+    z-index: 2;
+  }
+
+  /* In preview mode there are no crop/filter/remove controls to reveal —
+     keep the title above the photo on hover, as in the normal flipbook view. */
+  :global(.layout_preview) .slot_aboveTextOnHover:is(:hover, :focus-within) {
+    z-index: 0;
+  }
+}
+
+/* Spine zone: the narrow strip between the cover's left edge and the fold guide.
+   Displays the spine text vertically, mirroring the printed spine. */
+.spineZone {
+  position: absolute;
+  /* left/right set inline: left:0 for front cover, right:0 for back cover */
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.spineZoneText {
+  /* Absolutely positioned + translate(-50%,-50%) instead of flex
+     align-items/justify-content:center — see CoverEditorScreen.module.css's
+     .previewSpineText for why: flex's own box-sizing for nowrap text under
+     writing-mode:vertical-rl didn't reliably match the actually-rendered
+     glyphs, even with min-width:0. This centres the element's own rendered
+     box directly at .spineZone's exact centre point instead. */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  writing-mode: vertical-rl;
+  transform: translate(-50%, -50%) rotate(180deg);
+  /* Match the *actual printed* spine text size — packages/book-renderer's
+     Spine.tsx sets its `Text` to a fixed `font-size: 14pt` (≈4.94mm) only
+     under `@media print`; that's what ends up in the real PDF, not its own
+     on-screen `cqw` value (1.096, tuned for its own screen preview only,
+     under a container whose inline axis = height thanks to vertical-rl —
+     a *different*, deliberately smaller, non-print approximation). 4.94mm
+     of a 223mm cover height ≈ 2.215% — cqh here ≈ cover height ≈ spine
+     height, so 2.215cqh reproduces that same physical size on screen.
+     font-family is set inline from the front cover's own font (explicit or
+     layout default — see EditorPageLayout.tsx); this is just the fallback
+     if that's unset. No letter-spacing here — the PDF's own spine Text has
+     none; adding any makes this block taller than the PDF's along the
+     vertical writing-mode axis, pushing it past max-height to get clipped
+     by text-overflow:ellipsis from one end only, which reads as off-centre
+     even though the translate(-50%,-50%) above is centred correctly. */
+  font-family: "Ubuntu", sans-serif;
+  font-size: 2.215cqh;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  max-height: 88%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Spine fold guide on cover pages — marks where the cover wraps onto the spine */
+.spineFold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed rgba(28, 28, 28, 0.3);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Seam between a cover's photo and its caption band — spans the full width,
+   unclamped, so it reads as one accent line running through the spine zone. */
+.captionDivider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.8cqh;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 1;
+  transition: background-color 0.25s ease;
+}
+
+/* Branding footer on the back cover — QR code + site link */
+.backCoverFooter {
+  position: absolute;
+  left: 4cqw;
+  bottom: 4cqw;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8cqw;
+  padding: 2cqw;
+  border-radius: 1.2cqw;
+  background: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+
+.backCoverQr {
+  width: 12cqw;
+  height: 12cqw;
+}
+
+.backCoverCaption {
+  font-family: "Ubuntu", sans-serif;
+  font-size: 1.8cqw;
+  color: #1c1c1c;
+}
+
+/* Polaroid-style solid-colour mat rendered behind a photo — stays its own
+   colour regardless of the page's own background colour. */
+.photoFrame {
+  position: absolute;
+}
+
+/* Empty photo slot placeholder */
+.emptySlot {
+  width: 100%;
+  height: 100%;
+  border: 1.5px dashed var(--gb-ink-300);
+  box-sizing: border-box;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

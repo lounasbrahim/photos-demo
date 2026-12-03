@@ -1,0 +1,35 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(13, 148, 136, 0.18), transparent 50%),
+    var(--sidebar);
+  padding: 24px;
+}
+
+.card {
+  width: min(420px, 100%);
+  background: white;
+  border-radius: 18px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.card h1 { font-size: 26px; }
+.card p { margin: 0 0 8px; color: var(--muted); }
+.brand {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.loginIcon { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 2px; border-radius: 13px; background: var(--accent-soft); color: var(--accent); }
+.passwordWrap { position: relative; }
+.passwordWrap input { width: 100%; padding-right: 42px; }
+.passwordWrap button { position: absolute; inset: 50% 8px auto auto; transform: translateY(-50%); width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.passwordWrap button:hover { color: var(--accent); background: var(--accent-soft); }

@@ -1,0 +1,35 @@
+.albums {
+  display: grid;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 16px;
+}
+
+.albums a {
+  text-decoration: none;
+  color: currentColor;
+}
+
+.albums a:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 767px) {
+  .albums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .albums {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .albums {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

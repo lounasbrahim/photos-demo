@@ -1,0 +1,46 @@
+<svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="box-clip">
+      <rect x="42" y="78" width="118" height="90" rx="6"/>
+    </clipPath>
+  </defs>
+
+  <!-- Shadow -->
+  <rect x="46" y="84" width="118" height="90" rx="8" fill="var(--gb-outline, #1A1A1A)" opacity="0.12"/>
+
+  <!-- Box body -->
+  <rect x="42" y="78" width="118" height="90" rx="8" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+
+  <!-- Box tape strip (vertical center) -->
+  <rect x="94" y="78" width="14" height="90" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+
+  <!-- Box lid top -->
+  <rect x="36" y="62" width="130" height="26" rx="6" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+  <!-- Lid tape -->
+  <rect x="94" y="62" width="14" height="26" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+
+  <!-- Star decoration on box -->
+  <circle cx="72" cy="122" r="8" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+  <circle cx="150" cy="110" r="6" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+
+  <!-- Delivery truck (small, side) -->
+  <!-- Truck body -->
+  <rect x="10" y="138" width="52" height="28" rx="4" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+  <!-- Cab -->
+  <rect x="48" y="130" width="26" height="36" rx="4" fill="var(--gb-pastel-blue, #A8D4F0)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+  <!-- Window -->
+  <rect x="52" y="134" width="16" height="12" rx="2" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <!-- Wheels -->
+  <circle cx="24" cy="168" r="8" fill="var(--gb-outline, #1A1A1A)"/>
+  <circle cx="24" cy="168" r="4" fill="var(--gb-warm-white, #FFFEF5)"/>
+  <circle cx="62" cy="168" r="8" fill="var(--gb-outline, #1A1A1A)"/>
+  <circle cx="62" cy="168" r="4" fill="var(--gb-warm-white, #FFFEF5)"/>
+
+  <!-- Small scattered stars/sparkles -->
+  <path d="M168 50 L170 44 L172 50 L178 52 L172 54 L170 60 L168 54 L162 52 Z" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <path d="M185 90 L186.5 86 L188 90 L192 91.5 L188 93 L186.5 97 L185 93 L181 91.5 Z" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <path d="M30 52 L31 49 L32 52 L35 53 L32 54 L31 57 L30 54 L27 53 Z" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="0.8"/>
+
+  <!-- Dotted delivery path -->
+  <path d="M74 172 Q120 185 155 172" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round" fill="none"/>
+</svg>

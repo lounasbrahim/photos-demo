@@ -1,0 +1,829 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.root_embedded {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* No safe-top padding here on purpose — this is `position: sticky`, a
+   normal-flow element, so it's already pushed below the status bar by
+   global.css's own `body { padding-top: var(--safe-top) }`. Adding it here
+   too double-counted the inset on native (invisible on web, where
+   --safe-top is always 0), leaving a big empty gap above the header. */
+.pageHeader {
+  display: flex;
+  align-items: center;
+  min-height: var(--photo-top-bar-height, 64px);
+  max-height: 90px;
+  padding: 0 20px;
+  background: var(--gb-white);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: var(--photo-z-index-header, 100);
+  gap: 12px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, min-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease, border-width 0.3s ease;
+}
+
+/* Collapses the header while scrolling down inside .bookEditor (see
+   PrintBookView's own chromeHidden) — same recipe as
+   .summaryBarMobileOnly_hidden, but on desktop too: freeing this height (a
+   flex sibling of .layout, itself flex:1) hands it straight to
+   BookSidebar's own height:100%, growing the sidebar to fill the freed
+   space with no sidebar-specific CSS needed. */
+.pageHeader_hidden {
+  min-height: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+}
+
+.headerBack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--gb-ink-900);
+  text-decoration: none;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease, background 150ms ease;
+}
+.headerBack:hover { background: var(--gb-green-50); }
+.headerBack:active { transform: scale(0.97); box-shadow: none; }
+
+.headerContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 0;
+  margin-top: 5px;
+  align-items: center;
+}
+
+/* Main header only ("Photo Book", steps) — three tiers:
+   - Below 1024px (mobile): base .headerContent above, untouched — the
+     normal in-flow centred layout.
+   - 1024–1395px: left-aligned right next to the back button
+     (.mainHeaderDivider marks that boundary) — there isn't enough room
+     at this narrower desktop tier for a truly page-centred title to
+     clear headerRight's own variable Share/Comments/Activity/Continue
+     cluster without crowding it.
+   - 1396px and up: centred on the *page's own* full width instead
+     (position:absolute — .pageHeader's own sticky positioning already
+     gives absolute descendants a containing block to centre against),
+     wide enough there that the back button (a fixed 38px icon) and
+     headerRight no longer crowd it — centring within just their own
+     (asymmetric) leftover flex space would otherwise drift noticeably
+     off the page's true centre.
+   Deliberately NOT applied to the base .headerContent at any tier — the
+   Sort/Delete header (no title at all there) and the Comments & Likes
+   header both keep their own normal remaining-space centring
+   throughout. */
+@media (min-width: 1024px) and (max-width: 1395px) {
+  .headerContent_main {
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 1396px) {
+  .headerContent_main {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Marks the boundary for the 1024–1395px "left-aligned next to the back
+   button" tier only — hidden everywhere else (mobile's own centred
+   layout has no divider; ≥1396px's page-centred title floats free in
+   the middle of the page, nothing for a divider right after the back
+   button to mark there). Rendered unconditionally in the JSX; this is
+   what actually controls its visibility, not a JS media-query gate. */
+.mainHeaderDivider {
+  display: none;
+}
+
+@media (min-width: 1024px) and (max-width: 1395px) {
+  .mainHeaderDivider {
+    display: block;
+    margin-left: 15px;
+    margin-right: 15px;
+  }
+}
+
+.headerTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.stepDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gb-line);
+  border: 1px solid var(--gb-outline);
+}
+
+.stepDot_active {
+  background: var(--gb-green-500);
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Pushes this to the header's own far right once .headerContent_main
+     goes position:absolute (see its own comment) and stops reserving
+     flex space to push against. A no-op everywhere else — the Sort/
+     Delete and Comments & Likes headers' own .headerContent (no _main
+     modifier) still has flex:1 and already consumes every bit of free
+     space up to this element's own edge, leaving nothing left for
+     margin-left:auto to expand into there. */
+  margin-left: auto;
+}
+
+/* Groups the utility icons (Comments/Share) apart from the primary
+   Continue action — same recipe as AlbumPage's header dividers. */
+.actionsDivider {
+  width: 1px;
+  height: 24px;
+  flex-shrink: 0;
+  background: var(--gb-line-strong);
+}
+
+.headerShareBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms, transform 100ms;
+}
+
+.headerShareBtn:hover {
+  background: var(--gb-line);
+}
+
+.headerShareBtn:active {
+  transform: scale(0.92);
+}
+
+/* Unread-style comment count on the header's Comments button — both the
+   pro and a share-link guest get it (see BookEditorUIContext's
+   commentCount doc) — same corner-badge recipe as BookEditor.module.css's
+   own optionsSheetItemBadge, for the mobile Options-sheet counterpart. */
+.headerCommentBadge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  border: 2px solid var(--gb-ink-900);
+}
+
+:global([data-theme="dark"]) .headerCommentBadge {
+  color: #262b3b;
+}
+
+/* Header icon-button tooltip (Comments/Activity/Share) — portaled to
+   <body>, positioned via inline style from the trigger button's own rect
+   (see PrintBookView.tsx's showHeaderTooltip), not a plain CSS-pseudo-
+   element bubble — .pageHeader's own overflow: hidden would otherwise
+   clip it the moment it opened past the header's own box. Verbatim copy
+   of PrintUnitEditorPage's own .headerTooltipBubble. */
+.headerTooltipBubble {
+  z-index: 2500;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  background: var(--gb-ink-900, #141414);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--gb-radius-sm);
+  box-shadow: var(--gb-shadow-sm);
+  pointer-events: none;
+}
+
+:global([data-theme="dark"]) .headerTooltipBubble {
+  background: #141414;
+  color: #fff;
+}
+
+.headerContinue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gb-white);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-hard-sm);
+  font-family: var(--gb-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+@media (max-width: 480px) {
+  .headerContinue span {
+    display: none;
+  }
+  .headerContinue {
+    padding: 8px;
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+  }
+}
+.headerContinue:hover { background: var(--gb-green-600); }
+.headerContinue:active { transform: scale(0.97); box-shadow: none; }
+.headerContinue:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ── Warning banner, compact — same single-row layout as
+   PrintUnitEditorPage's own .ineligibleBanner (icon, message + inline
+   links, close button all on one line). Shared by both the low-res-photo
+   warning and the hasRemoteUpdate notice below (name kept generic, not
+   "lowRes", for that reason) — .lockedBanner further down gets its own
+   flat single-line treatment too, just with its own blue background
+   instead of this yellow one, since it's a status notice, not a
+   warning. ── */
+/* Rendered inside .bookSection itself (see PrintBookView's own Content
+   component), not above .layout — so it's naturally scoped to
+   .bookSection's own box (already starting at left: var(--sidebar-size),
+   next to BookSidebar's own .side) without needing an explicit offset,
+   and — the actual point — so it only ever pushes .bookCanvas down
+   (flex:1 sibling below it, see .bookCanvas), never .side/BookSidebar
+   itself (a separate, independently height:100% sibling of .bookSection
+   within .layout, entirely unaffected by what .bookSection's own content
+   does). */
+.warningBannerCompact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--gb-pastel-yellow);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  flex-shrink: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  max-height: 160px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease, border-width 0.3s ease;
+}
+
+/* Same collapse-on-scroll-down recipe as .pageHeader_hidden — see
+   PrintBookView's own chromeHidden. */
+.warningBannerCompact_hidden {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+}
+
+/* Plain icon, no boxed badge (unlike .lowResBannerIcon above) — flex-
+   shrink so a long message can't squash it, display:block since an
+   inline svg is otherwise baseline-aligned, sitting a few px lower than
+   the text next to it. */
+.warningBannerCompactIcon {
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Takes up the remaining space between the icon and the close button —
+   min-width:0 so a long photo-links list can actually wrap onto a second
+   line instead of overflowing past .warningBannerCompactClose. */
+.warningBannerCompactText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.warningBannerCompactLink {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.warningBannerCompactClose {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  box-shadow: var(--gb-shadow-sm);
+}
+
+/* Same dark-mode fix as .lowResBannerTitle/.lowResBannerSub above —
+   --gb-pastel-yellow reads as a vivid neon yellow in dark mode, and the
+   ink-900 text sitting directly on it (no intermediate white box here
+   either) would otherwise wash out. */
+:global([data-theme="dark"]) .warningBannerCompact,
+:global([data-theme="dark"]) .warningBannerCompactLink {
+  color: #262b3b;
+}
+
+/* Shown once the order is submitted — book is locked for owner and share
+   link alike (server enforces it, see BooksService.assertBookEditable).
+   No close button: unlike the low-res warning, this isn't dismissible. */
+.lockedBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--gb-pastel-blue);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  flex-shrink: 0;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  max-height: 160px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease, border-width 0.3s ease;
+}
+
+/* Same collapse-on-scroll-down recipe as .pageHeader_hidden — see
+   PrintBookView's own chromeHidden. */
+.lockedBanner_hidden {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+}
+
+.lockedBannerIcon {
+  flex-shrink: 0;
+  display: block;
+}
+
+.lockedBannerText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.loader { height: 100vh; }
+
+/* Low-res confirm modal — shown when "Continue" is clicked with blurry
+   photos still in the book. Left-aligned header (icon) / body layout,
+   matching BookEditorToolbar's warningModal for visual consistency. */
+.confirmOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.warningModal {
+  background: var(--gb-white);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow-hard-lg);
+  max-width: 420px;
+  width: 100%;
+  overflow: hidden;
+}
+.warningModalHeader {
+  padding: 16px 20px 0;
+  display: flex;
+  align-items: center;
+}
+.warningIcon {
+  width: 40px;
+  height: 40px;
+  background: var(--gb-pastel-yellow);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  flex-shrink: 0;
+}
+
+:global([data-theme="dark"])  .warningIcon {
+  color:#262b3b;
+}
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — --gb-ink-900
+   (the icon's own color, inherited by the svg inside) is light there too,
+   so it needs a dark override to stay visible. */
+:global([data-theme="dark"]) .warningIcon {
+  color: #262b3b;
+}
+.warningModalBody { padding: 16px 20px 20px; text-align: left; }
+.warningModalTitle {
+  margin: 0 0 8px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--gb-ink-900);
+}
+.warningModalSub {
+  margin: 0 0 20px;
+  font-family: var(--gb-font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--gb-ink-500);
+}
+.warningModalActions { display: flex; gap: 10px; }
+.warningModalCancel {
+  flex: 1;
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+  font-family: var(--gb-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gb-ink-900);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.warningModalCancel:active { transform: translate(2px, 2px); box-shadow: none; }
+.warningModalOk {
+  flex: 1;
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-error);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--gb-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.warningModalOk:active { transform: translate(2px, 2px); box-shadow: none; }
+
+/* "Unsaved changes" leave-confirm modal — stacked (not side-by-side like
+   warningModalActions above) since it offers three choices, with the
+   primary "Save and leave" action visually distinct from the destructive
+   "Leave without saving" one. */
+.leaveModalActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.leaveModalActions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.leaveSaveBtn {
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--gb-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--gb-shadow-hard-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 100ms ease, box-shadow 100ms ease, background 150ms ease;
+}
+.leaveSaveBtn:hover:not(:disabled) { background: var(--gb-green-600); }
+.leaveSaveBtn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+/* --gb-green-500/600 are vivid neon greens in dark mode — literal white
+   text loses all contrast against them there. */
+:global([data-theme="dark"]) .leaveSaveBtn { color: #262b3b; }
+.leaveDiscardBtn {
+  padding: 12px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm);
+  cursor: pointer;
+  font-family: var(--gb-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gb-error);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.leaveDiscardBtn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+
+.layout {
+  --expanded-sidebar-size: 360px;
+  --sidebar-size: var(--expanded-sidebar-size);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--gb-cream);
+}
+
+.layout_sort, .layout_preview {
+  --sidebar-size: 0px;
+}
+
+.layout_preview {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.side {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--sidebar-size);
+  height: 100%;
+  background-color: var(--gb-white);
+  border-right: var(--gb-stroke) solid var(--gb-outline);
+  transition: width 0.4s ease;
+  will-change: width;
+}
+
+.sidebar {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--expanded-sidebar-size);
+  height: 100%;
+  transition: transform 0.4s ease;
+}
+
+.layout_sort .sidebar, .layout_preview .sidebar {
+  transform: translateX(calc(-1 * var(--expanded-sidebar-size)));
+  pointer-events: none;
+}
+
+:global(.layout_sort) :global([class*="BookScroller_track"]),
+:global(.layout_preview) :global([class*="BookScroller_track"]) {
+  display: none !important;
+}
+
+/* display:flex/column so .warningBannerCompact (a flex-shrink:0 child
+   above .bookCanvas, see PrintBookView's own Content) only ever eats into
+   .bookCanvas's own flex:1 share of this box — .bookSection's own
+   height:100% (and so .side's, an independent sibling within .layout)
+   never shrinks just because the banner is showing. */
+.bookSection {
+  position: absolute;
+  top: 0;
+  left: var(--sidebar-size);
+  right: 0;
+  height: 100%;
+  transition: left 0.4s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Wraps BookEditor+.shadow together so .shadow's own position:absolute
+   (top:0 of its nearest positioned ancestor) resolves against *this* —
+   sitting right at BookEditor's own top edge — rather than .bookSection's
+   own top edge, which .warningBannerCompact now occupies instead whenever
+   it's shown. */
+.bookCanvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.bookEditor {
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+.shadow {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 8px;
+  z-index: 1;
+  box-shadow: 0 8px 8px -8px rgba(0,0,0,0.1) inset;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .bookEditor { padding: 60px 120px; }
+}
+
+@media (max-width: 1023px) {
+  .side { display: none; }
+  .bookSection { left: 0; }
+  .bookEditor { padding: 30px 8px 0; }
+}
+
+/* On desktop the product summary bar lives inside the sidebar (stops where
+   the sidebar stops, see BookSidebar) instead of spanning the full width
+   above empty canvas space — this top-level copy is mobile-only. Collapses
+   away on scroll (same treatment as SharedBookPage's title header) so it
+   doesn't eat into the small canvas viewport once the pro starts scrolling
+   the book, then reappears once they scroll back to the very top. */
+.summaryBarMobileOnly {
+  overflow: hidden;
+  max-height: 72px;
+  opacity: 1;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+}
+
+.summaryBarMobileOnly_hidden {
+  max-height: 0;
+  opacity: 0;
+}
+
+@media (min-width: 1024px) {
+  .summaryBarMobileOnly { display: none; }
+}
+
+/* Reorder screen's Move/Delete switcher — one pill-shaped segmented
+   control, the two tools sharing the one "Reorder" entry point (see
+   BookEditorToolbar's toolbar item). Sits inside .pageHeader itself (this
+   tab bar *is* the header while reordering/deleting — see PrintBookView's
+   isSort branch and DeletePagesOverlay's own header), between the back
+   button and (in Move mode) Confirm, hence flex:1 with no margin of its
+   own — .pageHeader's own padding/gap already provides the spacing. */
+.reorderTabs {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  padding: 4px;
+  background: var(--gb-cream);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+}
+
+.reorderTab {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  border-radius: var(--gb-radius-pill);
+  background: none;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-500);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.reorderTab:disabled {
+  color: var(--gb-ink-300);
+  cursor: not-allowed;
+}
+
+.reorderTab_active {
+  background: var(--gb-green-500);
+  color: #fff;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+/* --gb-green-500 is a vivid neon green in dark mode — literal white text
+   loses all contrast against it there. */
+:global([data-theme="dark"]) .reorderTab_active { color: #262b3b; }
+
+.layout_preview .bookEditor {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px;
+  /* No scrolling in preview — this box is always the full available
+     height (100% of .layout's own box, itself the remaining viewport
+     height below whichever header is actually showing, if any), and the
+     book/spread inside it is sized to fit within that, never past it.
+     Overrides .bookEditor's own base overflow:auto, which otherwise let
+     an oversized spread (e.g. one with a still-loading/broken photo,
+     since nothing currently caps a slot's size independent of its
+     image's own natural size) turn into a scrollable, mostly-empty box —
+     the actual problem behind the "too much space up top, and the
+     bottom scrolls to nothing" reports for this view. */
+  overflow: hidden;
+}
+
+/* ─── "Back to top" FAB — same frosted-glass pill as SharedAlbumPage's own
+   .fabStack/.fabBtn, just a single button (no upload/remove) since this
+   view's floating actions live in BookEditorToolbar's own bottom-centre
+   pill instead. Appears once scrolled down (isAtTop) rather than always
+   shown. Desktop only — on mobile BookEditorToolbar's own bottom-centre
+   pill already sits right where this would otherwise land. ─────────────── */
+.scrollTopFab {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: 2px solid var(--gb-ink-900);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--gb-shadow-sm, 6px 6px 0 #1c1c1c);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out, background 150ms ease, color 150ms ease;
+}
+
+:global([data-theme="dark"]) .scrollTopFab {
+  background: rgba(30, 30, 34, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.scrollTopFab:hover {
+  background: var(--gb-green-100);
+  color: var(--gb-ink-900);
+}
+
+.scrollTopFab_visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.scrollTopFab_visible:active {
+  transform: translateY(0) scale(0.92);
+}
+
+@media (min-width: 1024px) {
+  .scrollTopFab {
+    display: flex;
+    /* Clear of the bottom-centre BookEditorToolbar pill and its own
+       sidebar-aware centring — right edge only, no left-side reservation
+       needed since this stays docked to the workspace's own right edge
+       regardless of --sidebar-size. */
+    right: 24px;
+    bottom: 24px;
+  }
+}

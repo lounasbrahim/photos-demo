@@ -1,0 +1,798 @@
+/* Full replacement for PrintUnitEditorPage's own .body canvas while open —
+   same recipe as BookCommentsView.module.css's own .view (position:
+   absolute against a position:relative ancestor, not a centered/
+   backdropped modal): mounted as .body's own last child in the .tsx.
+   PrintUnitEditorPage's own outer header swaps to a minimal "Comments &
+   likes" bar (back button + title, no Sort/Share/Continue) while this is
+   open, same as BookCommentsView's own equivalent editor-header swap — this
+   component itself has no separate top bar of its own anymore, and closes
+   via that outer swapped header's own back button on desktop (asideHeader's
+   own close button is mobile-only — see its own doc comment). Full
+   inset:0 width, no left offset reserved for PrintUnitSidebar's own docked
+   desktop rail — the rail no longer slides away when this opens (it stays
+   exactly as it was, collapsed or expanded), so instead of reclaiming that
+   width this panel simply sits on top of it: z-index above
+   PrintUnitSidebar.module.css's own .desktopPanel (200), not below it as
+   before. */
+.view {
+  position: absolute;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+}
+
+.closeBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gb-ink-700);
+  transition: background 150ms ease;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.generalBar {
+  flex: none;
+  padding: 14px 20px 0;
+}
+
+.paneLabel {
+  margin: 0 0 10px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+}
+
+.emptyHint {
+  font-size: 12.5px;
+  color: var(--gb-ink-400);
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* ─── Two-pane body: current print on the left, comment thread as a
+   right-hand aside — same document-review split as BookCommentsView's own
+   .body/.pageArea/.commentsAside. Stacks below the tablet breakpoint. ─── */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.printArea {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 24px;
+  overflow-y: auto;
+  background-color: var(--gb-cream);
+}
+
+/* Desktop-only floating prev/next, vertically centered over the whole
+   print area — same exact recipe as BookCommentsView's own identical
+   navControls/navBtn (renamed navControlBtn here to avoid colliding with
+   .navBtn, already taken by .navRow's own smaller inline mobile button).
+   Positioned against .printArea (position:relative above), not .thumbWrap,
+   same as that component's own navControls sits against .pageArea. */
+.navControls {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  right: 16px;
+  z-index: 5;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.navControlBtn {
+  pointer-events: all;
+  width: 44px;
+  height: 44px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-green-500);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.navControlBtn:hover:not(:disabled) { background: var(--gb-cream); }
+.navControlBtn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+.navControlBtn:disabled { opacity: 0.3; cursor: not-allowed; box-shadow: none; }
+
+/* flex:1 fills whatever's left between .toggleSwitch (top, mobile only) and
+   .navRow/.scrubberRow (bottom, pinned there by this same mechanism rather
+   than a margin-top: auto hack) and centers the thumbnail within it both
+   ways — larger than before (560px vs the old fixed 320px) since this pane
+   has nothing else
+   competing for the space. */
+.thumbWrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggleSwitch {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+
+.toggleLabel {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+}
+
+.wtoggle {
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wtoggle[data-checked="false"] {
+  background: var(--gb-line);
+}
+
+.wtoggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--gb-green-200);
+}
+
+.wtoggleKnob {
+  position: absolute;
+  top: 1px;
+  left: 16px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  transition: left 0.15s;
+}
+
+.wtoggle[data-checked="false"] .wtoggleKnob {
+  left: 2px;
+}
+
+/* .thumbWrap's own flex:1 already pushes this down to the bottom of
+   .printArea — centered rather than left-aligned with the thumbnail above
+   it, since .thumbWrap can be narrower than .printArea itself once capped
+   at 560px. */
+.navRow {
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 16px;
+}
+
+.navBtn {
+  width: 36px;
+  height: 36px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  color: var(--gb-green-500);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.navBtn:hover:not(:disabled) {
+  background: var(--gb-cream);
+}
+
+.navBtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.navBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.navLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--gb-ink-700);
+  text-align: center;
+}
+
+/* Desktop-only drag-scrubber, replacing .navRow there (mobile keeps the
+   simple arrows+label row above — its own carousel is swipe-driven, not
+   scrubbed) — same exact recipe as BookCommentsView's own identical
+   scrubberRow/scrubberTrack/scrubberFill/scrubberThumb, now also hosting
+   the "Hide prints..." toggle that used to live in the removed top
+   header. */
+.scrubberRow {
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+/* Desktop mounts the exact same toggle inside .scrubberRow instead of its
+   own standalone top-row padding — .scrubberRow's own gap already spaces
+   it from the track. */
+.scrubberRow .toggleSwitch {
+  padding: 0;
+}
+
+.scrubberLabel {
+  flex: none;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 11.5px;
+  color: var(--gb-ink-700);
+  min-width: 40px;
+  text-align: center;
+}
+
+/* Same 32px hit-target as BookCommentsView's own identical scrubberTrack —
+   a bigger, easier-to-grab target than the thumb itself. */
+.scrubberTrack {
+  position: relative;
+  flex: 1;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.scrubberTrack::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  transition: height 0.15s ease;
+}
+
+.scrubberTrack_dragging::before {
+  height: 6px;
+}
+
+.scrubberFill {
+  position: absolute;
+  left: 0;
+  height: 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  pointer-events: none;
+}
+
+.scrubberThumb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-ink-900);
+  transform: translate(-50%, -50%);
+  top: 50%;
+  pointer-events: none;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: width 0.15s ease, height 0.15s ease, background 0.15s ease;
+}
+
+.scrubberThumb_dragging {
+  width: 22px;
+  height: 22px;
+  background: var(--gb-green-500);
+  border-color: var(--gb-outline);
+}
+
+/* ─── Comments aside ────────────────────────────────────────────────── */
+
+.aside {
+  flex: none;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  border-left: var(--gb-stroke) solid var(--gb-outline);
+  padding: 18px 16px 16px;
+}
+
+/* Mobile-only grab bar row, first child of .aside (see the .tsx's own
+   doc) — drag starts only from here (dragListener={false} + dragControls,
+   wired up there), not from .asideThread below, so it doesn't fight that
+   area's own vertical scrolling. Copied verbatim from
+   BookCommentsView.module.css's own .grabHandleRow/.grabHandle. */
+.grabHandleRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.grabHandleRow:active {
+  cursor: grabbing;
+}
+
+.grabHandle {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+}
+
+/* This aside's own header row — label, thread tabs, and (mobile only, see
+   .asideHeaderActions below) the close button. Desktop closes via the
+   outer editor header's own back button instead (see .view's own doc
+   comment) — .asideHeaderActions being absent there is also what pushes
+   .threadTabs flush against this row's own right edge (two children,
+   flex/space-between, instead of three). */
+.asideHeader {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* flex/space-between alone can't center .threadTabs between two siblings of
+   unequal width, so mobile switches to a 3-column grid instead: label left,
+   tabs centered in their own column regardless of the other two's width,
+   actions right. */
+@media (max-width: 900px) {
+  .asideHeader {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .asideLabel {
+    justify-self: start;
+  }
+
+  .threadTabs {
+    justify-self: center;
+  }
+
+  .asideHeaderActions {
+    justify-self: end;
+  }
+}
+
+.asideHeaderActions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.asideLabel {
+  margin: 0;
+}
+
+/* Comments/Likes switch — the Likes tab doubles as the like counter (see
+   PrintCommentsView.tsx's own doc comment), so clicking it both shows the
+   count and swaps .asideThread's content in one motion. */
+.threadTabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.threadTab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--gb-ink-400);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.threadTab:hover {
+  background: var(--gb-green-300);
+  color: var(--gb-white);
+}
+
+.threadTab_active {
+  background: var(--gb-green-500);
+  border-color: var(--gb-green-500);
+  color: var(--gb-white);
+  border: 2px solid var(--gb-ink-900);
+  box-shadow: none;
+}
+
+/* Small pop feedback on the tab's own icon when it becomes the active tab
+   — reuses the same likeIconPop keyframes as .likeToggleBtn's own hover
+   feedback below. Each icon also picks up its own accent color instead of
+   staying plain white, same red the app already uses for a "liked" heart
+   elsewhere (.likeToggleBtn_active below). */
+.threadTab_active svg {
+  animation: likeIconPop 380ms ease;
+}
+
+.threadTab_active .commentIcon {
+  color: var(--gb-white);
+}
+
+.threadTab_active .heartIcon {
+  color: var(--gb-pastel-coral-ink);
+}
+
+/* currentColor, not a fixed dark-on-light pair — sits inside both the
+   active pill (white text on green) and the inactive one (dark ink-400 on
+   white). Same recipe as ProjectCommentsModal's own identical badge. */
+.threadTabBadge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--gb-radius-pill);
+  background: rgba(0, 0, 0, 0.15);
+  color: inherit;
+  font-size: 10.5px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.asideThread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment {
+  display: flex;
+  gap: 10px;
+}
+
+/* LikersList's own rows only — a like has no body text below the name/date
+   (unlike a real comment, which can wrap onto several lines and reads
+   better top-aligned against the avatar), so vertically centering the
+   avatar against that single line looks right here instead. */
+.comment_center {
+  align-items: center;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 10.5px;
+  color: var(--gb-ink-900);
+}
+
+.avatar_pro {
+  background: var(--gb-pastel-mint);
+}
+
+.avatar_client {
+  background: var(--gb-pastel-pink);
+}
+
+.commentBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.commentMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.commentName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--gb-ink-900);
+}
+
+.commentDate {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 10.5px;
+  color: var(--gb-ink-400);
+}
+
+.commentText {
+  margin: 2px 0 0;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* Design-system input recipe — same bordered card + floating label as
+   BookCommentsView.module.css's own .field/.fieldLabel/.input (that one
+   copied from NewAlbumModal in turn), copied rather than cross-imported
+   since CSS Modules scope per file. Only ever rendered for a guest session
+   without a saved name yet (see PrintCommentsView.tsx's own
+   requireAuthorName). */
+.field {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  padding: 13px 14px;
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s;
+  margin-bottom: 12px;
+}
+
+.field:focus-within {
+  box-shadow: 0 0 0 4px var(--gb-pastel-yellow), var(--gb-shadow-hard-sm);
+  transform: translate(-1px, -1px);
+}
+
+.fieldLabel {
+  position: absolute;
+  top: -8px;
+  left: 11px;
+  background: var(--gb-white);
+  padding: 0 5px;
+  font-family: var(--gb-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gb-ink-500);
+}
+
+.input {
+  border: none;
+  outline: none;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  width: 100%;
+  background: transparent;
+}
+
+.input::placeholder {
+  color: var(--gb-ink-300);
+  font-weight: 600;
+}
+
+.inputRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: var(--gb-stroke) solid #f5f5f5;
+}
+
+/* The pro's own like toggle — fills the .inputRow slot the comment input/
+   .sendBtn occupy in the Comments view, when the Likes tab is open instead
+   (see PrintCommentsView.tsx's own doc comment on threadView). Full-width
+   (not a small pill) since there's nothing else sharing this row here. */
+.likeToggleBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.likeToggleBtn:hover:not(:disabled) {
+  background: var(--gb-cream);
+}
+
+.likeToggleBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.likeToggleBtn_active {
+  background: #fdecf0;
+  border-color: #e8577a;
+  color: #e8577a;
+}
+
+/* Shared class for every heart icon in this file — the turn-red hover
+   feedback below only actually applies to .likeToggleBtn's own icon though
+   (the one that toggles a like); the Likes tab's copy gets its own
+   activation-only pop instead (see .threadTab_active svg above), no hover
+   color change since it only switches views. */
+.heartIcon,
+.commentIcon {
+  transition: color 150ms ease;
+}
+
+.likeToggleBtn:hover:not(:disabled) .heartIcon {
+  color: #e8577a;
+  animation: likeIconPop 380ms ease;
+}
+
+@keyframes likeIconPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.3);
+  }
+  65% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.commentInput {
+  flex: 1;
+  min-width: 0;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-pill);
+  padding: 9px 16px;
+  font-family: var(--gb-font-body);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+  background: var(--gb-cream);
+}
+
+.commentInput:focus {
+  outline: none;
+  background: var(--gb-white);
+  box-shadow: 0 0 0 3px var(--gb-pastel-yellow);
+}
+
+.sendBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.sendBtn:hover:not(:disabled) {
+  background: var(--gb-green-400);
+}
+
+:global([data-theme="dark"]) .sendBtn {
+  color: #262b3b;
+}
+
+.sendBtn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.sendBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mirrors BookCommentsView.module.css's own @media(max-width:900px) block
+   verbatim (down to the 55%/220px split and the safe-area bottom padding)
+   — .aside becomes a draggable bottom sheet stacked over .printArea rather
+   than a side-by-side pane; the .tsx's own isMobile (useMedia, same
+   900px query) drives drag/grab-handle/expand-toggle behavior in lockstep
+   with this breakpoint. */
+@media (max-width: 900px) {
+  .body {
+    flex-direction: column;
+    position: relative;
+  }
+
+  .printArea {
+    flex: none;
+    height: 55%;
+    min-height: 220px;
+  }
+
+  .aside {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    z-index: 5;
+    width: 100%;
+    border-left: none;
+    border-top: var(--gb-stroke) solid var(--gb-outline);
+    padding: 0 16px 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .aside_expanded {
+    border-top: none;
+  }
+}

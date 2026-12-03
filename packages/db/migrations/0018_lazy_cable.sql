@@ -1,0 +1,1 @@
+ALTER TABLE "print_info_items" ALTER COLUMN "border_width_mm" SET DATA TYPE real;

@@ -1,0 +1,45 @@
+{
+  "title": "Shop",
+  "subtitle": "Everything for your memories",
+  "section_title": "Our products",
+  "from": "from",
+  "popular": "Popular",
+  "hero": {
+    "tag": "Special offer",
+    "title": "-20% on your first photo book",
+    "text": "Code HIKAYA20 · cash on delivery, all over Algeria"
+  },
+  "categories": {
+    "photo_books": {
+      "title": "Photo Books",
+      "price": "2 900 DA"
+    },
+    "calendars": {
+      "title": "Calendars",
+      "price": "1 800 DA"
+    },
+    "photo_prints": {
+      "title": "Photo Prints",
+      "price": "15 DA / photo"
+    },
+    "cards": {
+      "title": "Cards & Invitations",
+      "price": "900 DA"
+    },
+    "magnets": {
+      "title": "Magnets",
+      "price": "120 DA"
+    },
+    "posters": {
+      "title": "Posters",
+      "price": "1 200 DA"
+    }
+  },
+  "product_detail": {
+    "back_aria": "Back to shop",
+    "decrease_aria": "Decrease {{label}}",
+    "increase_aria": "Increase {{label}}",
+    "cash_on_delivery": "Cash on delivery available",
+    "show_photo_aria": "Show photo {{n}}"
+  }
+}

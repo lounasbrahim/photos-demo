@@ -1,0 +1,79 @@
+/* Top-centered, dark while uploading / green on success / coral if some
+   files failed — sits above everything else (modals included, z-index
+   2000/2100) since an upload can be triggered from inside one of them. */
+.banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  max-width: min(420px, calc(100vw - 32px));
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: #141414;
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.banner_success {
+  background: var(--gb-green-500);
+}
+
+.banner_error {
+  background: var(--gb-error, #c0392b);
+}
+
+/* Mobile already gets upload feedback from the bottom pill nav taking over
+   (NavBar.tsx's `pill_uploading` state) — showing this top banner too would
+   duplicate it, so it's desktop-only there (same 768px breakpoint
+   MainLayout uses to switch between its sidebar/bottom nav). */
+@media (max-width: 767px) {
+  .banner {
+    display: none;
+  }
+}
+
+.icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.spinner {
+  animation: upload-banner-spin 1s linear infinite;
+}
+
+@keyframes upload-banner-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.closeBtn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #000;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.closeBtn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}

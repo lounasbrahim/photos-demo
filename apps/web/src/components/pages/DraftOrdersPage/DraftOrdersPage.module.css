@@ -1,0 +1,646 @@
+.empty {
+  flex: 1;
+}
+
+.ctaBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px 22px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+:global([data-theme="dark"]) .ctaBtn {
+  color: #1b1f2c;
+}
+
+/* ── Mobile ────────────────────────────────────────────────── */
+
+.content {
+  flex: 1;
+  padding: 4px 22px 24px;
+}
+
+.resume {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Shown on the specific card/row/button that was just tapped, covering it
+   until its destination route mounts — confirms the tap registered instead
+   of leaving the whole page looking unresponsive for that gap. */
+.navOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-white);
+  border-radius: inherit;
+}
+
+.continueBtnLoader {
+  --size: 18px;
+}
+
+.resumeThumb {
+  width: 56px;
+  height: 70px;
+  flex: none;
+  position: relative;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  overflow: hidden;
+}
+
+.resumeTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resumeType {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  color: var(--gb-green-700);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resumeSub {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-top: 2px;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.barFill {
+  height: 100%;
+  background: var(--gb-green-500);
+}
+
+.continueBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: var(--gb-shadow-sm);
+  text-decoration: none;
+  transition: background 0.12s;
+}
+
+:global([data-theme="dark"]) .continueBtn {
+  color : #262b3b;
+}
+
+.continueBtn:hover {
+  background: var(--gb-green-600);
+}
+
+.continueBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sectionTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--gb-ink-900);
+  margin: 22px 0 14px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow);
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 0.12s, transform 0.1s;
+  position: relative;
+  z-index: 1;
+}
+
+.row:hover {
+  box-shadow: var(--gb-shadow-hard);
+  transform: translateY(-1px);
+}
+
+.rowThumb {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  position: relative;
+  border-radius: var(--gb-radius-sm);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  overflow: hidden;
+}
+
+.rowThumbBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.6);
+  z-index: 5;
+}
+
+.rowThumbBarFill {
+  height: 100%;
+  background: var(--gb-green-500);
+}
+
+.rowInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowType {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--gb-green-700);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowMeta {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--gb-ink-400);
+  margin-top: 2px;
+}
+
+.rowBadge {
+  display: inline-flex;
+  margin-top: 6px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 3px 9px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-ink-900);
+}
+
+.tone_mint {
+  background: var(--gb-pastel-mint);
+}
+
+.tone_yellow {
+  background: var(--gb-pastel-yellow);
+}
+
+.rowAct {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm);
+  cursor: pointer;
+}
+
+/* ─── "More options" bottom sheet — same recipe as ShareAlbumModal's own
+   mobile sheet (grab handle, drag-to-dismiss, slides up from the bottom)
+   instead of a small anchored dropdown, since this row only ever renders
+   on mobile (the desktop row has its own inline icon buttons, no menu at
+   all — see the other row component above). ─── */
+.sheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 249;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 250;
+  background: var(--gb-white);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-bottom: none;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+
+.sheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.sheetHandle:active {
+  cursor: grabbing;
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.sheetTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.sheetClose {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms, transform 100ms ease, box-shadow 100ms ease;
+}
+.sheetClose:hover { background: var(--gb-line); }
+.sheetClose:active { transform: translate(1px, 1px); box-shadow: none; }
+
+.sheetDivider {
+  height: 1px;
+  margin: 10px 0 6px;
+  background: var(--gb-line-strong);
+}
+
+.sheetItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 10px;
+  border: none;
+  background: none;
+  border-radius: var(--gb-radius-sm);
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease;
+}
+.sheetItem:hover { background: var(--gb-green-50); }
+.sheetItem:disabled { opacity: 0.5; cursor: default; }
+
+.sheetItem_danger { color: var(--gb-error); }
+.sheetItem_danger:hover { background: var(--gb-error-bg); }
+
+.newBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 13px;
+  border-radius: var(--gb-radius-pill);
+  border: 2.5px dashed var(--gb-outline);
+  background: transparent;
+  color: var(--gb-ink-900);
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+/* ── Desktop ───────────────────────────────────────────────── */
+
+.deskContent {
+  padding: 28px 32px 40px;
+}
+
+.deskGrid {
+  display: grid;
+  align-items: stretch;
+  gap: 16px;
+}
+
+/* .deskGrid only ever mounts once isDesktop (>=1024px, matching
+   MainLayout's own shell breakpoint) is true, so every tier starts there —
+   no need for a separate "mobile" case. 2 columns for the narrowest
+   "desktop" range (tablet landscape), 3 up to 1395px (same tier
+   PrintBook.module.css and PrintUnitEditorPage.module.css already use for
+   this kind of density adjustment), 4 once there's room for them. */
+@media (min-width: 1024px) and (max-width: 1119px) {
+  .deskGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) and (max-width: 1395px) {
+  .deskGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1396px) {
+  .deskGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.deskNew {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 270px;
+  border: 2.5px dashed var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.deskNew:hover {
+  background: var(--gb-cream);
+}
+
+.deskNewIcon {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background: var(--gb-pastel-mint);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gb-shadow-hard-sm);
+  color: var(--gb-ink-900);
+}
+
+:global([data-theme="dark"])  .deskNewIcon {
+  color: #262b3b;
+  background: #36ff64;
+}
+
+.deskNewLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.deskCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  overflow: hidden;
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.deskCover {
+  aspect-ratio: 4 / 3;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  position: relative;
+  background: var(--gb-cream);
+}
+
+.deskPct {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  color: var(--gb-ink-900);
+}
+
+.deskCoverBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.6);
+  z-index: 5;
+}
+
+.deskCoverBarFill {
+  height: 100%;
+  background: var(--gb-green-500);
+}
+
+.deskMeta {
+  padding: 14px 16px 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.deskTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deskType {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-green-700);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deskSub {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-top: 3px;
+}
+
+.deskFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.deskContinue {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: background 0.12s;
+}
+
+:global([data-theme="dark"])  .deskContinue {
+  color: #262b3b;
+}
+
+.deskContinue:hover {
+  background: var(--gb-green-600);
+}
+
+/* Not a real <button> (the whole card is the link), so it can't take the
+   HTML disabled attribute the way .deskMore/.deskDelete do — this is its
+   loading-only equivalent. */
+.deskContinue_disabled {
+  opacity: 0.5;
+}
+
+.deskMore {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard-sm);
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.deskMore:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.deskDelete {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  color: var(--gb-error, #d9534f);
+  box-shadow: var(--gb-shadow-hard-sm);
+  font: inherit;
+  cursor: pointer;
+}
+
+.deskDelete:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

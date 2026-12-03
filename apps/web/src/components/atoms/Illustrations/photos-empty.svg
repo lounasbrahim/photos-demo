@@ -1,0 +1,20 @@
+<svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g transform="rotate(12, 148, 100)">
+    <rect x="118" y="42" width="72" height="86" rx="6" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #C8C0AE)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <rect x="126" y="50" width="56" height="58" rx="3" fill="var(--gb-cream, #E8E4DA)" stroke="var(--gb-line-strong, #C8C0AE)" stroke-width="1" stroke-dasharray="4 3"/>
+  </g>
+  <g transform="rotate(-10, 66, 95)">
+    <rect x="30" y="48" width="72" height="86" rx="6" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #C8C0AE)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <rect x="38" y="56" width="56" height="58" rx="3" fill="var(--gb-cream, #E8E4DA)" stroke="var(--gb-line-strong, #C8C0AE)" stroke-width="1" stroke-dasharray="4 3"/>
+  </g>
+  <rect x="68" y="28" width="88" height="110" rx="8" fill="var(--gb-outline, #1A1A1A)" opacity="0.1"/>
+  <rect x="62" y="22" width="88" height="110" rx="8" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+  <rect x="72" y="32" width="68" height="72" rx="4" fill="var(--gb-cream, #F5F2E8)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M72 104 L86 82 L98 94 L110 78 L130 100 L140 88 L140 104 Z" fill="var(--gb-ink-400, #D8D4C8)" opacity="0.5"/>
+  <circle cx="128" cy="48" r="10" fill="var(--gb-ink-400, #D8D4C8)" opacity="0.5"/>
+  <text x="106" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="700" fill="var(--gb-line-strong, #C8C0AE)" opacity="0.7">?</text>
+  <circle cx="52" cy="28" r="3" fill="var(--gb-line-strong, #D8D0BC)"/>
+  <circle cx="174" cy="128" r="3" fill="var(--gb-line-strong, #D8D0BC)"/>
+  <circle cx="196" cy="62" r="2.5" fill="var(--gb-line-strong, #D8D0BC)"/>
+  <circle cx="22" cy="92" r="2" fill="var(--gb-line-strong, #D8D0BC)"/>
+</svg>

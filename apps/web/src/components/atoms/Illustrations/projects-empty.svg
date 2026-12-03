@@ -1,0 +1,28 @@
+<svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Shadow -->
+  <rect x="46" y="34" width="130" height="128" rx="10" fill="var(--gb-outline, #1A1A1A)" opacity="0.12"/>
+
+  <!-- Book cover -->
+  <rect x="42" y="28" width="130" height="128" rx="10" fill="var(--gb-warm-white, #FFFEF5)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+
+  <!-- Spine -->
+  <rect x="42" y="28" width="16" height="128" rx="4" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1.5"/>
+
+  <!-- Photo on the cover -->
+  <rect x="78" y="46" width="72" height="52" rx="4" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M82 92 L98 68 L112 82 L126 64 L146 88 L146 92 Z" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+  <circle cx="136" cy="58" r="7" fill="var(--gb-line-strong, #D8D0BC)" opacity="0.6"/>
+
+  <!-- Title lines -->
+  <rect x="78" y="112" width="68" height="7" rx="3.5" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1"/>
+  <rect x="78" y="128" width="46" height="7" rx="3.5" fill="var(--gb-cream, #F0EDE4)" stroke="var(--gb-line-strong, #D8D0BC)" stroke-width="1"/>
+
+  <!-- "+" badge — start a project -->
+  <circle cx="168" cy="146" r="20" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2"/>
+  <path d="M168 137 L168 155 M159 146 L177 146" stroke="var(--gb-outline, #1A1A1A)" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Scattered stars/sparkles, same accents as the other empty-state illustrations -->
+  <path d="M28 50 L30 44 L32 50 L38 52 L32 54 L30 60 L28 54 L22 52 Z" fill="var(--gb-pastel-yellow, #FFE98A)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <circle cx="196" cy="70" r="4" fill="var(--gb-pastel-blue, #A8D4F0)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+  <path d="M24 140 L25.5 136 L27 140 L31 141.5 L27 143 L25.5 147 L24 143 L20 141.5 Z" fill="var(--gb-pastel-blue, #C9DFFB)" stroke="var(--gb-outline, #1A1A1A)" stroke-width="1"/>
+</svg>

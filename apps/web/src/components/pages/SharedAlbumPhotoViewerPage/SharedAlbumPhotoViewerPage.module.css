@@ -1,0 +1,122 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  background: #141414;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+
+.counter {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-white);
+}
+
+/* Soft pink circle, no border/hard-shadow — the one spot of color in an
+   otherwise all-icon dark topBar, matching the minimal "just icons"
+   register of the rest of the bar instead of the app's usual bordered,
+   hard-shadowed button chrome. */
+.closeBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-pastel-pink);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease, background 150ms ease;
+}
+
+.closeBtn:hover {
+  background: #f4c9d8;
+}
+
+.closeBtn:active {
+  transform: scale(0.92);
+}
+
+.photoContainer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 40px;
+}
+
+.photo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--gb-radius-lg);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  background: #000;
+}
+
+/* Solid cream circle with a soft blurred shadow — not the app's usual
+   hard-bordered, hard-offset-shadow button, so it reads as floating over
+   the photo rather than another piece of dashboard chrome. Same treatment
+   as AlbumPhotoViewerPage's own nav buttons (the pro's equivalent viewer). */
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 52px;
+  height: 52px;
+  border-radius: var(--gb-radius-pill);
+  background: transparent;
+  border: none;
+  color: var(--gb-white);  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 150ms ease;
+  z-index: 10;
+}
+
+.navBtn:hover {
+  background: var(--gb-ink-700);
+  color: white;
+  transform: translateY(-50%) scale(1.06);
+  border: 2px solid var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-sm, 6px 6px 0 var(--gb-ink-900));
+}
+
+.navBtn:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.prevBtn {
+  left: 24px;
+}
+
+.nextBtn {
+  right: 24px;
+}
+
+@media (max-width: 768px) {
+  .photoContainer {
+    padding: 20px;
+  }
+
+  /* Swipe (see the drag gesture on .photo) replaces the arrows on touch
+     screens — keeping both read as redundant/cluttered at this width. */
+  .navBtn {
+    display: none;
+  }
+}

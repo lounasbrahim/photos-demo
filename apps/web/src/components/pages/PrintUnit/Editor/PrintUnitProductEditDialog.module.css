@@ -1,0 +1,837 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.55);
+  z-index: 300;
+}
+
+.backdropInner {
+  position: fixed;
+  inset: 0;
+  z-index: 301;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+
+/* max-width dropped from 900px — that width was sized for .splitLayout's
+   old side-by-side row (preview pane + options pane sharing the width);
+   now that it's always a single stacked column (see .splitLayout below),
+   a narrower dialog reads better than a wide column of content floating
+   in a mostly-empty wide modal. */
+.modal {
+  width: 100%;
+  max-width: 520px;
+  height: 620px;
+  max-height: 90vh;
+  display: flex;
+  background: var(--gb-white);
+  border-radius: var(--gb-radius-xl);
+  border: var(--gb-stroke-bold) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-sm);
+  overflow: hidden;
+}
+
+/* ─── Mobile bottom sheet ───────────────────────────────────────────────────
+   Same recipe as ShareBookModal/BookEditorToolbar's Options sheet (blurred
+   overlay, spring-driven drag-to-dismiss sheet, handle/header/divider) —
+   entirely separate markup from the desktop .modal/.cards/.card above (see
+   PaperFinishDialog.tsx's isMobile branch), one shared image instead of a
+   per-option card to save space. */
+.mobileSheetOverlay {
+  position: fixed;
+  inset: 0;
+  /* Opened from PrintUnitSidebar's own mobile bottom sheet (z-index 2000/
+     2001, see PrintUnitSidebar.module.css), which stays mounted underneath
+     rather than closing first — this has to clear that sheet, not just the
+     desktop backdrop (300/301) above, or it renders invisible behind it. */
+  z-index: 2300;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mobileSheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2301;
+  background: var(--gb-white);
+  /* Top only, not the full border: var(--gb-stroke) shorthand this used
+     to be — a left/right border was the last thing still standing
+     between the format carousel's own already-flush (0 padding, see
+     .optionsScrollWrap's own bleed) cards and the *true* screen edge,
+     confirmed live (cards landed exactly on the inside of that border,
+     2px short of x:0). Dropping it lets the carousel (and everything
+     else in this sheet) actually reach the true edge instead. */
+  border-top: var(--gb-stroke) solid var(--gb-outline);
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+  padding: 8px 10px 0 10px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.mobileSheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 10px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.mobileSheetHandle:active {
+  cursor: grabbing;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 16px 0;
+}
+
+.headerLeftGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Title + step dots stacked — same recipe as the book editor's own
+   ProductEditDialog (PaperFinishDialog.module.css's identical
+   headerTitleGroup/steps/step/step_active). */
+.headerTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.steps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.step {
+  width: 28px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--gb-line-strong);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  transition: background 200ms;
+}
+
+.step_active {
+  background: var(--gb-green-500);
+}
+
+.stepTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--gb-ink-900);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.mobileSheetDivider {
+  height: 1px;
+  margin: 14px 0 16px;
+  background: var(--gb-line-strong);
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  border-radius: var(--gb-radius-pill);
+  transition: background 150ms;
+}
+
+.backBtn:hover {
+  background: var(--gb-line);
+}
+
+.steps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.step {
+  width: 28px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--gb-line-strong);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  transition: background 200ms;
+}
+
+.step_active {
+  background: var(--gb-green-500);
+}
+
+/* Always a single stacked column now — preview strip on top, options list
+   below — on the mobile sheet and the desktop modal alike, not just
+   stacked below 1024px with a side-by-side row above it. */
+.splitLayout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* A compact horizontal strip, not a flexible half-pane sharing the width
+   50/50 with .optionsPane — that was .splitLayout's old side-by-side row
+   layout; now that it's always a stacked column, the preview only ever
+   needs a fixed-height band above the options list, same shape on
+   desktop as the mobile sheet already had. */
+.previewPane {
+  background: var(--gb-cream);
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  height: 220px;
+  padding: 24px;
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  position: relative;
+}
+
+.previewImgContainer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+@media (max-width: 1023px) {
+  .previewPane {
+    /* Bleeds past .mobileSheet's own side padding so this strip reaches
+       the true screen edges — and gets its own border-top too, since
+       mobileHeader (title/dots/close) sits above it as a separate
+       sibling here (see the JSX), unlike desktop where the title lives
+       inside .previewPane itself with nothing above it to separate from. */
+    width: calc(100% + 40px);
+    margin: 0 -20px;
+    padding: 16px;
+    border-top: var(--gb-stroke) solid var(--gb-outline);
+  }
+  .previewImgContainer {
+    margin-top: 0;
+  }
+  .stepTitle {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .previewPane {
+    /* Bigger than mobile's own 220px — the options row below is now a
+       compact horizontal strip (see .optionsScrollArea above) instead of
+       a tall vertical list, freeing up height in the modal's fixed 600px
+       for a larger preview image. Kept well short of the theoretical max
+       though — .optionsPane's own content (2 grid rows of option cards
+       plus the footer button, on the format step) needs real headroom
+       below this or the button gets clipped by .modal's own
+       overflow:hidden instead of just scrolling out of view. */
+    height: 280px;
+  }
+
+  /* Paper finish step only — its own options row is just 2 cards, one
+     line each (.optionsSimpleRow, not .optionsScrollArea's 2-row grid),
+     so it needs far less of the modal's own fixed height than the format
+     step's list does, leaving room for a taller preview here instead. */
+  .previewPane_finish {
+    height: 360px;
+  }
+}
+
+.previewImg {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--gb-radius-sm);
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.optionsPane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-white);
+  padding: 12px 0 16px 0;
+  /* Safety net, not the normal path — .optionsScrollArea's own 2-row grid
+     won't shrink below its cards' natural height (overflow-y is hidden
+     there, only the horizontal scroll-snap axis is meant to scroll), so
+     on a short viewport where .modal's max-height:90vh caps it below its
+     usual 600px, this lets the *whole pane* (options + the footer button
+     below them) scroll instead of the button getting silently clipped by
+     .modal's own overflow:hidden. */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Mobile only — .optionsScrollWrap's own -10px bleed margin (below) is
+   meant to reach *past* this pane's own edge, all the way to
+   .mobileSheet's true edge (10px further out, matching its own padding)
+   — but the base rule's own overflow-x:hidden just above clips that
+   bleed right back at this pane's own boundary before it can get there,
+   silently undoing it and leaving the cards still ~10px short of the
+   real screen edge (confirmed live). The wrap's own bleed is a
+   deliberate, exact-width overflow (not an accidental one runaway child
+   could trigger), so there's nothing left for overflow-x:hidden to
+   actually guard against here. */
+@media (max-width: 1023px) {
+  .optionsPane {
+    overflow-x: visible;
+  }
+}
+
+@media (min-width: 1024px) {
+  .optionsPane {
+    padding: 15px;
+  }
+}
+
+/* Horizontal scroll-snap carousel — same on desktop as it already was on
+   mobile only, rather than a plain vertical list there (see .optionCard's
+   own identical unification below). The bleed margin differs per
+   breakpoint purely because the *ambient* padding it's bleeding past
+   differs (.mobileSheet's own 10px vs .optionsPane's own 15px on desktop,
+   see their own media queries) — everything else about the scroll track
+   itself is shared. */
+/* Wraps .optionsScrollArea so the fade overlays below can pin to the
+   pane's own true visible edges (position:relative here, position:absolute
+   on them, left:0/right:0) — a mask-image on the scroll area itself was
+   tried first, but a white card fading to the pane's own equally-white
+   background is invisible; an opaque white-to-transparent gradient drawn
+   on top of the cards is what actually reads as a fade. The bleed (below)
+   now lives on *this* wrap rather than .optionsScrollArea itself — the
+   fades are this wrap's own children, so the wrap has to reach the true
+   edge the cards bleed to (.optionsPane's own padding) or the fades end
+   up sitting inset from where the cards actually stop, short of the edge
+   by a padding's worth of hard, un-faded card. */
+.optionsScrollWrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 1023px) {
+  .optionsScrollWrap {
+    /* Bleeds past .mobileSheet's own 10px horizontal padding so the
+       *scroll track* itself reaches the true left/right screen edges — a
+       card sitting flush against the edge stops the moment you scroll to
+       it, instead of stopping 10px short forever. */
+    margin: 0 -10px;
+    width: calc(100% + 20px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .optionsScrollWrap {
+    /* Same bleed idea, past .optionsPane's own 15px padding here instead. */
+    margin: 0 -15px;
+    width: calc(100% + 30px);
+  }
+}
+
+/* Desktop-only prev/next arrows. Each button is independently positioned
+   (not two flex children of one space-between wrapper) — .navControlBtn
+   only renders at all when there's actually more to scroll that way (see
+   the .tsx), and a single remaining flex child in a space-between row
+   would collapse to one end instead of staying put at its own edge. */
+.navControlBtn {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--gb-radius-pill);
+  background: transparent;
+  color: var(--gb-ink-900);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s, box-shadow 0.1s, background 150ms ease;
+}
+
+.navControlBtn:active {
+  transform: translate(2px, 2px) translateY(-50%);
+  box-shadow: none;
+}
+
+.navControlBtn_left {
+  left: -12px;
+}
+
+.navControlBtn_right {
+  right: -12px;
+}
+
+.optionsScrollArea {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-columns: 200px;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  gap: 8px 12px;
+  /* A real gutter, not just cancelling the bleed out to flush zero —
+     cards at rest still read as inset from the edges. */
+  padding: 4px 16px 16px;
+  /* scroll-padding-left matching the padding above — without it, the
+     first card's own scroll-snap-align:start (below) has no snap
+     position *inside* the padding to settle on, so Chrome snaps straight
+     past it to scrollLeft:16 (the card's own edge) the moment this
+     mounts, silently eating the left gutter while the right one (nothing
+     snaps there) stays intact — confirmed live, exactly the "right is
+     fine, left is still flush" symptom. This gives the snap algorithm an
+     actual resting position at the true scrollLeft:0. */
+  scroll-padding-left: 16px;
+  scrollbar-width: none;
+}
+.optionsScrollArea::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile only — true edge to edge, no horizontal gutter: the first/last
+   card's own edge lands right on the true screen edge (.optionsScrollWrap's
+   own bleed margin already gets the *scroll track* there, see its own
+   comment; this is what stops the cards themselves from still sitting
+   inset from it by the base rule's own 16px). scroll-padding-left drops
+   to match — 0 is already the first card's own resting snap position
+   once there's no left padding left to give it a separate one to settle
+   into. */
+@media (max-width: 1023px) {
+  .optionsScrollArea {
+    padding: 4px 15px 16px 15px;
+  }
+}
+
+/* Paper finish step only — 2 options, matte/glossy, always fit without
+   scrolling, so this skips .optionsScrollArea's whole carousel apparatus
+   (scroll-snap, bleed margins, fixed 200px card width) for a plain row
+   that just fills the pane's own width evenly instead. */
+.optionsSimpleRow {
+  display: flex;
+  gap: 10px;
+  padding: 4px;
+}
+
+@media (max-width: 1024px) {
+  .optionsSimpleRow {
+    margin-bottom:15px;
+  }
+  .header {
+    padding: 0 0 0 3px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header {
+    border-bottom: 2px solid var(--gb-ink-900);
+    padding: 20px;
+  }
+}
+
+.optionsSimpleRow .optionCard {
+  width: auto;
+  max-width: none;
+  flex: 1;
+  scroll-snap-align: none;
+}
+
+.optionCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 200px;
+  max-width: 200px;
+  padding: 10px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard-sm, 3px 3px 0 #1C1C1C);
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: background 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+
+.optionCard:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.optionCard_active {
+  background: var(--gb-green-50);
+  box-shadow: none;
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionLabel {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+}
+
+.optionHint {
+  font-family: var(--gb-font-body);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gb-ink-500);
+}
+
+.optionPrice {
+  margin-top: 2px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-green-700);
+}
+
+.optionCheck {
+  flex-shrink: 0;
+  margin-top: 2px;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-white);
+  color: var(--gb-white);
+}
+
+.optionCard_active .optionCheck {
+  background: var(--gb-green-500);
+  border-color: var(--gb-ink-900);
+}
+
+.mobileValidateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 32px);
+  margin-left: 16px;
+  margin-right: 16px;
+  margin-top: auto;
+  flex-shrink: 0;
+  padding: 13px 28px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.mobileValidateBtn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mobileValidateBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+:global([data-theme="dark"]) .mobileValidateBtn {
+  color: #262b3b;
+}
+
+.desktopValidateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;
+  padding: 16px 32px;
+  border-radius: var(--gb-radius-pill);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  border: none;
+  margin-top: 24px;
+  border: 2px solid var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+.desktopValidateBtn:hover:not(:disabled) {
+  background: var(--gb-green-600);
+  transform: translateY(-2px);
+}
+
+.desktopValidateBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+:global([data-theme="dark"]) .desktopValidateBtn {
+  color: #262b3b;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.closeBtn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-cream);
+  color: var(--gb-ink-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-sm);
+  transition: background 150ms;
+}
+
+.closeBtn:hover {
+  background: var(--gb-line);
+}
+
+.title {
+  margin: 0;
+  flex: 1;
+  text-align: left;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--gb-ink-900);
+  letter-spacing: -0.01em;
+  padding-top: 6px;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 20px 20px;
+}
+
+@media (min-width: 560px) {
+  .cards {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 0;
+  border-radius: var(--gb-radius-md);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+
+.card:hover {
+  transform: scale(1.005);
+}
+
+.card:active {
+  transition: none;
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+@media (min-width: 560px) {
+  .card {
+    flex: 1 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.card_selected {
+  border-color: var(--gb-green-500);
+  box-shadow: 3px var(--gb-green-100);
+}
+
+.cardPreview {
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  background: var(--gb-cream);
+  border-bottom: var(--gb-stroke) solid var(--gb-outline);
+  overflow: hidden;
+}
+
+.cardImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.selectedBadge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gb-green-500);
+  color: #fff;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  box-shadow: var(--gb-shadow-sm);
+}
+:global([data-theme="dark"]) .selectedBadge {
+  color: #262b3b;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  padding: 12px 14px 14px;
+}
+
+.cardName {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gb-ink-900);
+}
+
+.cardDesc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--gb-ink-500);
+  flex: 1;
+}
+
+.cardPrice {
+  margin-top: 4px;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-green-700);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 20px;
+  border-top: var(--gb-stroke) solid var(--gb-line);
+  flex-shrink: 0;
+}
+
+.validateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 28px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.validateBtn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.validateBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+:global([data-theme="dark"]) .validateBtn {
+  color: #262b3b;
+}
+
+.formatLayout {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .formatLayout {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  
+  .formatLayout .mobilePreview {
+    flex: 1;
+    position: sticky;
+    top: 0;
+  }
+
+  .formatLayout .mobileOptionList {
+    flex: 1;
+    margin-top: 0;
+  }
+}

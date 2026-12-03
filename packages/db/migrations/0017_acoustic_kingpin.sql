@@ -1,0 +1,1 @@
+ALTER TABLE "print_info_items" ADD COLUMN "layout_border_color" text;

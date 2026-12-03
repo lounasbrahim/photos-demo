@@ -1,0 +1,625 @@
+.content {
+  padding: 4px 22px 32px;
+  height: 100%;
+}
+
+/* With the global border-box reset, `height: 100%` pins .content's *total*
+   box to its scrollable parent's fixed height on mobile — auto lets it
+   grow with its content instead (see DashboardPage.module.css's identical
+   fix for the full explanation). */
+@media (max-width: 767px) {
+  .content {
+    height: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .content {
+    padding: 20px 32px 40px;
+  }
+}
+
+/* ── Stats — mirrors the design system's .p2-stats/.p2-stat (4-up row,
+   icon+label, big value, delta caption) ─────────────────────────────── */
+
+/* Mobile: horizontal carousel, not a 2x2 grid — same "bleed" recipe as
+   .rail below (margin cancels .content's own 22px side padding, padding
+   re-adds it as scrollable content inset so cards still line up with the
+   rest of the page at rest). Desktop switches back to the static 4-up
+   grid (plenty of width there, no need to scroll for it). */
+.statsGrid {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: 0 -22px;
+  padding: 0 20px 4px;
+}
+.statsGrid::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .statsGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    overflow-x: visible;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.statCard {
+  flex: none;
+  width: 168px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .statCard {
+    width: auto;
+  }
+}
+
+.statLabelRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+}
+
+.statValue {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--gb-ink-900);
+  line-height: 1.1;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+.statDelta {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  color: var(--gb-green-700);
+  margin-top: 3px;
+}
+
+.statLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ── Hero CTA ──────────────────────────────────────────────── */
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-pastel-mint);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 20px;
+  margin-top: 18px;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+:global([data-theme="dark"]) .hero {
+  background: #36ff64;
+}
+
+.heroText {
+  flex: 1;
+  min-width: 0;
+}
+
+.heroTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--gb-ink-900);
+  line-height: 1.1;
+}
+
+@media (min-width: 768px) {
+  .heroTitle {
+    font-size: 22px;
+  }
+}
+
+:global([data-theme="dark"]) .heroText,
+:global([data-theme="dark"]) .heroTitle {
+  color: #262b3b;
+}
+
+.heroSub {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  margin-top: 4px;
+  max-width: 420px;
+}
+
+:global([data-theme="dark"]) .heroSub {
+  color: #5f5d55;
+}
+
+.heroCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 11px 20px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-green-500);
+  color: #fff;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: var(--gb-shadow-sm);
+}
+
+/* --gb-green-500 is a vivid neon green in dark mode — the literal white text
+   above loses all contrast against it there, and the CTA gets its own
+   dedicated dark-mode green rather than the raw neon 500. */
+:global([data-theme="dark"]) .heroCta {
+  background: #1b1f2c;
+}
+
+.heroIcon {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 16px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+  box-shadow: var(--gb-shadow-hard-sm);
+}
+
+/* ── Two-column layout — mirrors the design system's .p2-cols: a flexible
+   main column (follow-up + recent projects) beside a fixed 320px side
+   column (top clients), collapsing to one column on narrow screens ──── */
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+@media (max-width: 1100px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.colMain {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.colSide {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ── Card — mirrors the design system's .p2-card/.p2-card__h ────────── */
+
+.card {
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-lg);
+  background: var(--gb-white);
+  box-shadow: var(--gb-shadow-hard);
+  padding: 18px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--gb-font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gb-ink-900);
+}
+
+.cardHeaderLink {
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--gb-green-700);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cardHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* ── Recent projects rail (inside a card) ────────────────────────────── */
+
+/* Bleeds past .content's own horizontal padding on mobile — cards run to
+   the true screen edge on both sides, with the next one peeking, like a
+   native app carousel, rather than sitting inset inside the page gutter
+   the title above it uses. Desktop reverts to the normal inset since it
+   navigates via the header arrows instead of edge-to-edge swiping. */
+.rail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin: 14px -22px 0;
+  scrollbar-width: none;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+@media (min-width: 768px) {
+  .rail {
+    margin: 14px 0 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.mini {
+  display: block;
+  flex: none;
+  width: 150px;
+  text-decoration: none;
+  color: inherit;
+}
+
+@media (min-width: 768px) {
+  .mini {
+    width: 190px;
+  }
+}
+
+.miniCoverWrap {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  border-radius: var(--gb-radius-md);
+  overflow: hidden;
+  background: var(--gb-cream);
+}
+
+:global([data-theme="dark"]) .miniCoverWrap {
+  background: var(--gb-mint-soft);
+}
+
+.miniBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 3px 9px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-mint);
+  color: var(--gb-ink-900);
+}
+
+/* Same per-status colors as ProProjectsPage/OrderDetailPage/etc.'s own
+   .badge_* modifiers (same class names, applied the same way — see
+   `badge_${status.toLowerCase()}` in the .tsx) — this rail card used one
+   flat color for every status instead of matching those. */
+.badge_creating   { background: var(--gb-pastel-yellow); }
+.badge_confirmed  { background: var(--gb-pastel-blue); }
+.badge_processing { background: var(--gb-pastel-blue); }
+.badge_submitted  { background: var(--gb-pastel-blue); }
+.badge_printing   { background: var(--gb-pastel-yellow); }
+.badge_shipped    { background: var(--gb-pastel-blue); }
+.badge_delivered  { background: var(--gb-pastel-mint); }
+.badge_failed     { background: var(--gb-pastel-coral); }
+.badge_cancelled  { background: var(--gb-line); }
+
+/* --gb-pastel-yellow is a vivid neon yellow in dark mode — .miniBadge's own
+   ink-900 text (near-white in dark mode) loses all contrast against it
+   there (same fix as .statusBadge.badge_creating elsewhere). */
+:global([data-theme="dark"]) .miniBadge.badge_creating { color: #262b3b; }
+
+/* Same pink pill as ProProjectsPage's .shareBadge, shrunk to an icon-only
+   corner chip for this compact rail card. */
+.miniShareBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  color: var(--gb-ink-900);
+}
+
+/* Recent albums' own version of .miniShareBadge — labelled, not just the
+   icon-only corner chip the projects rail uses (that one stays as-is; its
+   card already carries a status badge on the opposite corner, so keeping
+   this one compact avoids the two crowding each other). */
+.miniShareBadge_withText {
+  width: auto;
+  height: auto;
+  gap: 4px;
+  padding: 3px 9px 3px 7px;
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+}
+
+.miniTitle {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.miniClient {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--gb-ink-400);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Plain rows (inside a card) — mirrors the design system's .p2-rel:
+   a hairline-separated list rather than individually boxed rows. Used by
+   both "Needs follow-up" (thumbnail) and "Top clients" (avatar). ────── */
+
+.rows {
+  margin-top: 14px;
+}
+
+.relRow,
+.clientRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1.5px solid var(--gb-line-strong);
+  text-decoration: none;
+  color: inherit;
+}
+
+.relRow:last-child,
+.clientRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.relThumb {
+  width: 42px;
+  height: 52px;
+  flex: none;
+  position: relative;
+  border-radius: 9px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  overflow: hidden;
+  background: var(--gb-cream);
+}
+
+/* "Continue" pill — the honest equivalent of the mockup's "Relancer"
+   button: it resumes the pro's own draft rather than pretending to notify
+   the client (nothing here can actually send them anything). */
+.followUpBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 14px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-coral);
+  color: var(--gb-ink-900);
+  font-family: var(--gb-font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--gb-shadow-hard-sm);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.followUpBtn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.followUpBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* ── Recent projects carousel — arrows live in the header, next to
+   "See all", rather than flanking the rail ──────────────────────────── */
+
+/* Mobile navigates the rail by swiping its full-bleed edge-to-edge cards
+   (see .rail) instead — the arrows only make sense once there's room for
+   them next to the header and a mouse to hover them. */
+.carouselArrow {
+  display: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-white);
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-700);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.12s;
+}
+
+@media (min-width: 768px) {
+  .carouselArrow {
+    display: flex;
+  }
+}
+
+.carouselArrow:hover {
+  background: var(--gb-cream);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--gb-shadow-hard);
+}
+
+.carouselArrow:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* ── Client activity feed — mirrors the design system's .p2-feed ────── */
+
+.feedList {
+  margin-top: 10px;
+}
+
+.feedRow {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1.5px solid var(--gb-line-strong);
+}
+
+.feedRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.feedIcon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  border: var(--gb-stroke) solid var(--gb-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gb-ink-900);
+}
+
+.feedText {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gb-ink-700);
+  line-height: 1.35;
+}
+
+.feedText b {
+  font-weight: 800;
+  color: var(--gb-ink-900);
+}
+
+.feedDate {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gb-ink-300);
+  margin-top: 2px;
+}
+
+.clientAvatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--gb-radius-pill);
+  border: var(--gb-stroke) solid var(--gb-outline);
+  background: var(--gb-pastel-pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gb-ink-900);
+}
+
+.clientInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.clientName {
+  font-family: var(--gb-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gb-ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clientMeta {
+  font-family: var(--gb-font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gb-ink-400);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clientChevron {
+  flex: none;
+  color: var(--gb-ink-400);
+}
